@@ -1,0 +1,37 @@
+# Short Week-2 demo: 3 simulated hours @ 360× ≈ 30s wall, hotter demand for surge.
+kafka:
+  bootstrap_servers: "localhost:9092"
+  topic_requests: "ride-requests"
+  topic_drivers: "driver-locations"
+  topic_surge: "surge-prices"
+
+simulation:
+  start_time: "2026-11-03T17:00:00+08:00"
+  duration_hours: 3
+  acceleration: 360
+  tick_seconds: 60
+  fleet_size: 80
+  demand_scale: 3.0
+  base_requests_per_minute: 4.0
+  random_seed: 4651
+  coordinate_mode: true
+  taxi_classes: [red, green, blue]
+  taxi_class_weights:
+    red: 0.80
+    green: 0.15
+    blue: 0.05
+
+surge:
+  window_seconds: 300
+  watermark_seconds: 900
+  trigger_seconds: 5
+  k: 0.6
+  cap: 3.0
+  ema_alpha: 0.45
+
+paths:
+  hubs: "data/graph/hubs.parquet"
+  hub_matrix: "data/graph/hub_matrix.parquet"
+  node_district: "data/graph/node_district.parquet"
+  population_employment: "data/static/district_pop_emp.csv"
+  hourly_demand_weights: "data/static/hourly_demand_weights.csv"

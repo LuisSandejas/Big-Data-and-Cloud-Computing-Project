@@ -1,0 +1,88 @@
+{
+  "produced_at_utc": "2026-11-04T07:30:38.816742+00:00",
+  "engine": "spark_bf_frontier_v2_chunked",
+  "edges": "data/graph/edges_live.parquet",
+  "snapshot_id": "live_default_corrected",
+  "chunk_size": 6,
+  "n_hubs": 54,
+  "n_chunks": 9,
+  "matrix_rows": 2916,
+  "wall_seconds": 2058.434370041,
+  "driver_memory": "12g",
+  "chunks": [
+    {
+      "chunk": 0,
+      "n_sources": 6,
+      "rounds": 450,
+      "algo_seconds": 202.91483691599998,
+      "wall_seconds": 203.948072416,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 1,
+      "n_sources": 6,
+      "rounds": 440,
+      "algo_seconds": 261.522052292,
+      "wall_seconds": 262.02766599999995,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 2,
+      "n_sources": 6,
+      "rounds": 435,
+      "algo_seconds": 234.692694459,
+      "wall_seconds": 235.13095975000005,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 3,
+      "n_sources": 6,
+      "rounds": 475,
+      "algo_seconds": 209.80982095799993,
+      "wall_seconds": 210.08501508300003,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 4,
+      "n_sources": 6,
+      "rounds": 445,
+      "algo_seconds": 224.10028491699995,
+      "wall_seconds": 224.3742661670001,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 5,
+      "n_sources": 6,
+      "rounds": 475,
+      "algo_seconds": 239.74377575000017,
+      "wall_seconds": 240.04763241599994,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 6,
+      "n_sources": 6,
+      "rounds": 435,
+      "algo_seconds": 228.72804995899992,
+      "wall_seconds": 228.98730004200002,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 7,
+      "n_sources": 6,
+      "rounds": 440,
+      "algo_seconds": 232.2243504579999,
+      "wall_seconds": 232.55430404100002,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 8,
+      "n_sources": 6,
+      "rounds": 405,
+      "algo_seconds": 214.21784466600002,
+      "wall_seconds": 214.69653979099985,
+      "matrix_rows": 324
+    }
+  ],
+  "total_rounds": 4000,
+  "mean_chunk_wall_s": 227.98352841177777
+}

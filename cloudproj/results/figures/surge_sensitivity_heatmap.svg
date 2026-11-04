@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="266">
+<text x="12" y="24" font-family="Helvetica" font-size="14">Peak surge — fleet_scale × demand_scale</text>
+<text x="8" y="80" font-family="Helvetica" font-size="11">ds=0.5</text>
+<rect x="80" y="48" width="52" height="52" fill="rgb(147,172,238)" stroke="#cbd5e1"/>
+<text x="106.0" y="78.0" text-anchor="middle" font-family="Helvetica" font-size="11">1.84</text>
+<rect x="136" y="48" width="52" height="52" fill="rgb(150,175,238)" stroke="#cbd5e1"/>
+<text x="162.0" y="78.0" text-anchor="middle" font-family="Helvetica" font-size="11">1.82</text>
+<rect x="192" y="48" width="52" height="52" fill="rgb(239,246,255)" stroke="#cbd5e1"/>
+<text x="218.0" y="78.0" text-anchor="middle" font-family="Helvetica" font-size="11">1.00</text>
+<text x="8" y="136" font-family="Helvetica" font-size="11">ds=1.0</text>
+<rect x="80" y="104" width="52" height="52" fill="rgb(96,131,228)" stroke="#cbd5e1"/>
+<text x="106.0" y="134.0" text-anchor="middle" font-family="Helvetica" font-size="11">2.32</text>
+<rect x="136" y="104" width="52" height="52" fill="rgb(117,149,232)" stroke="#cbd5e1"/>
+<text x="162.0" y="134.0" text-anchor="middle" font-family="Helvetica" font-size="11">2.12</text>
+<rect x="192" y="104" width="52" height="52" fill="rgb(231,240,253)" stroke="#cbd5e1"/>
+<text x="218.0" y="134.0" text-anchor="middle" font-family="Helvetica" font-size="11">1.07</text>
+<text x="8" y="192" font-family="Helvetica" font-size="11">ds=2.0</text>
+<rect x="80" y="160" width="52" height="52" fill="rgb(38,85,217)" stroke="#cbd5e1"/>
+<text x="106.0" y="190.0" text-anchor="middle" font-family="Helvetica" font-size="11">2.85</text>
+<rect x="136" y="160" width="52" height="52" fill="rgb(29,78,216)" stroke="#cbd5e1"/>
+<text x="162.0" y="190.0" text-anchor="middle" font-family="Helvetica" font-size="11">2.94</text>
+<rect x="192" y="160" width="52" height="52" fill="rgb(107,141,230)" stroke="#cbd5e1"/>
+<text x="218.0" y="190.0" text-anchor="middle" font-family="Helvetica" font-size="11">2.21</text>
+<text x="106.0" y="250" text-anchor="middle" font-family="Helvetica" font-size="11">fs=0.5</text>
+<text x="162.0" y="250" text-anchor="middle" font-family="Helvetica" font-size="11">fs=1.0</text>
+<text x="218.0" y="250" text-anchor="middle" font-family="Helvetica" font-size="11">fs=2.0</text>
+</svg>

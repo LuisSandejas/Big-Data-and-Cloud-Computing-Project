@@ -1,0 +1,37 @@
+Speed / detector → OSM mapping report
+=====================================
+
+1) traffic_speed_volume_occ_info.csv (detector locations)
+   rows: 807
+   columns: ['AID_ID_Number', 'District', 'Road_EN', 'Road_TC', 'Road_SC', 'Easting', 'Northing', 'Latitude', 'Longitude', 'Direction', 'Rotation']
+   coordinates: YES (Latitude, Longitude, Easting, Northing)
+   detector ID column: AID_ID_Number (e.g. AID01101)
+   link to irn_id / segment_id: NONE (0 overlap with speed_segments_info.irn_id)
+
+2) rawSpeedVol-all.xml (detector feed)
+   unique detector_id values: 778
+   ID overlap with detector CSV: 778 / 807 CSV (96.4%); feed⊆CSV=True
+   payload: per-detector lanes with speed / occupancy / volume (not irn segments)
+
+3) Other static files with irn_id + geometry
+   - speed_segments_info.csv: has irn_id but NO coordinates
+   - CENTERLINE.gml (~482 MB, already local): road geometry but NO irn_id/segment_id (prior id_match_report)
+   - speed_now.xml / data/raw/speed/*.xml.gz: irn segment speeds, no geometry
+   - No other downloaded static file pairs irn_id with geometry
+   - Did not download RdNet_IRNP.gdb.zip / extra GML (likely >100 MB)
+
+4) Feasibility decision
+   Detectors HAVE coordinates and IDs match the rawSpeedVol feed.
+   => Implemented KD-tree snap to OSM edge midpoints (EPSG:2326), max 50 m,
+      preferring higher OSM highway class then direction agreement.
+
+5) Snap results
+   detectors matched within 50 m: 593 / 807 (73.5%)
+   detectors inside Island+Kowloon OSM bbox: 807 / 807; matched among those: 593 / 807 (73.5%)
+   OSM edges with ≥1 detector: 544 / 176150 (0.31%)
+   wrote: data/graph/detector_to_edge.parquet
+   wrote: data/graph/edge_speed_snapshot.parquet  (rows=544)
+
+Note: most unmatched detectors are outside Island+Kowloon. Edge coverage %
+is low because TD covers strategic corridors while OSM includes many
+service/residential edges. Fallback congestion-by-region was NOT needed.
