@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="220">
+<text x="12" y="24" font-family="Helvetica" font-size="14">Hub-matrix refresh runtime (NX)</text>
+<text x="8" y="54" font-family="Helvetica" font-size="11">freeflow_static</text>
+<rect x="200" y="40" width="464.5" height="18" fill="#e85d04"/>
+<text x="670.5" y="54" font-family="Helvetica" font-size="11">5.644</text>
+<text x="8" y="82" font-family="Helvetica" font-size="11">live_default</text>
+<rect x="200" y="68" width="480.0" height="18" fill="#e85d04"/>
+<text x="686.0" y="82" font-family="Helvetica" font-size="11">5.832</text>
+<text x="8" y="110" font-family="Helvetica" font-size="11">live_165950</text>
+<rect x="200" y="96" width="466.7" height="18" fill="#e85d04"/>
+<text x="672.7" y="110" font-family="Helvetica" font-size="11">5.671</text>
+<text x="200" y="208" font-family="Helvetica" font-size="11">wall seconds</text>
+</svg>

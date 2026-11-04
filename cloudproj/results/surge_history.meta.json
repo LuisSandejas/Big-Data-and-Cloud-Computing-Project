@@ -1,0 +1,47 @@
+{
+  "produced_at_utc": "2026-11-04T07:06:30.863616+00:00",
+  "engine": "run_sim_surge_offline",
+  "note": "SYNTHETIC demand/drivers; surge math identical to surge_stream.compute_surge+EMA. Kafka/Spark path preferred when Docker available; this run used offline because streaming deps may be unavailable.",
+  "config": "config_phase0_day.yaml",
+  "random_seed": 4651,
+  "surge_params": {
+    "window_seconds": 600,
+    "k": 0.5,
+    "cap": 3.0,
+    "ema_alpha": 0.4
+  },
+  "sim_stats": {
+    "n_requests": 1256,
+    "n_driver_ticks": 144000,
+    "n_idle_events": 70842,
+    "n_matched_approx": 1256,
+    "n_zone_blocked_ticks": 0,
+    "open_left": 0,
+    "wall_seconds": 2.362913291,
+    "sim_start": "2026-11-03T00:00:00+08:00",
+    "sim_end": "2026-11-04T00:00:00+08:00",
+    "label": "SYNTHETIC"
+  },
+  "n_rows": 2472,
+  "n_districts": 18,
+  "districts": [
+    "Central and Western",
+    "Eastern",
+    "Islands",
+    "Kowloon City",
+    "Kwai Tsing",
+    "Kwun Tong",
+    "North",
+    "Sai Kung",
+    "Sha Tin",
+    "Sham Shui Po",
+    "Southern",
+    "Tai Po",
+    "Tsuen Wan",
+    "Tuen Mun",
+    "Wan Chai",
+    "Wong Tai Sin",
+    "Yau Tsim Mong",
+    "Yuen Long"
+  ]
+}

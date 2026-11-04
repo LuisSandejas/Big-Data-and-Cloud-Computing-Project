@@ -1,0 +1,2 @@
+n_pairs,mae_seconds,mape_pct,median_abs_seconds,seed,out
+200,152.39149471529257,16.279500704848836,103.7904041906088,4651,results/hub_approx_error.csv

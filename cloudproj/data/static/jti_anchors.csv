@@ -1,0 +1,25 @@
+# Approximate WGS84 anchors for Journey Time Indicator IDs that fall in / near
+# the Island+Kowloon OSM subgraph. Coordinates are coarse (roadside boards /
+# tunnel portals) — good enough to snap to hubs for ETA sanity checks.
+id,role,name_en,lon,lat
+CH,destination,Cross Harbour Tunnel (Kowloon portal),114.1815,22.3028
+EH,destination,Eastern Harbour Crossing (Kowloon portal),114.2310,22.2955
+WH,destination,Western Harbour Crossing (Kowloon portal),114.1505,22.3090
+H1,location,Hung Hom approach to harbour tunnels,114.1830,22.3035
+H2,location,Tsim Sha Tsui / Cross Harbour approaches,114.1720,22.2975
+H3,location,West Kowloon / WHC approach,114.1570,22.3040
+H4,location,Kowloon Bay / EHC approach,114.2100,22.3200
+H5,location,Quarry Bay / Island EHC approach,114.2140,22.2870
+H6,location,Causeway Bay / Island CH approach,114.1850,22.2805
+H7,location,Central / Island WHC approach,114.1580,22.2820
+H8,location,North Point harbour approaches,114.2000,22.2910
+H9,location,Kai Tak / Kowloon East approaches,114.2050,22.3150
+H11,location,Yau Ma Tei harbour approaches,114.1680,22.3120
+K01,location,Kwun Tong Road corridor,114.2250,22.3120
+K02,location,Prince Edward Road East corridor,114.1950,22.3250
+K03,location,Gascoigne Road / Jordan corridor,114.1700,22.3050
+K04,location,Nathan Road Mong Kok corridor,114.1705,22.3190
+K05,location,Lai Chi Kok Road corridor,114.1450,22.3370
+K06,location,Chatham Road / Hung Hom corridor,114.1800,22.3080
+K07,location,Argyle Street corridor,114.1750,22.3200
+K08,location,East Kowloon corridor,114.2200,22.3300

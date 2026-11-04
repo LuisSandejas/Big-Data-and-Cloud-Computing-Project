@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Local data (large / regenerable)
+cloudproj/data/raw/
+cloudproj/data/static/CENTERLINE.gml
+cloudproj/data/osm/
+cloudproj/data/graph/*.parquet
+cloudproj/data/graph/**/*.parquet
+cloudproj/data/streaming/*ckpt*/
+cloudproj/data/streaming/ckpt_*/
+cloudproj/data/streaming/**/.*
+cloudproj/data/streaming/**/_SUCCESS
+cloudproj/data/streaming/**/*.crc
+cloudproj/results/bf_batch_source_pool.txt
+*.log
+/tmp/
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
