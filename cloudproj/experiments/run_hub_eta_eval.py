@@ -21,6 +21,7 @@ OUT_BINS = Path("results/hub_eta_distance_bins.csv")
 
 
 def main() -> None:
+    """CLI entry point: ``python -m experiments.run_hub_eta_eval`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--n-pairs", type=int, default=500)
     ap.add_argument("--seed", type=int, default=4651)

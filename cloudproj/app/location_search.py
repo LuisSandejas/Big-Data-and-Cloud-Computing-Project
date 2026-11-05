@@ -21,6 +21,7 @@ _ENGLISH_STOP_WORDS = {"and", "at", "for", "hong", "in", "kong", "of", "the"}
 
 
 def load_gazetteer() -> pd.DataFrame:
+    """Local OSM gazetteer, or an empty frame if it has not been built."""
     if not GAZETTEER.exists():
         return pd.DataFrame()
     return pd.read_parquet(GAZETTEER)
@@ -34,6 +35,10 @@ def _normalise_search_text(value: object) -> str:
 
 
 def fuzzy_search(q: str, gaz: pd.DataFrame, *, limit: int = 12) -> list[dict]:
+    """Rank gazetteer rows against query ``q`` (English or Chinese names).
+
+    Returns up to ``limit`` result dicts; empty for queries under 2 characters.
+    """
     q = (q or "").strip()
     if len(q) < 2 or gaz.empty:
         return []
@@ -136,4 +141,5 @@ def nominatim_search(q: str, *, limit: int = 5) -> list[dict]:
 
 
 def in_hk(lon: float, lat: float) -> bool:
+    """True if ``(lon, lat)`` lies inside the Hong Kong bounding box."""
     return _HK_BBOX[0] <= lon <= _HK_BBOX[2] and _HK_BBOX[1] <= lat <= _HK_BBOX[3]

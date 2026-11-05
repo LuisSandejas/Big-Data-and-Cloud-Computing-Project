@@ -160,6 +160,7 @@ def run_jti_dayparts() -> dict:
 
 
 def run_loo_summary() -> dict:
+    """Summarise the detector leave-one-out validation CSV."""
     path = RESULTS / "live_speed_validation.csv"
     if not path.exists():
         return {"status": "missing", "error": str(path)}
@@ -267,6 +268,7 @@ def run_surge_sensitivity() -> dict:
 
 
 def main() -> None:
+    """CLI entry point: ``python -m experiments.run_validation_metrics`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-hub", action="store_true")
     args = ap.parse_args()

@@ -87,6 +87,7 @@ def _svg_scatter(
 
 
 def plot_surge_districts() -> None:
+    """SVG bar chart of simulated district surge peaks."""
     p = RESULTS / "surge_district_peaks.csv"
     if not p.exists():
         return
@@ -101,6 +102,7 @@ def plot_surge_districts() -> None:
 
 
 def plot_ema_ablation() -> None:
+    """SVG bar chart of surge oscillation with and without EMA."""
     p = RESULTS / "surge_ema_ablation.csv"
     if not p.exists():
         return
@@ -115,6 +117,7 @@ def plot_ema_ablation() -> None:
 
 
 def plot_hub_approx() -> None:
+    """SVG scatter of hub-approximation ETA vs exact Dijkstra."""
     p = RESULTS / "hub_approx_error.csv"
     if not p.exists():
         return
@@ -130,6 +133,7 @@ def plot_hub_approx() -> None:
 
 
 def plot_jti() -> None:
+    """SVG scatter of model ETAs vs TD Journey Time Indicators."""
     p = RESULTS / "jti_eta_comparison.csv"
     if not p.exists():
         return
@@ -147,6 +151,7 @@ def plot_jti() -> None:
 
 
 def plot_refresh() -> None:
+    """SVG bar chart of hub-matrix refresh wall time per snapshot."""
     p = RESULTS / "hub_matrix_refresh_log.csv"
     if not p.exists():
         return
@@ -161,6 +166,7 @@ def plot_refresh() -> None:
 
 
 def plot_streaming() -> None:
+    """SVG bar chart of the offline surge-scoring throughput proxy."""
     p = RESULTS / "streaming_perf.csv"
     if not p.exists():
         return
@@ -251,6 +257,7 @@ def plot_fleet_demand_sensitivity() -> None:
 
 
 def main() -> None:
+    """CLI entry point: ``python -m experiments.make_plots`` (see module docstring)."""
     plot_surge_districts()
     plot_ema_ablation()
     plot_hub_approx()

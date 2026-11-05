@@ -68,6 +68,7 @@ def measure_offline_scoring(
 
 
 def try_kafka_probe(cfg_path: str) -> dict | None:
+    """Probe the Kafka broker; a probe row, or ``None`` if unreachable."""
     try:
         from confluent_kafka.admin import AdminClient
 
@@ -110,6 +111,7 @@ def try_kafka_probe(cfg_path: str) -> dict | None:
 
 
 def main() -> None:
+    """CLI entry point: ``python -m experiments.run_streaming_perf`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--history", default="results/surge_history.parquet")
     ap.add_argument("--config", default="config_phase0_day.yaml")

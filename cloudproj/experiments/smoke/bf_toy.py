@@ -10,6 +10,7 @@ from pyspark.sql import functions as F
 
 
 def run_toy(spark: SparkSession) -> int:
+    """Frontier BF on a 4-node toy graph; returns the number of rounds."""
     edges = spark.createDataFrame(
         [(1, 2, 4.0), (1, 3, 1.0), (3, 2, 2.0), (2, 4, 1.0), (3, 4, 5.0)],
         ["src", "dst", "w"],
@@ -52,6 +53,7 @@ def run_toy(spark: SparkSession) -> int:
 
 
 def run_real_sample(spark: SparkSession) -> None:
+    """BF vs NetworkX on a small sample of the real graph (skips if absent)."""
     path = pathlib.Path("data/graph/edges.parquet")
     if not path.exists():
         print("skip real-graph check: missing", path)
@@ -115,6 +117,7 @@ def run_real_sample(spark: SparkSession) -> None:
 
 
 def main() -> None:
+    """CLI entry point: ``python -m experiments.smoke.bf_toy`` (see module docstring)."""
     spark = (
         SparkSession.builder.master("local[*]")
         .appName("bf-toy")

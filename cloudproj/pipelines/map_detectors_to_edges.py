@@ -9,12 +9,16 @@ Writes:
 from __future__ import annotations
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
 import pyproj
 from lxml import etree
 from scipy.spatial import cKDTree
+
+if TYPE_CHECKING:
+    from numpy.typing import ArrayLike
 
 DET_CSV = Path("data/static/traffic_speed_volume_occ_info.csv")
 RAW_XML = Path("data/static/rawSpeedVol-all.xml")
@@ -44,7 +48,7 @@ HIGHWAY_RANK = {
 }
 
 
-def _primary_highway(hw) -> str:
+def _primary_highway(hw: object) -> str:
     if isinstance(hw, list):
         return str(hw[0]) if hw else "unknown"
     s = str(hw)
@@ -54,11 +58,13 @@ def _primary_highway(hw) -> str:
     return s
 
 
-def highway_rank(hw) -> int:
+def highway_rank(hw: object) -> int:
+    """Rank of an OSM highway class (higher = more major road)."""
     return HIGHWAY_RANK.get(_primary_highway(hw), 20)
 
 
 def build_edge_midpoints(edges: pd.DataFrame, nodes: pd.DataFrame) -> pd.DataFrame:
+    """Edge table with ``edge_id``, midpoint lon/lat and bearing."""
     node_xy = nodes.set_index("osmid")[["x", "y"]]
     e = edges.copy()
     e["edge_id"] = np.arange(len(e), dtype=np.int64)
@@ -77,7 +83,7 @@ def build_edge_midpoints(edges: pd.DataFrame, nodes: pd.DataFrame) -> pd.DataFra
     return e
 
 
-def project_hk1980(lons, lats) -> np.ndarray:
+def project_hk1980(lons: ArrayLike, lats: ArrayLike) -> np.ndarray:
     """WGS84 lon/lat -> HK1980 Grid easting/northing (metres)."""
     tf = pyproj.Transformer.from_crs("EPSG:4326", "EPSG:2326", always_xy=True)
     e, n = tf.transform(np.asarray(lons, dtype=float), np.asarray(lats, dtype=float))
@@ -103,10 +109,15 @@ def parse_direction_bearing(direction: str) -> float | None:
 
 
 def angle_diff(a: float, b: float) -> float:
+    """Smallest absolute difference between two bearings, in degrees."""
     return abs((a - b + 180.0) % 360.0 - 180.0)
 
 
 def snap_detectors(det: pd.DataFrame, edges_m: pd.DataFrame) -> pd.DataFrame:
+    """Match each TD detector to an edge within ``MAX_DIST_M``.
+
+    Prefers higher road class, then direction agreement, then distance.
+    """
     edge_xy = project_hk1980(edges_m["mid_lon"].values, edges_m["mid_lat"].values)
     tree = cKDTree(edge_xy)
 
@@ -207,6 +218,7 @@ def parse_detector_speeds(xml_path: Path) -> pd.DataFrame:
 
 
 def build_edge_speed_snapshot(mapping: pd.DataFrame, speeds: pd.DataFrame) -> pd.DataFrame:
+    """Mean detector speed per matched edge."""
     m = mapping[mapping["matched"]].merge(speeds, on="detector_id", how="inner")
     if m.empty:
         return pd.DataFrame(columns=["edge_id", "u", "v", "speed_kph", "n_detectors"])
@@ -227,6 +239,7 @@ def write_report(
     n_in_bbox: int,
     matched_in_bbox: int,
 ) -> str:
+    """Write and return the detector-mapping coverage report."""
     csv_ids = set(det["AID_ID_Number"].astype(str))
     inter = csv_ids & feed_ids
     matched = int(mapping["matched"].sum())
@@ -278,6 +291,7 @@ def write_report(
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.map_detectors_to_edges`` (see module docstring)."""
     det = pd.read_csv(DET_CSV)
     edges = pd.read_parquet(EDGES)
     nodes = pd.read_parquet(NODES)

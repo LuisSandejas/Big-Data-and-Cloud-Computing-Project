@@ -67,6 +67,7 @@ def load_hourly_profile(path: str | Path | None = None) -> dict[int, float]:
 
 
 def ensure_topics(bootstrap: str, topics: list[str]) -> None:
+    """Create any missing Kafka topics (1 partition, replication 1)."""
     admin = AdminClient({"bootstrap.servers": bootstrap})
     existing = set(admin.list_topics(timeout=10).topics.keys())
     to_create = [
@@ -172,6 +173,10 @@ class SimState:
 
 
 def load_sim_inputs(cfg: dict) -> SimState:
+    """Build the initial ``SimState`` from hubs, hub matrix and district weights.
+
+    Places ``fleet_size * fleet_scale`` drivers with a seeded RNG.
+    """
     paths = cfg["paths"]
     hubs = pd.read_parquet(paths["hubs"])
     matrix = pd.read_parquet(paths["hub_matrix"])
@@ -250,27 +255,32 @@ def load_sim_inputs(cfg: dict) -> SimState:
 
 
 def travel_seconds(state: SimState, src_hub: int, dst_hub: int) -> float:
+    """Hub-to-hub travel time; 60 s within a hub, 900 s if the pair is missing."""
     if src_hub == dst_hub:
         return 60.0  # short local reposition
     return float(state.travel.get((src_hub, dst_hub), 900.0))
 
 
 def sample_district(state: SimState, weights: dict[str, float]) -> str:
+    """Draw a district with probability proportional to ``weights``."""
     districts = list(weights.keys())
     w = [max(float(weights[d]), 0.0) for d in districts]
     return state.rng.choices(districts, weights=w, k=1)[0]
 
 
 def sample_hub(state: SimState, district: str) -> int:
+    """Draw a random hub in ``district``."""
     return int(state.rng.choice(state.hubs_by_district[district]))
 
 
 def is_morning(sim_t: datetime) -> bool:
+    """True before noon (home to work demand), else evening (work to home)."""
     # Morning commute window emphasises home→work; evening the reverse.
     return sim_t.hour < 12
 
 
 def expected_requests(state: SimState, sim_t: datetime, tick_seconds: int) -> float:
+    """Expected ride requests in one tick: base rate x demand scale x hourly weight."""
     sim = state.cfg["simulation"]
     base = float(sim["base_requests_per_minute"]) * float(sim["demand_scale"])
     if state.hourly_profile is None:
@@ -281,6 +291,7 @@ def expected_requests(state: SimState, sim_t: datetime, tick_seconds: int) -> fl
 
 
 def produce_json(producer: Producer, topic: str, key: str, payload: dict) -> None:
+    """Send ``payload`` as JSON, adding a wall-clock ``produced_at`` timestamp."""
     payload = dict(payload)
     # Wall-clock timestamp for end-to-end latency; event_time remains simulated.
     payload["produced_at"] = datetime.now(timezone.utc).isoformat()
@@ -292,6 +303,10 @@ def produce_json(producer: Producer, topic: str, key: str, payload: dict) -> Non
 
 
 def emit_request(state: SimState, producer: Producer, topic: str, sim_t: datetime) -> dict:
+    """Create and publish one ride request.
+
+    Mornings draw origins by population and destinations by employment; evenings reverse it.
+    """
     state.request_seq += 1
     morning = is_morning(sim_t)
     if morning:
@@ -340,6 +355,7 @@ def emit_request(state: SimState, producer: Producer, topic: str, sim_t: datetim
 
 
 def emit_driver(producer: Producer, topic: str, sim_t: datetime, driver: Driver) -> None:
+    """Publish one driver location/state event."""
     payload = {
         "driver_id": driver.driver_id,
         "event_time": sim_t.isoformat(),
@@ -396,6 +412,7 @@ def assign_idle_drivers(
 
 
 def update_drivers(state: SimState, sim_t: datetime) -> None:
+    """Advance every driver one tick: idle drift, pickup arrival, trip completion."""
     for driver in state.drivers:
         if driver.state == "idle":
             # Occasional random drift to a neighbouring district.
@@ -466,6 +483,7 @@ def update_drivers(state: SimState, sim_t: datetime) -> None:
 
 
 def run(cfg_path: str = "config.yaml") -> None:
+    """Run the paced simulator and publish requests and driver events to Kafka."""
     cfg = load_config(cfg_path)
     kcfg = cfg["kafka"]
     sim = cfg["simulation"]
@@ -587,6 +605,7 @@ def run(cfg_path: str = "config.yaml") -> None:
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.simulator`` (see module docstring)."""
     ap = argparse.ArgumentParser(description="HK hub-based Kafka ride simulator")
     ap.add_argument("--config", default="config.yaml")
     args = ap.parse_args()

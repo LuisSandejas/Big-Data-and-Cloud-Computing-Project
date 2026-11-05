@@ -19,8 +19,12 @@ import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from pipelines.config import load_config
+
+if TYPE_CHECKING:
+    from pyspark.sql import DataFrame, SparkSession
 
 DEFAULT_CFG = "config.yaml"
 
@@ -42,13 +46,15 @@ def compute_surge(
 
 
 def ema(prev: float | None, value: float, alpha: float) -> float:
+    """Exponential moving average step; the first value passes through."""
     if prev is None:
         return value
     a = min(1.0, max(0.0, float(alpha)))
     return a * value + (1.0 - a) * prev
 
 
-def build_spark(app_name: str = "hk-surge"):
+def build_spark(app_name: str = "hk-surge") -> SparkSession:
+    """Local SparkSession with the Kafka connector, bound to loopback."""
     import os
 
     from pyspark.sql import SparkSession
@@ -77,6 +83,10 @@ def run_stream(
     duration_s: float,
     starting_offsets: str = "latest",
 ) -> None:
+    """Run the Structured Streaming surge job for ``duration_s`` seconds.
+
+    Reads requests and driver events from Kafka, writes surge to Kafka and parquet.
+    """
     import pandas as pd
     from pyspark.sql import functions as F
     from pyspark.sql.types import (
@@ -204,7 +214,7 @@ def run_stream(
     # Stateful EMA per district across micro-batches.
     smooth_state: dict[str, float] = {}
 
-    def smooth_and_publish(batch_df, batch_id: int) -> None:
+    def smooth_and_publish(batch_df: DataFrame, batch_id: int) -> None:
         rows = batch_df.collect()
         out_rows = []
         published_at = datetime.now(timezone.utc)
@@ -376,6 +386,7 @@ def run_offline_demo(cfg: dict, out_csv: str) -> None:
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.surge_stream`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=DEFAULT_CFG)
     ap.add_argument(

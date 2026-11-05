@@ -9,6 +9,7 @@ import json
 import re
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 import pandas as pd
 import streamlit as st
@@ -30,6 +31,9 @@ from app.location_search import fuzzy_search, in_hk, load_gazetteer, nominatim_s
 from app.presets import PRESETS, apply_preset_coords
 from app.speed_snapshots import choose_edges_for_clock, freeflow_edges_path
 from app.tdas_eta import TDASEta, fetch_tdas_eta
+
+if TYPE_CHECKING:
+    import networkx as nx
 
 ROOT = Path(__file__).resolve().parents[1]
 GEOJSON = ROOT / "data/static/census_dcd/dcd_layer0.geojson"
@@ -74,6 +78,7 @@ OVERLAY_OPTS = ["District choropleth", "Fine grid (visualization)", "None"]
 
 
 def inject_css() -> None:
+    """Inject the dashboard's custom CSS into the Streamlit page."""
     st.markdown(
         """
 <style>
@@ -139,6 +144,7 @@ div[data-testid="stMetric"] [data-testid="stMetricValue"] {
 
 @st.cache_data
 def load_hubs() -> pd.DataFrame:
+    """Hubs table joined with each hub node's lon/lat (cached)."""
     hubs = pd.read_parquet(HUBS)
     nodes = pd.read_parquet(NODES).set_index("osmid")[["x", "y"]]
     return hubs.join(nodes, on="node_id")
@@ -146,22 +152,28 @@ def load_hubs() -> pd.DataFrame:
 
 @st.cache_data
 def load_matrix() -> dict[tuple[int, int], float]:
+    """Hub matrix as ``{(src_hub, dst_hub): seconds}`` (cached)."""
     m = pd.read_parquet(MATRIX)
     return {(int(r.src_hub), int(r.dst_hub)): float(r.seconds) for r in m.itertuples(index=False)}
 
 
 @st.cache_resource
 def get_node_index(_v: int = 9) -> NodeIndex:
+    """Cached ``NodeIndex``; bump ``_v`` to invalidate the Streamlit cache."""
     return NodeIndex()
 
 
 @st.cache_resource
-def get_route_graph_for_path(edges_key: str, _v: int = 9):
+def get_route_graph_for_path(
+    edges_key: str, _v: int = 9
+) -> tuple[nx.DiGraph, dict[int, tuple[float, float]]]:
+    """Cached routing graph for ``edges_key`` plus the node lon/lat map."""
     return load_route_graph(edges_path=edges_key), nodes_xy_map()
 
 
 @st.cache_resource
-def get_ff_graph(_v: int = 9):
+def get_ff_graph(_v: int = 9) -> tuple[nx.DiGraph, dict[int, tuple[float, float]]]:
+    """Cached free-flow routing graph plus the node lon/lat map."""
     return load_route_graph(edges_path=str(freeflow_edges_path())), nodes_xy_map()
 
 
@@ -183,16 +195,19 @@ def get_official_eta(
 
 @st.cache_data
 def load_grid_100() -> pd.DataFrame:
+    """100 m grid visual-estimate table, or empty if not built yet."""
     return pd.read_parquet(GRID_100_SURGE) if GRID_100_SURGE.exists() else pd.DataFrame()
 
 
 @st.cache_data
 def load_node_surge() -> pd.DataFrame:
+    """Per-node visual-estimate table, or empty if not built yet."""
     return pd.read_parquet(NODE_SURGE) if NODE_SURGE.exists() else pd.DataFrame()
 
 
 @st.cache_data
 def load_surge_history_full() -> pd.DataFrame:
+    """Simulated district surge history, or empty if missing."""
     if not SURGE_HISTORY.exists():
         return pd.DataFrame()
     return pd.read_parquet(SURGE_HISTORY)
@@ -200,11 +215,13 @@ def load_surge_history_full() -> pd.DataFrame:
 
 @st.cache_data
 def load_gazetteer_df() -> pd.DataFrame:
+    """Cached place-name gazetteer for the search box."""
     return load_gazetteer()
 
 
 @st.cache_data
 def load_eta_by_origin_district() -> pd.DataFrame:
+    """Hub-approximation error rows tagged with their origin district."""
     if not HUB_APPROX.exists() or not NODE_DISTRICT.exists():
         return pd.DataFrame()
     ha = pd.read_csv(HUB_APPROX)
@@ -215,6 +232,7 @@ def load_eta_by_origin_district() -> pd.DataFrame:
 
 
 def sim_day_bounds(history: pd.DataFrame) -> tuple[datetime, datetime]:
+    """First and last surge window in ``history`` (a default day if empty)."""
     if history.empty or "window_start" not in history.columns:
         start = datetime(2026, 11, 3, 0, 0, tzinfo=HK_TZ)
         return start, start + timedelta(hours=23, minutes=55)
@@ -223,6 +241,10 @@ def sim_day_bounds(history: pd.DataFrame) -> tuple[datetime, datetime]:
 
 
 def district_at_clock(history: pd.DataFrame, clock: datetime) -> pd.DataFrame:
+    """District surge rows for the latest window at or before ``clock``.
+
+    Falls back to the district peaks CSV when no history is loaded.
+    """
     if history.empty:
         if PEAKS_CSV.exists():
             peaks = pd.read_csv(PEAKS_CSV).rename(columns={"peak_smoothed": "smoothed_surge"})
@@ -236,6 +258,7 @@ def district_at_clock(history: pd.DataFrame, clock: datetime) -> pd.DataFrame:
 
 
 def path_length_km(coords: list[list[float]]) -> float:
+    """Approximate length in km of a ``[[lat, lon], ...]`` polyline."""
     if len(coords) < 2:
         return 0.0
     import numpy as np
@@ -247,7 +270,9 @@ def path_length_km(coords: list[list[float]]) -> float:
     return float(np.sqrt(dx * dx + dy * dy).sum() / 1000.0)
 
 
-def _add_bottom_left_legend(m, *, title: str, vmin: float, vmax: float, colors: list[str]) -> None:
+def _add_bottom_left_legend(
+    m: Any, *, title: str, vmin: float, vmax: float, colors: list[str]
+) -> None:
     import branca
 
     stops = "".join(f'<span style="flex:1;height:12px;background:{c}"></span>' for c in colors)
@@ -265,7 +290,8 @@ def _add_bottom_left_legend(m, *, title: str, vmin: float, vmax: float, colors: 
     m.get_root().html.add_child(branca.element.Element(html))
 
 
-def add_fine_grid_layer(m, surge_df, folium, cm) -> None:
+def add_fine_grid_layer(m: Any, surge_df: pd.DataFrame, folium: Any, cm: Any) -> None:
+    """Add the 100 m visual-estimate choropleth to Folium map ``m``."""
     if not GRID_100_GEO.exists() or surge_df.empty:
         return
     val_col = "visual_estimate" if "visual_estimate" in surge_df.columns else "smoothed_surge"
@@ -278,7 +304,7 @@ def add_fine_grid_layer(m, surge_df, folium, cm) -> None:
         ["#fff7ed", "#fdba74", "#ea580c", "#9a3412"], vmin=MAP_VMIN, vmax=MAP_VMAX
     )
 
-    def style_fn(feature):
+    def style_fn(feature: dict) -> dict:
         val = feature["properties"].get("visual_estimate", 1.0)
         return {
             "fillColor": colormap(val),
@@ -388,6 +414,7 @@ def _search_box(label: str, key: str, gaz: pd.DataFrame, index: NodeIndex) -> No
 
 
 def main() -> None:
+    """Render the Streamlit dashboard (``streamlit run app/dashboard.py``)."""
     st.set_page_config(
         page_title="HK Mobility Intelligence",
         page_icon="🚕",
@@ -675,7 +702,7 @@ def main() -> None:
             ["#fff7ed", "#fdba74", "#ea580c", "#9a3412"], vmin=MAP_VMIN, vmax=MAP_VMAX
         )
 
-        def style_fn(feature):
+        def style_fn(feature: dict) -> dict:
             val = feature["properties"].get("smoothed_surge", 1.0)
             return {
                 "fillColor": colormap(val),

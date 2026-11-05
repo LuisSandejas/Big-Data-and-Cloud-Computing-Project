@@ -22,6 +22,7 @@ from pipelines.surge_stream import compute_surge, ema
 
 
 def ensure_topic(bootstrap: str, topic: str) -> None:
+    """Create Kafka ``topic`` if it does not exist."""
     admin = AdminClient({"bootstrap.servers": bootstrap})
     if topic in admin.list_topics(timeout=10).topics:
         return
@@ -29,6 +30,7 @@ def ensure_topic(bootstrap: str, topic: str) -> None:
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.surge_kafka_python`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="config_week2_demo.yaml")
     ap.add_argument("--seconds", type=float, default=45.0)

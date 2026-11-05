@@ -11,6 +11,7 @@ from pipelines.experiment_log import append_experiment_row
 
 
 def load_outputs(path: Path) -> pd.DataFrame:
+    """Load surge outputs from a parquet dir of batches, a parquet file or a CSV."""
     if path.is_dir():
         files = sorted(path.glob("surge_batch_*.parquet"))
         return (
@@ -24,6 +25,7 @@ def load_outputs(path: Path) -> pd.DataFrame:
 
 
 def main() -> None:
+    """CLI entry point: ``python -m experiments.report_streaming_latency`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", type=Path, default=Path("data/streaming/surge_out"))
     ap.add_argument("--seed", type=int, default=4651)

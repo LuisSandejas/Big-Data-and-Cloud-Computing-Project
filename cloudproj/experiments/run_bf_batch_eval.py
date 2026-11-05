@@ -70,6 +70,7 @@ def max_driver_memory() -> str:
 
 
 def load_networkx() -> nx.DiGraph:
+    """Static-weight NetworkX digraph (parallel arcs collapsed to the minimum)."""
     pdf = pd.read_parquet(EDGES_PATH)
     G = nx.DiGraph()
     for row in pdf.itertuples(index=False):
@@ -82,6 +83,7 @@ def load_networkx() -> nx.DiGraph:
 
 
 def pick_sources(G: nx.DiGraph, n: int) -> list[int]:
+    """Pick ``n`` random source nodes, preferring out-degree >= 2."""
     candidates = [node for node, deg in G.out_degree() if deg >= 2]
     RNG.shuffle(candidates)
     if len(candidates) < n:
@@ -91,6 +93,7 @@ def pick_sources(G: nx.DiGraph, n: int) -> list[int]:
 
 
 def mean_round_seconds(stats: dict) -> float:
+    """Mean seconds per BF round from a stats dict."""
     rounds = int(stats["rounds"])
     if rounds <= 0:
         return 0.0
@@ -98,6 +101,7 @@ def mean_round_seconds(stats: dict) -> float:
 
 
 def append_csv_row(row: dict) -> None:
+    """Append one benchmark row to ``bf_batch_benchmark.csv``."""
     append_schema_row(RESULTS_CSV, {k: row.get(k) for k in CSV_FIELDS})
 
 
@@ -154,6 +158,7 @@ def seed_naive_local1_rows(nx_cache: dict[int, float]) -> list[dict]:
 
 
 def networkx_batch_seconds(G: nx.DiGraph, sources: list[int]) -> float:
+    """Wall seconds for NetworkX Dijkstra from every source."""
     t0 = time.perf_counter()
     for s in sources:
         nx.single_source_dijkstra_path_length(G, s, weight="travel_time")
@@ -168,6 +173,7 @@ def run_one_frontier_cell(
     nx_seconds: float,
     driver_memory: str,
 ) -> dict:
+    """Benchmark one (cores, batch size) cell of frontier_v2 batch BF."""
     master = f"local[{cores}]"
     spark = configure_bf_v2_spark(
         master=master,
@@ -361,6 +367,7 @@ def run_cell_main(argv: list[str]) -> int:
 
 
 def read_csv_rows() -> list[dict]:
+    """Rows already in ``bf_batch_benchmark.csv`` (empty if absent)."""
     if not RESULTS_CSV.exists():
         return []
     with RESULTS_CSV.open() as f:
@@ -368,6 +375,7 @@ def read_csv_rows() -> list[dict]:
 
 
 def print_summary(bench: list[dict]) -> None:
+    """Print benchmark rows as a table (numbers only)."""
     print("\n========== SUMMARY ==========")
     print("Batch benchmark (measured numbers only; no performance conclusions)")
     print(
@@ -392,7 +400,7 @@ def print_summary(bench: list[dict]) -> None:
     print("==============================\n")
 
 
-def run_per_round_microbench(G, sources: list[int]) -> list[dict]:
+def run_per_round_microbench(G: nx.DiGraph, sources: list[int]) -> list[dict]:
     """Optional legacy microbench (not run by default main)."""
     rows: list[dict] = []
     print("\n=== Per-round overhead (2 sources) ===", flush=True)
@@ -471,6 +479,7 @@ def run_per_round_microbench(G, sources: list[int]) -> list[dict]:
 
 
 def main() -> None:
+    """CLI entry point: ``python -m experiments.run_bf_batch_eval`` (see module docstring)."""
     if "--cell" in sys.argv:
         raise SystemExit(run_cell_main(sys.argv[1:]))
 

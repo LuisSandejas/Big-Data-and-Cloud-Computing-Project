@@ -37,17 +37,18 @@ class _Copy(osmium.SimpleHandler):
         super().__init__()
         self.writer = writer
 
-    def node(self, n):
+    def node(self, n: osmium.osm.Node) -> None:
         self.writer.add_node(n)
 
-    def way(self, w):
+    def way(self, w: osmium.osm.Way) -> None:
         self.writer.add_way(w)
 
-    def relation(self, r):
+    def relation(self, r: osmium.osm.Relation) -> None:
         self.writer.add_relation(r)
 
 
 def download_pbf() -> pathlib.Path:
+    """Download the Geofabrik Hong Kong PBF to ``data/osm/``."""
     print("Downloading Geofabrik Hong Kong PBF →", OSM_PBF, flush=True)
     subprocess.run(
         [
@@ -71,6 +72,7 @@ def download_pbf() -> pathlib.Path:
 
 
 def pbf_to_xml(pbf: pathlib.Path, xml: pathlib.Path) -> pathlib.Path:
+    """Convert the PBF to OSM XML for OSMnx (reuses an existing large XML)."""
     if xml.exists() and xml.stat().st_size > 50_000_000:
         print(f"Reusing existing XML {xml} ({xml.stat().st_size / 1e6:.0f} MB)", flush=True)
         return xml
@@ -83,6 +85,7 @@ def pbf_to_xml(pbf: pathlib.Path, xml: pathlib.Path) -> pathlib.Path:
 
 
 def download_overpass_xml() -> pathlib.Path:
+    """Fallback: download full-HK drivable ways from Overpass as OSM XML."""
     query = (
         f"[out:xml][timeout:300];"
         f'(way["highway"~"^(motorway|trunk|primary|secondary|tertiary|'
@@ -110,6 +113,7 @@ def download_overpass_xml() -> pathlib.Path:
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.build_osm_graph`` (see module docstring)."""
     xml_path: pathlib.Path | None = None
     try:
         if not OSM_PBF.exists() or OSM_PBF.stat().st_size < 1_000_000:

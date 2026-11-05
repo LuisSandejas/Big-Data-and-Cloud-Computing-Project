@@ -5,9 +5,13 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from pipelines.experiment_log import append_csv_row
+
+if TYPE_CHECKING:
+    from pyspark.sql import SparkSession
+    from pyspark.sql.streaming import StreamingQuery
 
 OUT = Path("results/streaming_progress.csv")
 
@@ -66,13 +70,14 @@ def _kafka_state(
 
 
 def append_streaming_progress(
-    query,
-    spark,
+    query: StreamingQuery,
+    spark: SparkSession,
     *,
     bootstrap: str,
     topics: list[str],
     run_id: str,
 ) -> None:
+    """Append one Spark query progress + Kafka lag row to results/."""
     progress = query.lastProgress or {}
     consumed: dict[tuple[str, int], int] = {}
     for source in progress.get("sources", []):

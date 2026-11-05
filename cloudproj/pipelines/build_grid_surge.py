@@ -22,6 +22,7 @@ OUT = Path("data/graph/grid_surge.parquet")
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.build_grid_surge`` (see module docstring)."""
     cells = pd.read_parquet(CELLS)
     dist_surge, src = district_peak_surge(allow_test_fixture=False)
     print(

@@ -8,11 +8,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import networkx as nx
 import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
+
+if TYPE_CHECKING:
+    import random
 
 NODES = Path("data/graph/nodes.parquet")
 NODE_DISTRICT = Path("data/graph/node_district.parquet")
@@ -59,7 +63,7 @@ class NodeIndex:
             }
         self.node_to_row = {int(r.node_id): i for i, r in self.df.iterrows()}
 
-    def _row_to_snap(self, row, snap_m: float = 0.0) -> SnapResult:
+    def _row_to_snap(self, row: pd.Series, snap_m: float = 0.0) -> SnapResult:
         cell = row["cell_id"]
         return SnapResult(
             node_id=int(row.node_id),
@@ -72,18 +76,21 @@ class NodeIndex:
         )
 
     def snap(self, lon: float, lat: float) -> SnapResult:
+        """Nearest graph node to ``(lon, lat)``; ``snap_m`` is an approximate distance."""
         dist_deg, idx = self.tree.query([lon, lat], k=1)
         row = self.df.iloc[int(idx)]
         return self._row_to_snap(row, snap_m=float(dist_deg) * 111_000.0)
 
-    def sample_in_district(self, district: str, rng) -> SnapResult:
+    def sample_in_district(self, district: str, rng: random.Random) -> SnapResult:
+        """Random graph node in ``district``; raises ``KeyError`` if it has none."""
         idxs = self.by_district.get(district)
         if idxs is None or len(idxs) == 0:
             raise KeyError(f"no nodes in district {district}")
         i = int(rng.choice(idxs))
         return self._row_to_snap(self.df.iloc[i])
 
-    def sample_in_cell(self, cell_id: str, rng) -> SnapResult:
+    def sample_in_cell(self, cell_id: str, rng: random.Random) -> SnapResult:
+        """Random graph node in grid cell ``cell_id``; raises ``KeyError`` if empty."""
         idxs = self.by_cell.get(str(cell_id))
         if idxs is None or len(idxs) == 0:
             raise KeyError(f"no nodes in cell {cell_id}")
@@ -91,6 +98,7 @@ class NodeIndex:
         return self._row_to_snap(self.df.iloc[i])
 
     def lookup_node(self, node_id: int) -> SnapResult | None:
+        """Snap result for ``node_id``, or ``None`` if it is not indexed."""
         i = self.node_to_row.get(int(node_id))
         if i is None:
             return None
@@ -140,5 +148,6 @@ def shortest_path_coords(
 
 
 def nodes_xy_map() -> dict[int, tuple[float, float]]:
+    """``{osmid: (lon, lat)}`` for every node in ``nodes.parquet``."""
     n = pd.read_parquet(NODES)
     return {int(r.osmid): (float(r.x), float(r.y)) for r in n.itertuples(index=False)}

@@ -35,6 +35,7 @@ CKPT = Path("data/streaming/ckpt_hub_matrix_spark")
 
 
 def ensure_nx_baseline() -> Path:
+    """Path of the NetworkX hub-matrix baseline, copying it if needed."""
     if OUT_NX_COPY.exists():
         return OUT_NX_COPY
     if NX_BASELINE.exists():
@@ -45,6 +46,7 @@ def ensure_nx_baseline() -> Path:
 
 
 def compare_to_nx(spark_pdf: pd.DataFrame, nx_path: Path) -> dict:
+    """Absolute-difference summary of a Spark hub matrix vs the NetworkX one."""
     nx = pd.read_parquet(nx_path)
     merged = spark_pdf.merge(nx, on=["src_hub", "dst_hub"], how="inner", suffixes=("_spark", "_nx"))
     if merged.empty:
@@ -84,6 +86,10 @@ def run_chunked(
     master: str,
     snapshot_id: str | None,
 ) -> dict:
+    """Spark BF hub matrix in chunks of ``chunk_size`` sources; writes ``out_path``.
+
+    Returns run metadata (rounds, wall time, per-chunk stats).
+    """
     hubs = pd.read_parquet(HUBS)
     hub_rows = list(hubs.itertuples(index=False))
     sources = [int(r.node_id) for r in hub_rows]
@@ -216,6 +222,7 @@ def run_chunked(
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.build_hub_matrix_spark`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--edges", type=Path, default=EDGES_DEFAULT)
     ap.add_argument("--out", type=Path, default=OUT_SPARK)

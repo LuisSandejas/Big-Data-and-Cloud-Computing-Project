@@ -43,6 +43,7 @@ MAX_HUBS_PER_DISTRICT = 3
 
 
 def print_downloaded_columns() -> None:
+    """Print the shape and columns of the census and TPEDM inputs."""
     print("=== Inspect columns (downloaded static files) ===", flush=True)
     census = pd.read_csv(CENSUS_CSV)
     print(f"DC_21C.CSV shape={census.shape}")
@@ -69,6 +70,7 @@ def print_downloaded_columns() -> None:
 
 
 def load_nx_graph(node_ids: set[int] | None = None) -> nx.DiGraph:
+    """Static-weight digraph, optionally restricted to ``node_ids``."""
     edges = pd.read_parquet(EDGES_PATH)
     G = nx.DiGraph()
     for row in edges.itertuples(index=False):
@@ -83,6 +85,10 @@ def load_nx_graph(node_ids: set[int] | None = None) -> nx.DiGraph:
 
 
 def assign_districts() -> tuple[pd.DataFrame, gpd.GeoDataFrame, set[int]]:
+    """Assign graph nodes to DCD districts and keep the largest strongly connected component.
+
+    Returns ``(node_district, districts_gdf, scc_node_ids)`` and writes node_district.parquet.
+    """
     nodes = pd.read_parquet(NODES_PATH)
     districts = gpd.read_file(DCD_GEOJSON)[["dc", "dc_eng", "dc_chi", "geometry"]].copy()
     if districts.crs is None:
@@ -141,6 +147,10 @@ def assign_districts() -> tuple[pd.DataFrame, gpd.GeoDataFrame, set[int]]:
 
 
 def choose_hubs(node_district: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Pick up to ``MAX_HUBS_PER_DISTRICT`` k-means hubs per district.
+
+    Returns ``(hubs, node_hub)`` and writes hubs.parquet and node_hub.parquet.
+    """
     hub_rows = []
     assign_rows = []
     hub_id = 0
@@ -271,6 +281,7 @@ def run_hub_matrix_nx(hubs: pd.DataFrame, scc_nodes: set[int]) -> tuple[pd.DataF
 
 
 def run_hub_matrix_spark(hubs: pd.DataFrame, scc_nodes: set[int]) -> tuple[pd.DataFrame, dict]:
+    """Hub x hub travel times with Spark frontier_v2 batch BF."""
     sources = [int(x) for x in hubs["node_id"].tolist()]
     # Fresh Spark session.
     spark = configure_bf_v2_spark(
@@ -335,6 +346,7 @@ def run_hub_matrix_spark(hubs: pd.DataFrame, scc_nodes: set[int]) -> tuple[pd.Da
 def run_hub_matrix(
     hubs: pd.DataFrame, scc_nodes: set[int], *, engine: str = "nx"
 ) -> tuple[pd.DataFrame, dict]:
+    """Hub x hub travel times with the chosen engine (``nx`` or ``spark``)."""
     if engine == "spark":
         return run_hub_matrix_spark(hubs, scc_nodes)
     return run_hub_matrix_nx(hubs, scc_nodes)
@@ -346,6 +358,7 @@ def accuracy_check(
     hub_matrix: pd.DataFrame,
     scc_nodes: set[int],
 ) -> dict:
+    """Hub-approximation error vs exact Dijkstra on sampled node pairs."""
     G = load_nx_graph(scc_nodes)
     node_to_hub = dict(zip(node_hub["node_id"].astype(int), node_hub["hub_id"].astype(int)))
     # Matrix lookup
@@ -429,6 +442,7 @@ def accuracy_check(
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.build_hub_matrix`` (see module docstring)."""
     import argparse
 
     ap = argparse.ArgumentParser()

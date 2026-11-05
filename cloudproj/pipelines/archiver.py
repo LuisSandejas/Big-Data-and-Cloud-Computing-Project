@@ -56,6 +56,7 @@ def _save(feed: dict, content: bytes, digest: str) -> pathlib.Path:
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.archiver`` (see module docstring)."""
     last = {f["name"]: None for f in FEEDS}
     while True:
         for feed in FEEDS:

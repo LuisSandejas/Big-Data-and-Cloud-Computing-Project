@@ -21,6 +21,7 @@ SCALES = [0.5, 1.0, 2.0]
 
 
 def run_one(base_cfg: dict, fleet_scale: float, demand_scale: float) -> dict:
+    """Run one fleet/demand scale cell of the offline sim and summarise surge."""
     cfg = copy.deepcopy(base_cfg)
     cfg["simulation"]["fleet_scale"] = float(fleet_scale)
     cfg["simulation"]["demand_scale"] = float(demand_scale)
@@ -76,6 +77,7 @@ def run_one(base_cfg: dict, fleet_scale: float, demand_scale: float) -> dict:
 
 
 def main() -> None:
+    """CLI entry point: ``python -m experiments.run_surge_sensitivity`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="config_phase0_day.yaml")
     ap.add_argument("--full-day", action="store_true")

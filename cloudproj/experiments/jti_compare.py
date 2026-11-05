@@ -35,6 +35,7 @@ NS = {"td": "http://data.one.gov.hk/td"}
 
 
 def fetch_jti(path: Path | None = None) -> pd.DataFrame:
+    """Parse TD Journey Time Indicators from ``path`` or download the live feed."""
     if path and Path(path).exists():
         raw = Path(path).read_bytes()
     else:
@@ -68,12 +69,14 @@ def fetch_jti(path: Path | None = None) -> pd.DataFrame:
 
 
 def hub_table() -> pd.DataFrame:
+    """Hubs table joined with hub node lon/lat."""
     hubs = pd.read_parquet(HUBS)
     nodes = pd.read_parquet(NODES).set_index("osmid")[["x", "y"]]
     return hubs.join(nodes, on="node_id")
 
 
 def snap_anchors_to_hubs(hubs: pd.DataFrame) -> pd.DataFrame:
+    """Attach the nearest hub (and snap distance) to each JTI anchor point."""
     anchors = pd.read_csv(ANCHORS, comment="#")
     xy = hubs[["x", "y"]].to_numpy(dtype=float)
     tree = cKDTree(xy)
@@ -89,6 +92,7 @@ def snap_anchors_to_hubs(hubs: pd.DataFrame) -> pd.DataFrame:
 
 
 def live_graph() -> nx.DiGraph:
+    """Routing digraph weighted by live travel time (static if no live table)."""
     path = EDGES_LIVE if EDGES_LIVE.exists() else EDGES
     edges = pd.read_parquet(path)
     weight = "live_travel_time" if "live_travel_time" in edges.columns else "travel_time"
@@ -105,6 +109,7 @@ def live_graph() -> nx.DiGraph:
 
 
 def dijkstra_minutes(G: nx.DiGraph, src_node: int, dst_node: int) -> float:
+    """Shortest travel time in minutes, or NaN if there is no path."""
     try:
         sec = nx.shortest_path_length(G, src_node, dst_node, weight="w")
         return float(sec) / 60.0
@@ -113,6 +118,7 @@ def dijkstra_minutes(G: nx.DiGraph, src_node: int, dst_node: int) -> float:
 
 
 def main() -> None:
+    """CLI entry point: ``python -m experiments.jti_compare`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--jti-xml", default=None, help="Optional local Journeytimev2.xml")
     ap.add_argument("--max-snap-m", type=float, default=3500.0)

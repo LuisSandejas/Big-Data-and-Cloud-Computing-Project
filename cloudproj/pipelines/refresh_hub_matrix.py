@@ -56,10 +56,12 @@ LOG_FIELDS = [
 
 
 def append_log(row: dict) -> None:
+    """Append one row to ``hub_matrix_refresh_log.csv``."""
     append_csv_row(RESULTS_LOG, {k: row.get(k) for k in LOG_FIELDS})
 
 
 def refresh_nx(edges_path: Path, out: Path) -> dict:
+    """Recompute the hub matrix with NetworkX Dijkstra on ``edges_path``."""
     import networkx as nx
 
     hubs = pd.read_parquet("data/graph/hubs.parquet")
@@ -103,6 +105,7 @@ def refresh_nx(edges_path: Path, out: Path) -> dict:
 
 
 def refresh_spark(edges_path: Path, snapshot_id: str, out: Path, chunk_size: int) -> dict:
+    """Recompute the hub matrix with chunked Spark BF on ``edges_path``."""
     from build_hub_matrix_spark import run_chunked
 
     meta = run_chunked(
@@ -128,6 +131,7 @@ def refresh_spark(edges_path: Path, snapshot_id: str, out: Path, chunk_size: int
 
 
 def compare_nx(spark_pdf: pd.DataFrame, nx_pdf: pd.DataFrame) -> dict:
+    """Max/mean absolute difference between Spark and NetworkX matrices."""
     merged = spark_pdf.merge(
         nx_pdf, on=["src_hub", "dst_hub"], how="inner", suffixes=("_spark", "_nx")
     )
@@ -146,6 +150,7 @@ def compare_nx(spark_pdf: pd.DataFrame, nx_pdf: pd.DataFrame) -> dict:
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.refresh_hub_matrix`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--edges", type=Path, required=True)
     ap.add_argument("--snapshot-id", required=True)

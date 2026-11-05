@@ -14,7 +14,7 @@ import argparse
 import gzip
 import time
 from pathlib import Path
-from typing import Iterable
+from typing import TYPE_CHECKING, Iterable
 
 import numpy as np
 import pandas as pd
@@ -24,6 +24,9 @@ from lxml import etree
 from scipy.spatial import cKDTree
 
 from pipelines.experiment_log import append_experiment_row
+
+if TYPE_CHECKING:
+    from numpy.typing import ArrayLike
 
 EDGES = Path("data/graph/edges.parquet")
 NODES = Path("data/graph/nodes.parquet")
@@ -42,7 +45,7 @@ SPEED_FLOOR_KPH = 5.0
 MAX_PLAUSIBLE_KPH = 160.0  # soft quality screen above free-flow extremes
 
 
-def _primary_highway(hw) -> str:
+def _primary_highway(hw: object) -> str:
     if isinstance(hw, list):
         return str(hw[0]) if hw else "unknown"
     s = str(hw)
@@ -139,7 +142,7 @@ def _edge_table() -> pd.DataFrame:
     return edges
 
 
-def _project_hk1980(lons, lats) -> np.ndarray:
+def _project_hk1980(lons: ArrayLike, lats: ArrayLike) -> np.ndarray:
     tf = pyproj.Transformer.from_crs("EPSG:4326", "EPSG:2326", always_xy=True)
     e, n = tf.transform(np.asarray(lons, dtype=float), np.asarray(lats, dtype=float))
     return np.column_stack([e, n])
@@ -386,6 +389,7 @@ def leave_one_out_validation(snapshot_file: str | Path) -> pd.DataFrame:
 
 
 def fetch_raw_speed_vol(dest: Path) -> Path:
+    """Download the current TD rawSpeedVol XML to ``dest``."""
     url = "https://resource.data.one.gov.hk/td/traffic-detectors/rawSpeedVol-all.xml"
     r = requests.get(url, timeout=60)
     r.raise_for_status()
@@ -395,6 +399,7 @@ def fetch_raw_speed_vol(dest: Path) -> Path:
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.build_live_speeds`` (see module docstring)."""
     run_started = time.perf_counter()
     ap = argparse.ArgumentParser()
     ap.add_argument(

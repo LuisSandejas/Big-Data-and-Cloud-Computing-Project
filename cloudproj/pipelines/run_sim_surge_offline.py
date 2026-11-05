@@ -160,6 +160,10 @@ def score_windows(
     cap: float,
     alpha: float,
 ) -> pd.DataFrame:
+    """Tumbling-window district surge from request and idle-driver events.
+
+    Same ``compute_surge`` + EMA as ``surge_stream``; rows are labelled synthetic.
+    """
     if not requests and not idles:
         return pd.DataFrame()
     t0 = min([t for t, *_ in requests] + [t for t, *_ in idles])
@@ -207,6 +211,7 @@ def score_windows(
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.run_sim_surge_offline`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="config_phase0_day.yaml")
     ap.add_argument("--out", default="results/surge_history.parquet")

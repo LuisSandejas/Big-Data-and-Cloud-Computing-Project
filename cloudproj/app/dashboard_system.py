@@ -39,6 +39,7 @@ def _age(timestamp: object) -> str:
 
 
 def render_system_tab() -> None:
+    """Render pipeline status and streaming telemetry from results/ CSVs."""
     progress = _read("streaming_progress.csv")
     latency = _read("streaming_latency.csv")
     latest = progress.iloc[-1] if not progress.empty else None
@@ -161,6 +162,7 @@ def _range_chart(
 
 
 def render_experiments_tab() -> None:
+    """Render benchmark and validation results; missing files show as not run."""
     bf = _read("bf_benchmark.csv")
     if bf.empty:
         _not_run("Speedup and efficiency", "bf_benchmark.csv")
@@ -310,6 +312,7 @@ def _dataset_row(label: str, path: Path) -> dict:
 
 
 def render_data_assumptions_tab() -> None:
+    """Render data provenance (real vs synthetic) and input file status."""
     provenance = pd.DataFrame(
         [
             {"component": "Road network, districts, detector speeds", "kind": "Real"},

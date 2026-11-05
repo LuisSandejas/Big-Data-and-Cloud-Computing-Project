@@ -51,7 +51,7 @@ class GazetteerHandler(osmium.SimpleHandler):
         super().__init__()
         self.rows: list[dict] = []
 
-    def _add(self, tags, lon: float, lat: float) -> None:
+    def _add(self, tags: dict, lon: float, lat: float) -> None:
         name = (tags.get("name") or "").strip()
         name_en = (tags.get("name:en") or "").strip()
         name_zh = (tags.get("name:zh") or tags.get("name:zh-Hant") or "").strip()
@@ -121,12 +121,14 @@ class GazetteerHandler(osmium.SimpleHandler):
             }
         )
 
-    def node(self, n) -> None:
+    def node(self, n: osmium.osm.Node) -> None:
+        """Index a node if its tags describe a named place."""
         if not n.location.valid():
             return
         self._add(dict(n.tags), n.location.lon, n.location.lat)
 
-    def way(self, w) -> None:
+    def way(self, w: osmium.osm.Way) -> None:
+        """Ways are skipped: nodes cover the POIs and stations."""
         # Ways without geometry in SimpleHandler unless locations available —
         # skip ways; nodes cover POIs/stations. Named highways often as ways;
         # use nodes with highway tag rarely. Optional: area centroids later.
@@ -134,6 +136,7 @@ class GazetteerHandler(osmium.SimpleHandler):
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.build_gazetteer`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--pbf", type=Path, default=PBF)
     ap.add_argument("--out", type=Path, default=OUT)

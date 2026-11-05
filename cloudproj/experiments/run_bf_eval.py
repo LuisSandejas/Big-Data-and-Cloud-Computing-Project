@@ -31,6 +31,7 @@ RNG = random.Random(4651)
 
 
 def load_networkx() -> nx.DiGraph:
+    """Static-weight NetworkX digraph (parallel arcs collapsed to the minimum)."""
     pdf = pd.read_parquet(EDGES_PATH)
     G = nx.DiGraph()
     for row in pdf.itertuples(index=False):
@@ -69,6 +70,7 @@ def sample_connected_pairs(G: nx.DiGraph, n_pairs: int = 50) -> list[tuple[int, 
 
 
 def run_correctness(spark: SparkSession, G: nx.DiGraph) -> dict:
+    """Compare legacy Spark frontier BF with NetworkX on 50 connected pairs."""
     pairs = sample_connected_pairs(G, 50)
     by_source: dict[int, list[int]] = {}
     for s, t in pairs:
@@ -111,6 +113,7 @@ def run_correctness(spark: SparkSession, G: nx.DiGraph) -> dict:
 
 
 def run_benchmark(G: nx.DiGraph) -> list[dict]:
+    """Time legacy naive/frontier BF on 5 sources at 1, 2 and 4 cores."""
     # Prefer sources with sizable out-component.
     candidates = [n for n, d in G.out_degree() if d >= 2]
     RNG.shuffle(candidates)
@@ -192,6 +195,7 @@ def run_benchmark(G: nx.DiGraph) -> list[dict]:
 
 
 def demo_nearest_k(spark: SparkSession, G: nx.DiGraph) -> list[tuple[int, float]]:
+    """Demo ``nearest_k_to``: 5 nearest of 40 drivers to a busy pickup node."""
     # Pickup: high in-degree node; drivers: random reachable predecessors on reverse.
     in_deg = sorted(G.in_degree(), key=lambda x: x[1], reverse=True)
     pickup = int(in_deg[0][0])
@@ -211,6 +215,7 @@ def demo_nearest_k(spark: SparkSession, G: nx.DiGraph) -> list[tuple[int, float]
 
 
 def print_summary(correct: dict, bench_rows: list[dict], nearest: list[tuple[int, float]]) -> None:
+    """Print correctness, benchmark and nearest-k results."""
     print("\n========== SUMMARY ==========")
     print("Correctness (Spark frontier vs NetworkX, 50 connected pairs)")
     print(
@@ -235,6 +240,7 @@ def print_summary(correct: dict, bench_rows: list[dict], nearest: list[tuple[int
 
 
 def main() -> None:
+    """CLI entry point: ``python -m experiments.run_bf_eval`` (see module docstring)."""
     RESULTS_CSV.parent.mkdir(parents=True, exist_ok=True)
     print("Loading NetworkX digraph from parquet...", flush=True)
     G = load_networkx()

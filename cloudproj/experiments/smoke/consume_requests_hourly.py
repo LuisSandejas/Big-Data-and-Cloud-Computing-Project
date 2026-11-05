@@ -19,6 +19,7 @@ from pipelines.config import load_config
 
 
 def main() -> None:
+    """CLI entry point: ``python -m experiments.smoke.consume_requests_hourly`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument(

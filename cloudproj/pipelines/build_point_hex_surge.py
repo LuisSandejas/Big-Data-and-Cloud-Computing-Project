@@ -30,7 +30,10 @@ OUT_100_GEO = Path("data/graph/grid_100m_cells.geojson")
 OUT_100_SURGE = Path("data/graph/grid_100m_surge.parquet")
 
 
-def build_100m(nd: pd.DataFrame, dist_surge: pd.Series, to_wgs, cell: float = 100.0) -> None:
+def build_100m(
+    nd: pd.DataFrame, dist_surge: pd.Series, to_wgs: pyproj.Transformer, cell: float = 100.0
+) -> None:
+    """Write 100 m grid cells (parquet + GeoJSON) with district-surge visual estimates."""
     nd = nd.copy()
     nd["ix"] = np.floor(nd["easting"] / cell).astype(np.int32)
     nd["iy"] = np.floor(nd["northing"] / cell).astype(np.int32)
@@ -85,6 +88,7 @@ def build_100m(nd: pd.DataFrame, dist_surge: pd.Series, to_wgs, cell: float = 10
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.build_point_hex_surge`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--h3-res", type=int, default=10)
     args = ap.parse_args()

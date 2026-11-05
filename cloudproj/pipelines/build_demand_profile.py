@@ -64,6 +64,7 @@ def parse_lane_volumes(path: Path) -> pd.DataFrame:
 
 
 def collect_periods(paths: list[Path]) -> pd.DataFrame:
+    """Lane volumes from every rawSpeedVol snapshot; unreadable files skipped."""
     frames = []
     for p in paths:
         try:
@@ -167,6 +168,7 @@ def hourly_weights_from_volumes(periods: pd.DataFrame) -> pd.DataFrame:
 
 
 def gravity_sanity(pop_emp_path: Path) -> None:
+    """Print the top origin/destination districts of the AM gravity model."""
     pe = pd.read_csv(pop_emp_path)
     pe["pop_w"] = pe["population"] / pe["population"].sum()
     pe["emp_w"] = pe["employment"] / pe["employment"].sum()
@@ -194,6 +196,7 @@ def gravity_sanity(pop_emp_path: Path) -> None:
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.build_demand_profile`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "--snapshots",

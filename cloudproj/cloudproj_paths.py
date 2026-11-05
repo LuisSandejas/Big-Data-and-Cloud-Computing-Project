@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent
 
 
 def ensure_sys_path() -> Path:
+    """Put the cloudproj/ root on ``sys.path`` and return it."""
     root = str(ROOT)
     if root not in sys.path:
         sys.path.insert(0, root)

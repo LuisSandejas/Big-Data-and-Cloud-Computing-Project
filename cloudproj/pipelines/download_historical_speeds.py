@@ -23,6 +23,7 @@ META = Path("results/historical_speeds_download.meta.json")
 
 
 def list_timestamps(start: date, end: date) -> list[str]:
+    """Archived rawSpeedVol timestamps between ``start`` and ``end``."""
     params = {
         "url": FEED_URL,
         "start": start.strftime("%Y%m%d"),
@@ -81,6 +82,7 @@ def pick_slot_timestamps(all_ts: list[str], *, every_min: int = 15) -> list[tupl
 
 
 def download_one(ts: str, dest: Path) -> bool:
+    """Download one archived snapshot; False if skipped or it already exists."""
     if dest.exists() and dest.stat().st_size > 1000:
         return False
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -95,6 +97,7 @@ def download_one(ts: str, dest: Path) -> bool:
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.download_historical_speeds`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=7)
     ap.add_argument("--every-min", type=int, default=15)

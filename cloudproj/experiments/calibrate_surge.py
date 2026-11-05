@@ -37,8 +37,8 @@ OFFPEAK_HOURS = {1, 2, 3, 4, 10, 11, 14}
 
 
 def score_windows_prior(
-    requests,
-    idles,
+    requests: list,
+    idles: list,
     *,
     window_s: int,
     k: float,
@@ -97,6 +97,7 @@ def score_windows_prior(
 
 
 def metrics(pdf: pd.DataFrame, *, ratio_col: str = "raw_ratio") -> dict:
+    """Calibration metrics (off-peak mean, rush ratio share, hot share) for one run."""
     if pdf.empty:
         return {"empty": True}
     df = pdf.copy()
@@ -122,6 +123,7 @@ def metrics(pdf: pd.DataFrame, *, ratio_col: str = "raw_ratio") -> dict:
 
 
 def in_target(m: dict) -> bool:
+    """True if metrics ``m`` fall inside all calibration target bands."""
     if m.get("empty"):
         return False
     ok_off = abs(m["offpeak_mean_surge"] - 1.0) <= 0.08
@@ -155,6 +157,7 @@ def utilisation_at_peak(requests: list, idles: list, cfg: dict) -> tuple[float, 
 
 
 def run_grid(base: dict, *, duration_hours: float, prior_a: float, prior_b: float) -> pd.DataFrame:
+    """Run the offline sim over the fleet x demand scale grid; one row per cell."""
     rows = []
     for fs in FLEET_SCALES:
         for ds in DEMAND_SCALES:
@@ -225,6 +228,7 @@ def run_grid(base: dict, *, duration_hours: float, prior_a: float, prior_b: floa
 
 
 def main() -> None:
+    """CLI entry point: ``python -m experiments.calibrate_surge`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="config_phase0_day.yaml")
     ap.add_argument("--duration-hours", type=float, default=12.0)
@@ -256,7 +260,7 @@ def main() -> None:
 
     if hits.empty:
         # Pick closest: minimise distance to mid-targets.
-        def score(r):
+        def score(r: pd.Series) -> float:
             return (
                 abs(float(r["before_offpeak_mean_surge"]) - 1.0)
                 + abs(float(r["before_busy5_rush_share_ratio_ge1"]) - 0.225) * 2

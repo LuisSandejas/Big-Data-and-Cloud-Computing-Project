@@ -34,6 +34,10 @@ def _slot_hhmm(t: time) -> str:
 
 
 def choose_edges_for_clock(sim_clock: time) -> SpeedChoice:
+    """Pick the historical 15-minute speed slot for ``sim_clock``.
+
+    Never substitutes another time of day: a missing slot is reported as such.
+    """
     slot = _slot_hhmm(sim_clock)
     slot_path = SLOTS_DIR / f"edges_{slot}.parquet"
     if slot_path.exists():
@@ -77,4 +81,5 @@ def choose_edges_for_clock(sim_clock: time) -> SpeedChoice:
 
 
 def freeflow_edges_path() -> Path:
+    """Path of the static (free-flow) edge table."""
     return GRAPH / "edges.parquet"

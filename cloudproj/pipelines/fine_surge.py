@@ -79,6 +79,7 @@ def assert_district_means_match(
     *,
     atol: float = 1e-6,
 ) -> None:
+    """Assert per-district means of ``values`` equal ``dist_surge`` within ``atol``."""
     for d, target in dist_surge.items():
         mask = districts == str(d)
         if not np.any(mask):

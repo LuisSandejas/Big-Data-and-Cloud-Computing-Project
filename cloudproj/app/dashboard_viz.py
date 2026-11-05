@@ -193,6 +193,7 @@ def chart_demand_surge_over_time(
 
 
 def chart_supply_vs_demand(series: pd.DataFrame, *, district: str, height: int = 340) -> None:
+    """ECharts line chart of requests vs rolling idle drivers for one district."""
     if series.empty:
         return
     df = _with_rolling_idle(series)
@@ -266,6 +267,7 @@ def chart_supply_vs_demand(series: pd.DataFrame, *, district: str, height: int =
 def chart_district_heatmap(
     history: pd.DataFrame, *, metric: str = "smoothed_surge", height: int = 460
 ) -> None:
+    """ECharts district x hour heatmap of the mean of ``metric``."""
     if history.empty:
         return
     df = history.copy()
@@ -348,6 +350,7 @@ def chart_district_heatmap(
 
 
 def chart_eta_boxplots(df: pd.DataFrame, *, height: int = 380) -> None:
+    """ECharts box plots of exact trip minutes by origin district."""
     if df.empty or "origin_district" not in df.columns:
         return
     districts = districts_by_region(df["origin_district"].unique().tolist())

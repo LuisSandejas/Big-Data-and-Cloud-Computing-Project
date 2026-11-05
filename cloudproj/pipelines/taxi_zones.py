@@ -10,6 +10,8 @@ ineligible today — that is intentional until the NT/Lantau graph lands.
 
 from __future__ import annotations
 
+from typing import Any, Iterable
+
 # District Council names used in district_pop_emp / hubs.
 URBAN_DISTRICTS = frozenset(
     {
@@ -55,6 +57,7 @@ ALL_CLASSES = (CLASS_RED, CLASS_GREEN, CLASS_BLUE)
 
 
 def normalize_class(taxi_class: str) -> str:
+    """Canonical taxi class name (``urban``/``nt``/``lantau`` aliases accepted)."""
     c = (taxi_class or "").strip().lower()
     aliases = {
         "urban": CLASS_RED,
@@ -92,7 +95,9 @@ def can_serve(taxi_class: str, origin_district: str, dest_district: str | None =
     return False
 
 
-def eligible_drivers(drivers, origin_district: str, dest_district: str | None = None):
+def eligible_drivers(
+    drivers: Iterable[Any], origin_district: str, dest_district: str | None = None
+) -> list[Any]:
     """Filter an iterable of driver-like objects (``.taxi_class``) by zone rules."""
     return [
         drv

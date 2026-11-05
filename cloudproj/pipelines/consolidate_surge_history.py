@@ -14,6 +14,7 @@ from pipelines.surge_io import consolidate_batches
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.consolidate_surge_history`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--parquet-dir", default="data/streaming/surge_out")
     ap.add_argument("--out", default="results/surge_history.parquet")

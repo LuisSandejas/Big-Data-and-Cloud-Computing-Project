@@ -35,6 +35,7 @@ META = Path("results/speed_slots.meta.json")
 
 
 def detector_ratios_for_snapshot(snapshot: Path) -> pd.DataFrame:
+    """Per-detector speed / free-flow ratio for one rawSpeedVol snapshot."""
     lanes, _ = parse_raw_speed_vol_lanes(snapshot)
     det = detector_mean_speeds(lanes)
     if det.empty:
@@ -57,6 +58,7 @@ def detector_ratios_for_snapshot(snapshot: Path) -> pd.DataFrame:
 
 
 def build_edges_from_median_ratios(edge_ratio: pd.Series) -> pd.DataFrame:
+    """Edge table with live speeds from measured ratios plus IDW fill-in."""
     edges = _edge_table()
     edges = edges.merge(
         edge_ratio.rename("live_ratio_measured").reset_index(),
@@ -106,6 +108,7 @@ def build_edges_from_median_ratios(edge_ratio: pd.Series) -> pd.DataFrame:
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.build_speed_slots`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--hist-root", type=Path, default=HIST)
     args = ap.parse_args()

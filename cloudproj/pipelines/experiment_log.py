@@ -23,6 +23,7 @@ RESULTS = Path("results")
 
 
 def git_commit() -> str:
+    """Short HEAD commit hash, or ``unknown`` outside git."""
     try:
         return subprocess.check_output(
             ["git", "rev-parse", "--short", "HEAD"],
@@ -34,6 +35,7 @@ def git_commit() -> str:
 
 
 def graph_size(edges_path: str | Path | None) -> tuple[int | None, int | None]:
+    """``(n_nodes, n_edges)`` of an edge table, or ``(None, None)`` if missing."""
     if not edges_path or not Path(edges_path).exists():
         return None, None
     edges = pd.read_parquet(edges_path, columns=["u", "v"])
@@ -50,6 +52,7 @@ def run_metadata(
     seed: int | None = None,
     run_id: str | None = None,
 ) -> dict[str, Any]:
+    """Common metadata (run id, time, commit, graph size, ...) for a results row."""
     nodes, edges = graph_size(edges_path)
     return {
         "run_id": run_id or uuid.uuid4().hex,

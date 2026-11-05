@@ -26,6 +26,7 @@ OUT_GEOJSON = Path("data/graph/grid_cells.geojson")
 
 
 def main() -> None:
+    """CLI entry point: ``python -m pipelines.build_fine_grid`` (see module docstring)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--cell-m", type=float, default=250.0, help="Grid cell size in metres")
     args = ap.parse_args()
