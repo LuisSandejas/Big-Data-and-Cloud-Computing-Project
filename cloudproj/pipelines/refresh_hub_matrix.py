@@ -3,7 +3,7 @@
 NetworkX Dijkstra is kept only for validation (max abs difference).
 
 Examples:
-  source ~/.local/jdk17.env && export SPARK_LOCAL_IP=127.0.0.1
+  source scripts/require_java17.sh && export SPARK_LOCAL_IP=127.0.0.1
   .venv/bin/python -m pipelines.refresh_hub_matrix \\
       --edges data/graph/edges_live.parquet --snapshot-id live_default
 

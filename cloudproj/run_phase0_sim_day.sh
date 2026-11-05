@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# Phase 0a: full-HK accelerated simulated day → surge_history.
+# Full-HK accelerated simulated day → results/surge_history.parquet.
 # Demand/drivers are SYNTHETIC. Prefer Kafka+Spark; fall back to offline.
 set -euo pipefail
 cd "$(dirname "$0")"
 CFG="${1:-config_phase0_day.yaml}"
-source ~/.local/jdk17.env 2>/dev/null || true
 export SPARK_LOCAL_IP=127.0.0.1
 mkdir -p results data/streaming
 
@@ -18,6 +17,8 @@ fi
 
 if [[ "$USE_KAFKA" -eq 1 ]]; then
   echo "== Kafka path =="
+  # Spark Structured Streaming needs Java 17; fails here with install instructions.
+  source scripts/require_java17.sh
   rm -rf data/streaming/surge_ckpt_phase0 data/streaming/surge_out_phase0
   mkdir -p data/streaming/surge_out_phase0
   .venv/bin/python -u -m pipelines.simulator --config "$CFG" 2>&1 | tee results/phase0_simulator.log

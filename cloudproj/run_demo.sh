@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Phase 7b — one-command local demo (Kafka if available, else offline + dashboard).
+# One-command local demo: Kafka + Spark surge if Docker works, else offline surge + dashboard.
 set -euo pipefail
 cd "$(dirname "$0")"
-source ~/.local/jdk17.env 2>/dev/null || true
 export SPARK_LOCAL_IP=127.0.0.1
 
 echo "== demo stack =="
 if docker compose up -d 2>/tmp/cloudproj_docker_err; then
   sleep 6
+  # Spark Structured Streaming needs Java 17; fails here with install instructions.
+  source scripts/require_java17.sh
   echo "Kafka up — starting short sim + surge (week2 demo config)"
   .venv/bin/python -u -m pipelines.simulator --config config_week2_demo.yaml &
   SIMPID=$!

@@ -4,7 +4,7 @@ NetworkX Dijkstra matrix is the validation baseline (already in
 ``data/graph/hub_matrix.parquet`` / ``hub_matrix_nx.parquet``).
 
 Usage:
-  source ~/.local/jdk17.env && export SPARK_LOCAL_IP=127.0.0.1
+  source scripts/require_java17.sh && export SPARK_LOCAL_IP=127.0.0.1
   .venv/bin/python -m pipelines.build_hub_matrix_spark --chunk-size 6
   .venv/bin/python -m pipelines.build_hub_matrix_spark --edges data/graph/edges_live.parquet \\
       --snapshot-id live_now --out data/graph/hub_matrix_live.parquet

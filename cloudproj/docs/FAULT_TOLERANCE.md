@@ -5,7 +5,7 @@ Run only after Phase 1 Spark hub-matrix works on this machine / EMR.
 ## 5a Hub-matrix executor kill
 
 1. Start chunked Spark BF:  
-   `source ~/.local/jdk17.env && export SPARK_LOCAL_IP=127.0.0.1`  
+   `source scripts/require_java17.sh && export SPARK_LOCAL_IP=127.0.0.1`  
    `.venv/bin/python -m pipelines.build_hub_matrix_spark --chunk-size 6`
 2. Mid-run (after chunk 2 log line), kill one executor thread / worker:  
    - local: `kill -9 <executor_pid>` (from Spark UI / jps)  
