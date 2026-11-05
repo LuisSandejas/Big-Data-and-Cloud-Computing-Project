@@ -277,7 +277,8 @@ def main() -> None:
             .reset_index()
             .sort_values("peak_smoothed", ascending=False)
         )
-        peak_path = Path("results/surge_district_peaks.csv")
+        # Next to --out (results/surge_district_peaks.csv for the default --out).
+        peak_path = out.parent / "surge_district_peaks.csv"
         peak.to_csv(peak_path, index=False)
         print(f"wrote {peak_path}", flush=True)
         print(peak.to_string(index=False), flush=True)
