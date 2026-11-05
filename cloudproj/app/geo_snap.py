@@ -1,7 +1,7 @@
 """Snap WGS84 coordinates to the OSM routing graph.
 
 Districts remain the *zone* unit (surge, taxi colour rules). Pickups, dropoffs
-and drivers can sit on specific ``(lon, lat)`` → nearest SCC node (~20k).
+and drivers can sit on specific ``(lon, lat)`` → nearest node of the routing graph.
 """
 
 from __future__ import annotations

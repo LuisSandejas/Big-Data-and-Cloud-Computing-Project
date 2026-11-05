@@ -4,8 +4,8 @@ Urban (red) taxis operate across Island / Kowloon / most NT, but not south
 Lantau / Tung Chung Road. New Territories (green) taxis cannot take urban
 fares. Lantau (blue) taxis stay on Lantau + Chek Lap Kok.
 
-Current OSM subgraph is Island+Kowloon only, so green/blue are mostly
-ineligible today — that is intentional until the NT/Lantau graph lands.
+The routing graph covers all of Hong Kong, so NT (green) and Lantau (blue)
+districts are in the simulation.
 """
 
 from __future__ import annotations

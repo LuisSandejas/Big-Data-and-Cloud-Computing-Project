@@ -204,8 +204,8 @@ def load_sim_inputs(cfg: dict) -> SimState:
     rng = random.Random(seed)
     raw_classes = list(cfg["simulation"].get("taxi_classes") or list(ALL_CLASSES))
     classes = [normalize_class(c) for c in raw_classes]
-    # On Island+Kowloon subgraph, bias fleet to red so matching stays feasible;
-    # keep a minority of green/blue to exercise zone rejections.
+    # Default mix (used when the config sets no weights) dates from the older
+    # Island+Kowloon graph: mostly red, a minority of green/blue.
     class_weights = cfg["simulation"].get("taxi_class_weights") or {
         "red": 0.85,
         "green": 0.10,

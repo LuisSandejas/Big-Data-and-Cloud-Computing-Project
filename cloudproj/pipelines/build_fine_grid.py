@@ -1,4 +1,4 @@
-"""Build a fine spatial grid over the Island+Kowloon routing nodes.
+"""Build a fine spatial grid over the routing-graph nodes.
 
 Default cell size: 250 m in EPSG:2326 (HK 1980 Grid).
 Writes:

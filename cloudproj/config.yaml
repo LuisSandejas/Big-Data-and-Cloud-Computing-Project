@@ -22,7 +22,7 @@ simulation:
   # Mean baseline requests per simulated minute at off-peak (before profile).
   base_requests_per_minute: 2.0
   random_seed: 4651
-  # Sample pickups/dropoffs/drivers as lat/lon on OSM nodes (~20k), not just hubs.
+  # Sample pickups/dropoffs/drivers as lat/lon on OSM graph nodes, not just hubs.
   coordinate_mode: true
   taxi_classes:
     - red
