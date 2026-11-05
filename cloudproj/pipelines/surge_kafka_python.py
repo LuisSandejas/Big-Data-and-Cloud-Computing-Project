@@ -14,16 +14,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pandas as pd
-import yaml
 from confluent_kafka import Consumer, Producer
 from confluent_kafka.admin import AdminClient, NewTopic
 
+from pipelines.config import load_config
 from pipelines.surge_stream import compute_surge, ema
-
-
-def load_config(path: str) -> dict:
-    with open(path) as f:
-        return yaml.safe_load(f)
 
 
 def ensure_topic(bootstrap: str, topic: str) -> None:

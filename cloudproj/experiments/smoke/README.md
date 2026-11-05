@@ -11,5 +11,5 @@ Run from the `cloudproj` directory, for example:
 ```bash
 .venv/bin/python experiments/smoke/bf_toy.py
 .venv/bin/python experiments/smoke/kafka_roundtrip.py
-.venv/bin/python experiments/smoke/consume_requests_hourly.py --config config.yaml
+.venv/bin/python -m experiments.smoke.consume_requests_hourly --config config.yaml
 ```

@@ -12,9 +12,9 @@ import argparse
 import copy
 from pathlib import Path
 
+from pipelines.config import load_config
 from pipelines.experiment_log import append_csv_row, run_metadata
 from pipelines.run_sim_surge_offline import run_sim_collect, score_windows
-from pipelines.surge_stream import load_config
 
 OUT = Path("results/surge_sensitivity.csv")
 SCALES = [0.5, 1.0, 2.0]

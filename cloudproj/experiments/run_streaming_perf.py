@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from pipelines.config import load_config
 from pipelines.experiment_log import append_experiment_row
 from pipelines.surge_stream import compute_surge, ema
 
@@ -68,11 +69,9 @@ def measure_offline_scoring(
 
 def try_kafka_probe(cfg_path: str) -> dict | None:
     try:
-        import yaml
         from confluent_kafka.admin import AdminClient
 
-        with open(cfg_path) as f:
-            cfg = yaml.safe_load(f)
+        cfg = load_config(cfg_path)
         admin = AdminClient({"bootstrap.servers": cfg["kafka"]["bootstrap_servers"]})
         topics = admin.list_topics(timeout=3).topics
         return {

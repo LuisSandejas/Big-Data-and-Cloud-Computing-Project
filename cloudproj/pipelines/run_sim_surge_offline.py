@@ -22,12 +22,12 @@ from pathlib import Path
 
 import pandas as pd
 
+from pipelines.config import load_config
 from pipelines.experiment_log import append_experiment_row
 from pipelines.simulator import (
     assign_idle_drivers,
     emit_request,
     expected_requests,
-    load_config,
     load_sim_inputs,
     update_drivers,
 )

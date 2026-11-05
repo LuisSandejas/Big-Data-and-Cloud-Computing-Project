@@ -15,11 +15,11 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-import yaml
 from confluent_kafka import Producer
 from confluent_kafka.admin import AdminClient, NewTopic
 
 from app.geo_snap import NodeIndex
+from pipelines.config import load_config
 from pipelines.taxi_zones import ALL_CLASSES, can_serve, normalize_class
 
 # ---------------------------------------------------------------------------
@@ -64,11 +64,6 @@ def load_hourly_profile(path: str | Path | None = None) -> dict[int, float]:
 
 
 HOURLY_PROFILE = load_hourly_profile()
-
-
-def load_config(path: str | Path) -> dict:
-    with open(path) as f:
-        return yaml.safe_load(f)
 
 
 def ensure_topics(bootstrap: str, topics: list[str]) -> None:

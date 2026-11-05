@@ -2,7 +2,7 @@
 
 Usage (while simulator.py runs, or after with auto.offset.reset=earliest):
 
-  .venv/bin/python experiments/smoke/consume_requests_hourly.py \
+  .venv/bin/python -m experiments.smoke.consume_requests_hourly \
       --config config.yaml --seconds 120
 """
 
@@ -13,13 +13,9 @@ import json
 from collections import defaultdict
 from datetime import datetime
 
-import yaml
 from confluent_kafka import Consumer, KafkaException
 
-
-def load_config(path: str) -> dict:
-    with open(path) as f:
-        return yaml.safe_load(f)
+from pipelines.config import load_config
 
 
 def main() -> None:

@@ -20,14 +20,9 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-import yaml
+from pipelines.config import load_config
 
 DEFAULT_CFG = "config.yaml"
-
-
-def load_config(path: str) -> dict:
-    with open(path) as f:
-        return yaml.safe_load(f)
 
 
 def compute_surge(
