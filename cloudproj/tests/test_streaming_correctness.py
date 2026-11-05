@@ -1,4 +1,4 @@
-"""C11: streaming surge math ≡ offline pandas recomputation on a saved event log.
+"""Streaming surge math ≡ offline pandas recomputation on a saved event log.
 
 Replays ``results/fixtures/surge_event_log.parquet`` through:
   1) windowed pandas scoring (``score_windows`` / offline path)
@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from pipelines.run_sim_surge_offline import score_windows
 from pipelines.surge_stream import compute_surge, ema
@@ -22,15 +23,15 @@ FIXTURE = Path("results/fixtures/surge_event_log.parquet")
 HK = timezone(timedelta(hours=8))
 
 
-def _ensure_fixture() -> Path:
-    if FIXTURE.exists():
-        return FIXTURE
-    FIXTURE.parent.mkdir(parents=True, exist_ok=True)
-    # Deterministic synthetic event log (not production demand — test only).
+def build_event_log() -> pd.DataFrame:
+    """Deterministic synthetic event log (TEST ONLY, not production demand).
+
+    Same generator that produced ``results/fixtures/surge_event_log.parquet``.
+    """
     start = datetime(2026, 11, 3, 17, 0, tzinfo=HK)
     rows = []
     districts = ["Wan Chai", "Yau Tsim Mong", "Kwun Tong"]
-    for w in range(12):  # 12 × 5-min windows
+    for w in range(12):  # 12 x 5-min windows
         t0 = start + timedelta(minutes=5 * w)
         for di, d in enumerate(districts):
             n_req = 4 + (w + di) % 5
@@ -53,17 +54,18 @@ def _ensure_fixture() -> Path:
                         "driver_id": f"{d[:3]}-{i % 4}",
                     }
                 )
-    pdf = pd.DataFrame(rows)
-    pdf.to_parquet(FIXTURE, index=False)
-    meta = FIXTURE.with_suffix(".meta.json")
-    meta.write_text(
-        '{"label":"TEST_ONLY synthetic event log for streaming correctness","n_rows":%d}\n'
-        % len(pdf)
-    )
-    return FIXTURE
+    return pd.DataFrame(rows)
 
 
-def _log_to_lists(pdf: pd.DataFrame):
+@pytest.fixture(scope="module")
+def event_log() -> pd.DataFrame:
+    """The committed fixture, or the same log rebuilt in memory if it is absent."""
+    if FIXTURE.exists():
+        return pd.read_parquet(FIXTURE)
+    return build_event_log()
+
+
+def _log_to_lists(pdf: pd.DataFrame) -> tuple[list, list]:
     requests = []
     idles = []
     for r in pdf.itertuples(index=False):
@@ -125,10 +127,14 @@ def streaming_replay(
     return pd.DataFrame(rows)
 
 
-def test_streaming_matches_offline() -> None:
-    path = _ensure_fixture()
-    pdf = pd.read_parquet(path)
-    requests, idles = _log_to_lists(pdf)
+def test_committed_fixture_matches_generator() -> None:
+    if not FIXTURE.exists():
+        pytest.skip(f"{FIXTURE} not present")
+    pd.testing.assert_frame_equal(pd.read_parquet(FIXTURE), build_event_log())
+
+
+def test_streaming_matches_offline(event_log: pd.DataFrame) -> None:
+    requests, idles = _log_to_lists(event_log)
     offline = score_windows(requests, idles, window_s=300, k=0.5, cap=3.0, alpha=0.4)
     stream = streaming_replay(requests, idles, window_s=300, k=0.5, cap=3.0, alpha=0.4)
     assert len(offline) == len(stream), f"len offline={len(offline)} stream={len(stream)}"
@@ -148,9 +154,3 @@ def test_streaming_matches_offline() -> None:
             prev = ema(prev, float(raw), 0.4)
         last = float(g["smoothed_surge"].iloc[-1])
         assert abs(prev - last) < 1e-9, f"EMA mismatch {d}: {prev} vs {last}"
-    print(f"streaming correctness OK rows={len(offline)} districts={offline['district'].nunique()}")
-
-
-if __name__ == "__main__":
-    test_streaming_matches_offline()
-    print("ALL PASS")

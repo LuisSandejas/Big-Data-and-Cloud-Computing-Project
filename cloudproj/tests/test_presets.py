@@ -1,35 +1,34 @@
-"""Preset OD snaps to the documented origin district."""
+"""Preset origin/destination pairs snap to their documented origin district."""
 
 from __future__ import annotations
+
+import pytest
 
 from app.geo_snap import NodeIndex
 from app.presets import PRESET_ORIGIN_DISTRICT, PRESETS, apply_preset_coords
 
+pytestmark = pytest.mark.needs_data(
+    "data/graph/node_district.parquet", "data/graph/node_hub.parquet"
+)
 
-def test_central_quarry_bay_origin_district() -> None:
+
+@pytest.fixture(scope="module")
+def node_index() -> NodeIndex:
+    return NodeIndex()
+
+
+def test_central_quarry_bay_origin_district(node_index: NodeIndex) -> None:
     name = "Central → Quarry Bay"
     coords = apply_preset_coords(name)
-    idx = NodeIndex()
-    o = idx.snap(coords["o_lon"], coords["o_lat"])
-    expected = PRESET_ORIGIN_DISTRICT[name]
-    assert o.district == expected, (
-        f"{name}: snapped origin district={o.district!r} snap_m={o.snap_m:.1f} "
-        f"(expected {expected!r}). coords lon={coords['o_lon']} lat={coords['o_lat']}"
+    o = node_index.snap(coords["o_lon"], coords["o_lat"])
+    assert o.district == PRESET_ORIGIN_DISTRICT[name], (
+        f"snapped origin district={o.district!r} snap_m={o.snap_m:.1f} "
+        f"coords lon={coords['o_lon']} lat={coords['o_lat']}"
     )
     assert o.snap_m < 300.0, f"snap too far: {o.snap_m:.1f} m"
-    print(f"OK {name} → {o.district} snap={o.snap_m:.1f}m")
 
 
-def test_all_preset_origins() -> None:
-    idx = NodeIndex()
-    for name, expected in PRESET_ORIGIN_DISTRICT.items():
-        o_lon, o_lat, _, _ = PRESETS[name]
-        o = idx.snap(o_lon, o_lat)
-        assert o.district == expected, f"{name}: got {o.district}, want {expected}"
-        print(f"OK {name} → {o.district}")
-
-
-if __name__ == "__main__":
-    test_central_quarry_bay_origin_district()
-    test_all_preset_origins()
-    print("ALL PASS")
+@pytest.mark.parametrize(("name", "expected"), sorted(PRESET_ORIGIN_DISTRICT.items()))
+def test_preset_origin_district(node_index: NodeIndex, name: str, expected: str) -> None:
+    o_lon, o_lat, _, _ = PRESETS[name]
+    assert node_index.snap(o_lon, o_lat).district == expected

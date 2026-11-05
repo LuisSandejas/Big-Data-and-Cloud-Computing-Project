@@ -1,12 +1,15 @@
-"""Historical 15-minute speed-slot selection checks."""
+"""Historical 15-minute speed-slot selection."""
 
 from __future__ import annotations
 
 from datetime import time
 
+import pytest
+
 from app.speed_snapshots import choose_edges_for_clock
 
 
+@pytest.mark.needs_data("data/graph/speed_slots/edges_0830.parquet")
 def test_matching_slot() -> None:
     choice = choose_edges_for_clock(time(8, 30))
     assert choice.has_matching_slot
@@ -15,14 +18,8 @@ def test_matching_slot() -> None:
 
 
 def test_missing_slot_is_honest() -> None:
-    # This archive range has no 15:45 sample; do not silently use another TOD.
+    # The archive has no 15:45 sample; do not silently use another time of day.
     choice = choose_edges_for_clock(time(15, 45))
     assert not choice.has_matching_slot
     assert choice.path is None
     assert choice.label == "no matching-time speeds"
-
-
-if __name__ == "__main__":
-    test_matching_slot()
-    test_missing_slot_is_honest()
-    print("ALL PASS")

@@ -1,14 +1,19 @@
-"""C7: within-district visual estimates mean-rescale to district surge."""
+"""Within-district visual estimates mean-rescale to district surge."""
 
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from pipelines.fine_surge import assert_district_means_match, within_district_visual_estimates
 
+DISTRICT_SURGE = pd.Series({"Wan Chai": 1.35, "Yau Tsim Mong": 1.82, "Sha Tin": 1.12})
 
-def test_within_district_means_match() -> None:
+
+@pytest.fixture
+def points() -> pd.DataFrame:
+    """Seeded synthetic node coordinates around three district centres."""
     rng = np.random.default_rng(4651)
     rows = []
     for d, n, cx, cy in [
@@ -24,39 +29,27 @@ def test_within_district_means_match() -> None:
                     "northing": cy + float(rng.normal(0, 200)),
                 }
             )
-    points = pd.DataFrame(rows)
-    dist_surge = pd.Series({"Wan Chai": 1.35, "Yau Tsim Mong": 1.82, "Sha Tin": 1.12})
-    vals = within_district_visual_estimates(points, dist_surge)
+    return pd.DataFrame(rows)
+
+
+def test_within_district_means_match(points: pd.DataFrame) -> None:
+    vals = within_district_visual_estimates(points, DISTRICT_SURGE)
     assert_district_means_match(
-        vals, points["district"].astype(str).to_numpy(), dist_surge, atol=1e-6
+        vals, points["district"].astype(str).to_numpy(), DISTRICT_SURGE, atol=1e-6
     )
     # Texture exists: not all equal within a district (unless n=1).
-    for d in dist_surge.index:
+    for d in DISTRICT_SURGE.index:
         mask = points["district"].to_numpy() == d
         assert vals[mask].std() > 0 or mask.sum() == 1
-    print("within-district visual estimate means OK")
 
 
-def test_node_parquet_means_if_present() -> None:
-    from pathlib import Path
-
-    p = Path("data/graph/node_surge.parquet")
-    if not p.exists():
-        print("node_surge skip")
-        return
-    nodes = pd.read_parquet(p)
+@pytest.mark.needs_data("data/graph/node_surge.parquet")
+def test_node_parquet_means_match_district_surge() -> None:
+    nodes = pd.read_parquet("data/graph/node_surge.parquet")
     if "district_surge" not in nodes.columns:
-        print("node_surge skip (no district_surge)")
-        return
+        pytest.skip("node_surge.parquet has no district_surge column (rerun make viz)")
     col = "visual_estimate" if "visual_estimate" in nodes.columns else "smoothed_surge"
     for d, g in nodes.groupby("district"):
         target = float(g["district_surge"].iloc[0])
         mean = float(g[col].mean())
         assert abs(mean - target) < 1e-3, f"{d}: {mean} != {target}"
-    print(f"node parquet district means OK ({col})")
-
-
-if __name__ == "__main__":
-    test_within_district_means_match()
-    test_node_parquet_means_if_present()
-    print("ALL PASS")

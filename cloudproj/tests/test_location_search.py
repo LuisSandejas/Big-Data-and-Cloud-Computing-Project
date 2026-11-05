@@ -1,24 +1,31 @@
-"""Regression tests for generic local-gazetteer fuzzy matching."""
+"""Regression tests for local-gazetteer fuzzy matching."""
+
+from __future__ import annotations
+
+import pandas as pd
+import pytest
 
 from app.location_search import fuzzy_search, load_gazetteer
 
+pytestmark = pytest.mark.needs_data("data/graph/gazetteer.parquet")
 
-def _top(query: str) -> dict:
-    rows = fuzzy_search(query, load_gazetteer(), limit=3)
+
+@pytest.fixture(scope="module")
+def gazetteer() -> pd.DataFrame:
+    return load_gazetteer()
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        # Multi-word name ranks by full token coverage.
+        ("university of science and technology", "Hong Kong University of Science and Technology"),
+        # Tolerates a typo.
+        ("univerisyt of science and technology", "Hong Kong University of Science and Technology"),
+        ("Whampoa Garden", "Whampoa Garden"),
+    ],
+)
+def test_top_result(gazetteer: pd.DataFrame, query: str, expected: str) -> None:
+    rows = fuzzy_search(query, gazetteer, limit=3)
     assert rows, f"no gazetteer result for {query!r}"
-    return rows[0]
-
-
-def test_multiword_place_name_ranks_by_full_token_coverage() -> None:
-    result = _top("university of science and technology")
-    assert "Hong Kong University of Science and Technology" in result["display_name"]
-
-
-def test_multiword_place_name_tolerates_typo() -> None:
-    result = _top("univerisyt of science and technology")
-    assert "Hong Kong University of Science and Technology" in result["display_name"]
-
-
-def test_second_multiword_place_name() -> None:
-    result = _top("Whampoa Garden")
-    assert "Whampoa Garden" in result["display_name"]
+    assert expected in rows[0]["display_name"]

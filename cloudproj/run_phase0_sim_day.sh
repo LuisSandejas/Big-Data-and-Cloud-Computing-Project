@@ -42,6 +42,6 @@ echo "== rebuild interpolated viz layers =="
 .venv/bin/python -m pipelines.build_point_hex_surge 2>&1 | tee results/phase0_point_hex.log
 
 echo "== unit tests =="
-.venv/bin/python -m tests.test_week2_units
+.venv/bin/python -m pytest -q tests/test_week2_units.py
 
 echo "PHASE0 DONE → results/surge_history.parquet"
