@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import time
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
@@ -29,6 +28,7 @@ from pipelines.simulator import (
     emit_request,
     expected_requests,
     load_sim_inputs,
+    sample_request_count,
     update_drivers,
 )
 from pipelines.surge_stream import compute_surge, ema
@@ -81,16 +81,7 @@ def run_sim_collect(cfg: dict, *, max_speed: bool = True) -> tuple[list, list, d
     while sim_t < end:
         tick_start = time.perf_counter()
         lam = expected_requests(state, sim_t, tick)
-        if lam < 30:
-            k = 0
-            p = 1.0
-            exp_l = math.exp(-lam)
-            while p > exp_l:
-                k += 1
-                p *= state.rng.random()
-            n = max(0, k - 1)
-        else:
-            n = max(0, int(round(state.rng.gauss(lam, lam**0.5))))
+        n = sample_request_count(state, lam)
 
         for _ in range(n):
             req = emit_request(state, producer, topic_req, sim_t)
