@@ -1,0 +1,3 @@
+timestamp_utc,snapshot_id,edges_file,engine,rounds,wall_seconds,algo_seconds,matrix_rows,nx_max_abs_diff_seconds,nx_mean_abs_diff_seconds,nx_n_pairs,out
+2026-11-04T03:37:04.410512+00:00,freeflow_static,data/graph/edges.parquet,spark_bf_frontier_v2_chunked,3805,2030.859,2011.541,2916,0.0,0.0,2916.0,data/graph/hub_matrix_snapshots/freeflow_static.parquet
+2026-11-04T07:30:45.621641+00:00,live_default_corrected,data/graph/edges_live.parquet,spark_bf_frontier_v2_chunked,4000,2070.483,2047.954,2916,0.0,0.0,2916.0,data/graph/hub_matrix_snapshots/live_default_corrected.parquet

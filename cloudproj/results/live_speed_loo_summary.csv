@@ -1,0 +1,2 @@
+n,source,unit,mae_abs_ratio,median_abs_ratio,p95_abs_ratio,error_column
+573,results/live_speed_validation.csv,"abs_error on live_ratio (dimensionless), not kph",0.13076469739885377,0.0972502184298949,0.3899380288706552,abs_error

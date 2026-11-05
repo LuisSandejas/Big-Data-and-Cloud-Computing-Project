@@ -1,0 +1,24 @@
+ID-match gate (2026-11-03)
+
+Speed feed XML:
+  tag: segment_id
+  unique IDs: 4525
+
+speed_segments_info.csv:
+  column: irn_id  (+ ucase(route))
+  unique IDs: 4255
+  coordinates: NO
+
+XML ∩ CSV: 4240  (strong match)
+
+Road Network 2nd Gen CENTERLINE.gml:
+  ~36k line features
+  attributes: OBJECTID, ST_CODE, ROUTE_ID, STREET_*, TRAVEL_DIRECTION, ...
+  no segment_id / irn_id field
+  ST_CODE/OBJECTID/ROUTE_ID do not align with speed segment_id values
+
+DECISION:
+  Cannot build routing graph from TD network alone for live speeds.
+  Segment CSV matches the feed but has no geometry for KD-tree snapping.
+  => Use OSM Island+Kowloon drive graph (build_osm_graph.py).
+  => Keep TD speeds keyed by irn_id/segment_id for later join / demo.

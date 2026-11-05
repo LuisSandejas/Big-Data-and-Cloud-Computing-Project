@@ -1,1 +1,168 @@
-# Big-Data-and-Cloud-Computing-Project
+# Hong Kong ride-hailing simulator (COMP4651)
+
+HKUST COMP4651 (Cloud Computing and Big Data) group project. A simulated
+ride-hailing system for Hong Kong, built on real public data:
+
+- **Routing** on the real OpenStreetMap road network with real Transport
+  Department (TD) detector speeds, using Bellman–Ford on **Apache Spark**.
+- **Demand and supply** (riders, drivers) simulated and streamed through
+  **Apache Kafka**.
+- **Surge pricing** per district computed with **Spark Structured Streaming**.
+- A **Streamlit** dashboard for maps, ETAs, surge and experiment results.
+
+All code lives in [`cloudproj/`](cloudproj/). Every reported number comes from
+a script in this repo that writes to `cloudproj/results/` (fixed seeds, config
+and timestamp recorded in the matching `.meta.json` or CSV columns).
+
+## Real vs simulated data
+
+| Component | Source | Kind |
+|-----------|--------|------|
+| Road graph (full HKSAR, about 96k nodes) | Geofabrik OSM extract, drive network | Real |
+| District boundaries, population, employment | DCD boundaries, 2021 census `DC_21C`, TPEDM 2021 | Real |
+| Live and historical road speeds | data.gov.hk TD `rawSpeedVol` detector feed and archive | Real |
+| Journey-time validation | TD Journey Time Indicators | Real |
+| Ride requests and driver movement | `pipelines/simulator.py` (gravity model + hourly profile) | **Simulated** |
+| District surge | Formula applied to simulated request/idle counts | **Simulated inputs**, real math |
+| Point / H3 / grid surge layers | Interpolated from district surge | Visual only |
+| `results/fixtures/*TEST_ONLY*` | Hand-made | Test fixture only |
+
+Simulation assumptions (state these when presenting results):
+
+1. There is no public Hong Kong taxi trip feed, so origin/destination come from
+   a gravity model on district population and employment.
+2. Hourly demand weights are hand-tuned: the committed
+   `data/static/hourly_demand_weights.csv` is labelled `fallback_hand`.
+   `pipelines.build_demand_profile` can calibrate them from detector volumes
+   instead; that has not been run.
+3. Fleet size, taxi colour mix and the matching heuristic are simulated.
+4. Surge = `clip(1 + k * max(0, requests/idle - 1), 1, cap)`, then EMA
+   smoothing over tumbling windows.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  OSM[OSM drive graph] --> Hubs[54 district hubs]
+  TD[TD rawSpeedVol] --> Live[edges_live / speed slots]
+  OSM --> Live
+  Hubs --> Matrix[hub matrix: Spark Bellman-Ford, NetworkX check]
+  Live --> Matrix
+  Pop[Census + TPEDM] --> Sim[simulator: SIMULATED riders + drivers]
+  Matrix --> Sim
+  Sim -->|Kafka| SS[Spark Structured Streaming surge]
+  Sim -.->|no Kafka| Off[offline scorer, same math]
+  SS --> Hist[results/surge_history.parquet]
+  Off --> Hist
+  Hist --> Dash[Streamlit dashboard]
+  Matrix --> Dash
+  Live --> Dash
+```
+
+| Folder | Contents |
+|--------|----------|
+| `cloudproj/pipelines/` | Graph and speed builds, hub matrix, Bellman–Ford (`bf_spark.py`), simulator, surge streaming |
+| `cloudproj/app/` | Streamlit dashboard, place search, map snapping, official ETA client |
+| `cloudproj/experiments/` | Benchmarks, calibration, validation, plots; `smoke/` has tiny connectivity checks |
+| `cloudproj/tests/` | pytest suite |
+| `cloudproj/data/` | Static inputs (in git) and generated graph files (not in git) |
+| `cloudproj/results/` | Measured outputs used in the report |
+| `cloudproj/docs/` | Experiment notes, AWS runbook, fault-tolerance procedure |
+
+## Quick start
+
+Requirements: Python 3.12 (3.13 does not work with the pinned scipy), `make`,
+Java 17 for Spark jobs, and Docker Desktop for Kafka. On macOS:
+
+```bash
+brew install python@3.12 openjdk@17   # Java is found automatically, no PATH change needed
+```
+
+Then:
+
+```bash
+make setup        # cloudproj/.venv + requirements-dev.txt
+make test         # fast tests (no Kafka, no Spark)
+make lint
+make help         # all targets
+```
+
+If you cloned before 2026-11-05, `main` was reset once (to bring the first
+pipeline in through review). Update your copy once with:
+
+```bash
+git fetch origin
+git switch main
+git reset --hard origin/main   # discards local changes on main only
+```
+
+Then branch per task: `git switch -c <name>/<task>` (see CONTRIBUTING.md).
+
+### Graph data
+
+The generated files under `cloudproj/data/graph/` (`*.parquet` and the map
+layer `*.geojson` files) are too large for git. The dashboard needs them. Get
+them one of two ways:
+
+- **Rebuild** (needs internet; downloads OSM and TD data): `make data`.
+  Steps run in dependency order: graph, hubs + hub matrix, detector mapping,
+  live speeds, historical speeds, speed slots, gazetteer, fine grid, map layers.
+  Some steps also rewrite summaries in `cloudproj/results/`, so check
+  `git status` afterwards. After a new simulated day, `make viz` refreshes
+  only the map layers.
+- **Download** the team snapshot: `data_graph.zip` from the shared drive
+  (LINK TO BE ADDED), then `unzip data_graph.zip -d cloudproj/data/graph/`.
+
+Tests that need these files skip with a message until they exist.
+
+### Run it
+
+```bash
+make sim-offline  # simulated day without Kafka/Spark, seed 4651
+                  # (overwrites results/surge_history.parquet)
+make demo         # Kafka + Spark surge if Docker works, else offline; then dashboard
+make check-java   # confirm Java 17 before any Spark job
+make hub-matrix-spark   # hub matrix with chunked Spark Bellman-Ford (~35 min)
+```
+
+Other entry points (run from `cloudproj/` with `.venv/bin/python -m ...`):
+
+| Task | Command |
+|------|---------|
+| Hub-matrix refresh on a speed snapshot | `pipelines.refresh_hub_matrix --edges data/graph/edges_live.parquet --snapshot-id live_default` |
+| Surge calibration | `experiments.calibrate_surge --duration-hours 12 --try-prior-if-noisy` |
+| Validation metrics | `experiments.run_validation_metrics` |
+| Streaming performance | `experiments.run_streaming_perf` |
+| Figures | `experiments.make_plots` |
+| Legacy Bellman–Ford benchmarks | `experiments.run_bf_eval`, `experiments.run_bf_batch_eval` |
+
+## Status: works today / not yet
+
+| Area | Status | Evidence / notes |
+|------|--------|------------------|
+| Full-HK OSM graph, districts, 54 hubs | Works | `make graph`, `make hubs` |
+| Live speeds from TD detectors | Works | `edges_live.parquet`; leave-one-out in `results/live_speed_loo_summary.csv` |
+| Speeds by time of day | Works | 363 archived snapshots (2026-10-28 to 11-03), 95 of 96 15-minute slots; a missing slot is reported, never substituted |
+| Hub matrix, Spark Bellman–Ford `frontier_v2` (chunked) | Works | `results/hub_matrix_refresh_log.csv`: free-flow 3,805 rounds / 2,031 s; live 4,000 rounds / 2,070 s; max difference vs NetworkX 0.0 s |
+| `refresh_hub_matrix` default Spark engine | Fixed, **not rerun** | Import bug fixed; needs a rerun on the graph data to confirm |
+| Offline simulated day + district surge | Works | `make sim-offline` → `results/surge_history.parquet` (18 districts) |
+| Surge calibration and sensitivity | Works | `results/surge_calibration_best.json`, `results/surge_sensitivity.csv` |
+| Streamlit dashboard | Works | `make demo` |
+| Kafka → Spark Structured Streaming surge | Works (synthetic event log) | `experiments.streaming_e2e_check`: all 120 district-windows equal the offline scorer, including after a restart from checkpoint (`results/streaming_e2e_check.csv`). Full simulator → Kafka → Spark day not run yet (needs graph data) |
+| Streaming throughput / latency | **Proxy only** | `results/streaming_perf.csv` rows are offline scoring, not Kafka end-to-end |
+| Bellman–Ford benchmarks (`results/bf_benchmark.csv`, `bf_batch_benchmark.csv`) | **Needs rerun** | Measured on the older Island + Kowloon graph (reached 21,176 nodes), not the current full-HK graph |
+| JTI journey-time validation | Weak | Sparse anchors; correlation near zero on 27 pairs |
+| Hub approximation | Coarse | MAE about 143–152 s on random pairs |
+| AWS EMR scaling | **Not yet** | Runbook and scripts only (`cloudproj/docs/AWS_RUNBOOK.md`); no resources created |
+| Fault-tolerance experiments | Partly | Streaming restart from checkpoint verified by `streaming_e2e_check --mode restart`; executor-kill and timing experiments in `cloudproj/docs/FAULT_TOLERANCE.md` not run yet |
+
+Rejected approach, kept for the report: adding node→hub access and hub→node
+egress on top of the hub matrix raised MAE from 143 s to about 447 s against
+exact Dijkstra, so it was removed.
+
+More detail per experiment: [`cloudproj/docs/EXPERIMENTS.md`](cloudproj/docs/EXPERIMENTS.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md): one branch per task, pull requests with
+one approval, every number reproducible from a script, synthetic data labelled.

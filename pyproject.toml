@@ -1,0 +1,27 @@
+# Tool configuration only; cloudproj/ is run as a set of modules, not installed.
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["cloudproj"]
+extend-exclude = ["cloudproj/.venv", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = [
+  "E501", # long lines: `ruff format` wraps code; remaining hits are strings/comments
+  "B905", # zip(strict=...) would change runtime behaviour on length mismatch
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "pipelines", "experiments", "tests", "cloudproj_paths"]
+
+[tool.pytest.ini_options]
+testpaths = ["cloudproj/tests"]
+pythonpath = ["cloudproj"]
+addopts = "-ra --strict-markers"
+markers = [
+  "spark: needs pyspark and a Java 17 runtime",
+  "kafka: needs a running Kafka broker (docker compose up)",
+  "needs_data: needs generated files under data/graph/ (run `make data`)",
+]

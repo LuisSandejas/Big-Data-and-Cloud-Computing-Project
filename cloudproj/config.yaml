@@ -1,0 +1,73 @@
+kafka:
+  bootstrap_servers: "localhost:9092"
+  topic_requests: "ride-requests"
+  topic_drivers: "driver-locations"
+  topic_surge: "surge-prices"
+
+simulation:
+  # Simulated clock start (event_time uses this, not wall clock).
+  start_time: "2026-11-03T00:00:00+08:00"
+  duration_hours: 24
+  # Wall time ≈ duration_hours * 3600 / acceleration.
+  # 480× → one simulated day finishes in ~3 minutes.
+  acceleration: 480
+  # Simulated seconds advanced per simulator tick.
+  tick_seconds: 60
+  fleet_size: 200
+  # Multiplier on fleet_size (sensitivity / dashboard calibration).
+  # From results/surge_calibration_best.json (exact hit on documented targets).
+  fleet_scale: 0.5
+  # Scales expected requests per simulated minute.
+  demand_scale: 0.6
+  # Mean baseline requests per simulated minute at off-peak (before profile).
+  base_requests_per_minute: 2.0
+  random_seed: 4651
+  # Sample pickups/dropoffs/drivers as lat/lon on OSM graph nodes, not just hubs.
+  coordinate_mode: true
+  taxi_classes:
+    - red
+    - green
+    - blue
+  # Full HKSAR: red urban, green NT, blue Lantau.
+  taxi_class_weights:
+    red: 0.70
+    green: 0.25
+    blue: 0.05
+
+surge:
+  # 10-min windows from calibration hit (see surge_calibration_best.json).
+  window_seconds: 600
+  watermark_seconds: 1200
+  trigger_seconds: 10
+  k: 0.5
+  cap: 3.0
+  ema_alpha: 0.4
+  # Optional additive prior on ratio: (requests+a)/(idle+b). Default off
+  # (not needed for the selected calibration point).
+  prior_a: 0.0
+  prior_b: 0.0
+
+# Documented calibration assumptions (see calibrate_surge.py).
+# Do not retune these thresholds just to make plots look better —
+# results/surge_sensitivity.csv remains the evidence grid.
+surge_calibration:
+  offpeak_mean_surge_target: 1.0
+  busy5_rush_share_ratio_ge1_min: 0.15
+  busy5_rush_share_ratio_ge1_max: 0.30
+  share_windows_surge_gt_1_2_min: 0.05
+  share_windows_surge_gt_1_2_max: 0.15
+  map_color_vmin: 1.0
+  map_color_vmax: 2.0
+  notes: >
+    Off-peak surge ≈ 1.0; in the 5 busiest districts at rush hour,
+    raw ratio ≥ 1 in 15–30% of windows; share of all windows above 1.2×
+    between 5% and 15%. Report driver on-trip utilisation at peak.
+    fleet_scale/demand_scale searched on a fine grid around 0.5–1.0;
+    windows 5/10/15 min.
+
+paths:
+  hubs: "data/graph/hubs.parquet"
+  hub_matrix: "data/graph/hub_matrix.parquet"
+  node_district: "data/graph/node_district.parquet"
+  population_employment: "data/static/district_pop_emp.csv"
+  hourly_demand_weights: "data/static/hourly_demand_weights.csv"

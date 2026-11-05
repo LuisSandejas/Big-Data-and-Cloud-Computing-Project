@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local data (large / regenerable)
+cloudproj/data/raw/
+cloudproj/data/static/CENTERLINE.gml
+cloudproj/data/osm/
+cloudproj/data/graph/*.parquet
+cloudproj/data/graph/**/*.parquet
+cloudproj/data/graph/*.zip
+# Map layers rebuilt by `make viz` / `make fine-grid` (need the parquet files anyway)
+cloudproj/data/graph/*.geojson
+# Spark streaming checkpoints and per-batch output (rebuilt by surge_stream)
+cloudproj/data/streaming/*ckpt*/
+cloudproj/data/streaming/ckpt_*/
+cloudproj/data/streaming/surge_out*/
+cloudproj/data/streaming/**/.*
+cloudproj/data/streaming/**/_SUCCESS
+cloudproj/data/streaming/**/*.crc
+# Spark scratch (spark-warehouse, metastore) when a job runs from cloudproj/
+cloudproj/spark-warehouse/
+cloudproj/metastore_db/
+cloudproj/derby.log
+cloudproj/results/bf_batch_source_pool.txt
+*.log
+/tmp/
+
+# Secrets / local env
+.env
+.env.*
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/

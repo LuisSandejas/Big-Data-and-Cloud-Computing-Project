@@ -1,0 +1,44 @@
+# Phase 0 integrity: one accelerated simulated day on full HK (18 districts).
+# SYNTHETIC demand/drivers. Seed 4651. Wall ≈ 24*3600/480 ≈ 180s.
+kafka:
+  bootstrap_servers: "localhost:9092"
+  topic_requests: "ride-requests-phase0"
+  topic_drivers: "driver-locations-phase0"
+  topic_surge: "surge-prices-phase0"
+
+simulation:
+  start_time: "2026-11-03T00:00:00+08:00"
+  duration_hours: 24
+  acceleration: 480
+  tick_seconds: 60
+  fleet_size: 200
+  fleet_scale: 0.5
+  demand_scale: 0.6
+  # Sensitivity grid uses a short evening window unless --full-day.
+  sensitivity_duration_hours: 3
+  sensitivity_start_time: "2026-11-03T17:00:00+08:00"
+  base_requests_per_minute: 2.0
+  random_seed: 4651
+  coordinate_mode: true
+  taxi_classes: [red, green, blue]
+  taxi_class_weights:
+    red: 0.70
+    green: 0.25
+    blue: 0.05
+
+surge:
+  window_seconds: 600
+  watermark_seconds: 1200
+  trigger_seconds: 10
+  k: 0.5
+  cap: 3.0
+  ema_alpha: 0.4
+  prior_a: 0.0
+  prior_b: 0.0
+
+paths:
+  hubs: "data/graph/hubs.parquet"
+  hub_matrix: "data/graph/hub_matrix.parquet"
+  node_district: "data/graph/node_district.parquet"
+  population_employment: "data/static/district_pop_emp.csv"
+  hourly_demand_weights: "data/static/hourly_demand_weights.csv"

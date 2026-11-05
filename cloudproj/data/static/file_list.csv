@@ -1,0 +1,47 @@
+﻿Data resource name,數據資源名稱 (繁體),数据资源名称 (简体),File Type / 檔案種類 / 档案种类,Filename / 檔案名稱 / 文件名
+"2nd generation of Road Network (including Bus only lane, Road centerline, Intersection point of two centerlines, No stopping restriction, Pedestrian zone, Location of directional sign or traffic sign indicating road access with permit or authorisation, Traffic sign of prohibition, Roundabout, Run-in, run-out of off-street car park sites, Speed Limit, Zebra crossing, yellow box, toll plaza and cul-de-sac, Restricted turn movement, Traffic sign of vehicle restriction, Location of on-street parking, Additional textual information of location of on-street parking, Toll rates of tunnel and bridge)","第二代道路網路 (包括巴士專線，道路中心線，道路中心線交錯點，不准停車限制區，行人專用區，許可證或准許進入的方向標誌或交通標誌位置，禁區交通標誌，迴旋處，停車場出入口，車速限制，斑馬線,黃格,收費廣場及盡頭路，轉向限制，車輛限制交通標誌，路邊泊車位位置，路邊泊車位位置附加文字資料，隧道及天橋收費)","第二代道路网络 (包括巴士专线，道路中心线，道路中心线交错点，不准停车限制区，行人专用区，许可证或准许进入的方向标志或交通标志位置，禁区交通标志，回旋处，停车场出入口，车速限制，斑马线,黄格,收费广场及尽头路，转向限制，车辆限制交通标志，路边泊车位位置，路边泊车位位置附加文字数据，隧道及天桥收费)",FGDB (in .zip),RdNet_IRNP.gdb.zip
+Bus only lane,巴士專線,巴士专线,KML,BUS_ONLY_LANE.kmz
+Road centerline,道路中心線,道路中心线,KML,CENTERLINE.kmz
+Intersection point of two centerlines,道路中心線交錯點,道路中心线交错点,KML,INTERSECTION.kmz
+No stopping restriction,不准停車限制區,不准停车限制区,KML,NSR.kmz
+Pedestrian zone,行人專用區,行人专用区,KML,PEDESTRIAN_ZONE.kmz
+Location of directional sign or traffic sign indicating road access with permit or authorisation,許可證或准許進入的方向標誌或交通標誌位置,许可证或准许进入的方向标志或交通标志位置,KML,PERMIT.kmz
+Traffic sign of prohibition,禁區交通標誌,禁区交通标志,KML,PROHIBITION.kmz
+Roundabout,迴旋處,回旋处,KML,ROUNDABOUT.kmz
+"Run-in, run-out of off-street car park sites",停車場出入口,停车场出入口,KML,RUN_IN_OUT.kmz
+Speed Limit,車速限制,车速限制,KML,SPEED_LIMIT.kmz
+"Zebra crossing, yellow box, toll plaza and cul-de-sac","斑馬線,黃格,收費廣場及盡頭路","斑马线,黄格,收费广场及尽头路",KML,TRAFFIC_FEATURES.kmz
+Restricted turn movement,轉向限制,转向限制,KML,TURN.kmz
+Traffic sign of vehicle restriction,車輛限制交通標誌,车辆限制交通标志,KML,VEHICLE_RESTRICTION.kmz
+Location of on-street parking,路邊泊車位位置,路边泊车位位置,KML,ON_STREET_PARK_PT.kmz
+Bus only lane,巴士專線,巴士专线,GML (with .gfs),BUS_ONLY_LANE.gml (BUS_ONLY_LANE.gfs)
+Road centerline,道路中心線,道路中心线,GML (with .gfs),CENTERLINE.gml (CENTERLINE.gfs)
+Intersection point of two centerlines,道路中心線交錯點,道路中心线交错点,GML (with .gfs),INTERSECTION.gml (INTERSECTION.gfs)
+No stopping restriction,不准停車限制區,不准停车限制区,GML (with .gfs),NSR.gml (NSR.gfs)
+Pedestrian zone,行人專用區,行人专用区,GML (with .gfs),PEDESTRIAN_ZONE.gml (PEDESTRIAN_ZONE.gfs)
+Location of directional sign or traffic sign indicating road access with permit or authorisation,許可證或准許進入的方向標誌或交通標誌位置,许可证或准许进入的方向标志或交通标志位置,GML (with .gfs),PERMIT.gml (PERMIT.gfs)
+Traffic sign of prohibition,禁區交通標誌,禁区交通标志,GML (with .gfs),PROHIBITION.gml (PROHIBITION.gfs)
+Roundabout,迴旋處,回旋处,GML (with .gfs),ROUNDABOUT.gml (ROUNDABOUT.gfs)
+"Run-in, run-out of off-street car park sites",停車場出入口,停车场出入口,GML (with .gfs),RUN_IN_OUT.gml (RUN_IN_OUT.gfs)
+Speed Limit,車速限制,车速限制,GML (with .gfs),SPEED_LIMIT.gml (SPEED_LIMIT.gfs)
+"Zebra crossing, yellow box, toll plaza and cul-de-sac","斑馬線,黃格,收費廣場及盡頭路","斑马线,黄格,收费广场及尽头路",GML (with .gfs),TRAFFIC_FEATURES.gml (TRAFFIC_FEATURES.gfs)
+Restricted turn movement,轉向限制,转向限制,GML (with .gfs),TURN.gml (TURN.gfs)
+Traffic sign of vehicle restriction,車輛限制交通標誌,车辆限制交通标志,GML (with .gfs),VEHICLE_RESTRICTION.gml (VEHICLE_RESTRICTION.gfs)
+Location of on-street parking,路邊泊車位位置,路边泊车位位置,GML (with .gfs),ON_STREET_PARK_PT.gml (ON_STREET_PARK_PT.gfs)
+Delta change of bus only lane,巴士專線更新紀錄,巴士专线更新纪录,CSV,
+Delta change of road centerline,道路中心線更新紀錄,道路中心线更新纪录,CSV,
+Delta change of intersection point of two centerlines,道路中心線交錯點更新紀錄,道路中心线交错点更新纪录,CSV,
+Delta change of no stopping restriction,不准停車限制區更新紀錄,不准停车限制区更新纪录,CSV,
+Delta change of pedestrian zone,行人專用區更新紀錄,行人专用区更新纪录,CSV,
+Delta change of location of directional sign or traffic sign indicating road access with permit or authorisation,許可證或准許進入的方向標誌或交通標誌位置更新紀錄,许可证或准许进入的方向标志或交通标志位置更新纪录,CSV,
+Delta change of traffic sign of prohibition,禁區交通標誌更新紀錄,禁区交通标志更新纪录,CSV,
+Delta change of roundabout,迴旋處更新紀錄,回旋处更新纪录,CSV,
+Delta change of run-in. run-out of off-street car park,停車場出入口更新紀錄,停车场出入口更新纪录,CSV,
+Delta change of speed limit,車速限制更新紀錄,车速限制更新纪录,CSV,
+"Delta change of zebra crossing, yellow box, toll plaza and cul-de-sac","斑馬線,黃格,收費廣場及盡頭路更新紀錄","斑马线,黄格,收费广场及尽头路更新纪录",CSV,
+Delta change of restricted turn movement,轉向限制更新紀錄,转向限制更新纪录,CSV,
+Delta change of traffic sign of vehicle restriction,車輛限制交通標誌更新紀錄,车辆限制交通标志更新纪录,CSV,
+Additional textual information of location of on-street parking,路邊泊車位位置附加文字資料,路边泊车位位置附加文字数据,CSV,ON_STREET_PARK.csv
+Toll rates of tunnel and bridge,隧道及橋樑收費,隧道及桥梁收费,CSV,TUN_BRIDGE_TOLL.csv
+Toll rates of tunnel and bridge (Time-varying),隧道及橋樑收費 (分時段收費),隧道及桥梁收费 (分时段收费),CSV,TUN_BRIDGE_TV_TOLL.csv
+Last update date of Road Network dataset,道路網絡數據集的最後更新日期,道路网络数据集的最后更新日期,CSV,DATA_LAST_UPDATED_DATE.csv

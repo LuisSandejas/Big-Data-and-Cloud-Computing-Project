@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="584">
+<text x="12" y="24" font-family="Helvetica" font-size="14">Simulated district surge peaks (SYNTHETIC)</text>
+<text x="8" y="54" font-family="Helvetica" font-size="11">Islands</text>
+<rect x="200" y="40" width="222.5" height="18" fill="#e85d04"/>
+<text x="428.5" y="54" font-family="Helvetica" font-size="11">1.000</text>
+<text x="8" y="82" font-family="Helvetica" font-size="11">Southern</text>
+<rect x="200" y="68" width="222.5" height="18" fill="#e85d04"/>
+<text x="428.5" y="82" font-family="Helvetica" font-size="11">1.000</text>
+<text x="8" y="110" font-family="Helvetica" font-size="11">Tsuen Wan</text>
+<rect x="200" y="96" width="222.5" height="18" fill="#e85d04"/>
+<text x="428.5" y="110" font-family="Helvetica" font-size="11">1.000</text>
+<text x="8" y="138" font-family="Helvetica" font-size="11">Wan Chai</text>
+<rect x="200" y="124" width="244.7" height="18" fill="#e85d04"/>
+<text x="450.7" y="138" font-family="Helvetica" font-size="11">1.100</text>
+<text x="8" y="166" font-family="Helvetica" font-size="11">Eastern</text>
+<rect x="200" y="152" width="258.1" height="18" fill="#e85d04"/>
+<text x="464.1" y="166" font-family="Helvetica" font-size="11">1.160</text>
+<text x="8" y="194" font-family="Helvetica" font-size="11">Sha Tin</text>
+<rect x="200" y="180" width="267.0" height="18" fill="#e85d04"/>
+<text x="473.0" y="194" font-family="Helvetica" font-size="11">1.200</text>
+<text x="8" y="222" font-family="Helvetica" font-size="11">Wong Tai Sin</text>
+<rect x="200" y="208" width="267.0" height="18" fill="#e85d04"/>
+<text x="473.0" y="222" font-family="Helvetica" font-size="11">1.200</text>
+<text x="8" y="250" font-family="Helvetica" font-size="11">Sai Kung</text>
+<rect x="200" y="236" width="267.0" height="18" fill="#e85d04"/>
+<text x="473.0" y="250" font-family="Helvetica" font-size="11">1.200</text>
+<text x="8" y="278" font-family="Helvetica" font-size="11">Tuen Mun</text>
+<rect x="200" y="264" width="293.7" height="18" fill="#e85d04"/>
+<text x="499.7" y="278" font-family="Helvetica" font-size="11">1.320</text>
+<text x="8" y="306" font-family="Helvetica" font-size="11">North</text>
+<rect x="200" y="292" width="293.7" height="18" fill="#e85d04"/>
+<text x="499.7" y="306" font-family="Helvetica" font-size="11">1.320</text>
+<text x="8" y="334" font-family="Helvetica" font-size="11">Tai Po</text>
+<rect x="200" y="320" width="303.3" height="18" fill="#e85d04"/>
+<text x="509.3" y="334" font-family="Helvetica" font-size="11">1.363</text>
+<text x="8" y="362" font-family="Helvetica" font-size="11">Kwai Tsing</text>
+<rect x="200" y="348" width="307.3" height="18" fill="#e85d04"/>
+<text x="513.3" y="362" font-family="Helvetica" font-size="11">1.381</text>
+<text x="8" y="390" font-family="Helvetica" font-size="11">Kowloon City</text>
+<rect x="200" y="376" width="338.8" height="18" fill="#e85d04"/>
+<text x="544.8" y="390" font-family="Helvetica" font-size="11">1.523</text>
+<text x="8" y="418" font-family="Helvetica" font-size="11">Kwun Tong</text>
+<rect x="200" y="404" width="340.7" height="18" fill="#e85d04"/>
+<text x="546.7" y="418" font-family="Helvetica" font-size="11">1.532</text>
+<text x="8" y="446" font-family="Helvetica" font-size="11">Sham Shui Po</text>
+<rect x="200" y="432" width="356.0" height="18" fill="#e85d04"/>
+<text x="562.0" y="446" font-family="Helvetica" font-size="11">1.600</text>
+<text x="8" y="474" font-family="Helvetica" font-size="11">Yuen Long</text>
+<rect x="200" y="460" width="363.8" height="18" fill="#e85d04"/>
+<text x="569.8" y="474" font-family="Helvetica" font-size="11">1.635</text>
+<text x="8" y="502" font-family="Helvetica" font-size="11">Central and Western</text>
+<rect x="200" y="488" width="393.7" height="18" fill="#e85d04"/>
+<text x="599.7" y="502" font-family="Helvetica" font-size="11">1.770</text>
+<text x="8" y="530" font-family="Helvetica" font-size="11">Yau Tsim Mong</text>
+<rect x="200" y="516" width="480.0" height="18" fill="#e85d04"/>
+<text x="686.0" y="530" font-family="Helvetica" font-size="11">2.158</text>
+<text x="200" y="572" font-family="Helvetica" font-size="11">peak smoothed_surge</text>
+</svg>
