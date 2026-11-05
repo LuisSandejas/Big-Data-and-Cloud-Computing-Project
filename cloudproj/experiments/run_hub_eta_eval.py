@@ -31,12 +31,9 @@ def main() -> None:
     matrix = pd.read_parquet("data/graph/hub_matrix.parquet")
     scc = set(int(x) for x in node_hub["node_id"])
     G = load_nx_graph(scc)
-    node_to_hub = dict(
-        zip(node_hub["node_id"].astype(int), node_hub["hub_id"].astype(int))
-    )
+    node_to_hub = dict(zip(node_hub["node_id"].astype(int), node_hub["hub_id"].astype(int)))
     mat = {
-        (int(r.src_hub), int(r.dst_hub)): float(r.seconds)
-        for r in matrix.itertuples(index=False)
+        (int(r.src_hub), int(r.dst_hub)): float(r.seconds) for r in matrix.itertuples(index=False)
     }
 
     rng = random.Random(args.seed)

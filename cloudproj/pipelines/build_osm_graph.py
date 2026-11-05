@@ -66,25 +66,25 @@ def download_pbf() -> pathlib.Path:
     size = OSM_PBF.stat().st_size
     if size < 1_000_000:
         raise RuntimeError(f"PBF too small ({size} bytes)")
-    print(f"  PBF size={size/1e6:.1f} MB", flush=True)
+    print(f"  PBF size={size / 1e6:.1f} MB", flush=True)
     return OSM_PBF
 
 
 def pbf_to_xml(pbf: pathlib.Path, xml: pathlib.Path) -> pathlib.Path:
     if xml.exists() and xml.stat().st_size > 50_000_000:
-        print(f"Reusing existing XML {xml} ({xml.stat().st_size/1e6:.0f} MB)", flush=True)
+        print(f"Reusing existing XML {xml} ({xml.stat().st_size / 1e6:.0f} MB)", flush=True)
         return xml
     print(f"Converting {pbf.name} → {xml.name} …", flush=True)
     writer = osmium.SimpleWriter(str(xml))
     _Copy(writer).apply_file(str(pbf), locations=True)
     writer.close()
-    print(f"  wrote {xml} ({xml.stat().st_size/1e6:.0f} MB)", flush=True)
+    print(f"  wrote {xml} ({xml.stat().st_size / 1e6:.0f} MB)", flush=True)
     return xml
 
 
 def download_overpass_xml() -> pathlib.Path:
     query = (
-        f'[out:xml][timeout:300];'
+        f"[out:xml][timeout:300];"
         f'(way["highway"~"^(motorway|trunk|primary|secondary|tertiary|'
         f'residential|unclassified|living_street|service)$"]'
         f"({SOUTH},{WEST},{NORTH},{EAST});>;);out body;"

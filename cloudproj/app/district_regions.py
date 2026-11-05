@@ -32,6 +32,7 @@ DISTRICT_REGION: dict[str, str] = {
 
 def districts_by_region(districts: list[str]) -> list[str]:
     """Stable region order with alphabetical within region; unknown last."""
+
     def key(d: str):
         reg = DISTRICT_REGION.get(d, "ZZZ")
         ri = REGION_ORDER.index(reg) if reg in REGION_ORDER else 99

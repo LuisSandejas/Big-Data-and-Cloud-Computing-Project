@@ -34,9 +34,7 @@ def main() -> None:
         raise SystemExit("not run yet: outputs do not contain latency timestamps")
     df["last_produced_at"] = pd.to_datetime(df["last_produced_at"], utc=True)
     df["published_at"] = pd.to_datetime(df["published_at"], utc=True)
-    df["latency_ms"] = (
-        df["published_at"] - df["last_produced_at"]
-    ).dt.total_seconds() * 1000.0
+    df["latency_ms"] = (df["published_at"] - df["last_produced_at"]).dt.total_seconds() * 1000.0
     valid = df.loc[df["latency_ms"].notna() & (df["latency_ms"] >= 0)].copy()
     if valid.empty:
         raise SystemExit("not run yet: no valid produced/published timestamp pairs")
@@ -60,8 +58,8 @@ def main() -> None:
     )
     timeline.to_csv("results/latency_timeseries.csv", index=False)
     print(
-        f"latency n={len(valid)} p50={valid['latency_ms'].quantile(.5):.1f} ms "
-        f"p95={valid['latency_ms'].quantile(.95):.1f} ms",
+        f"latency n={len(valid)} p50={valid['latency_ms'].quantile(0.5):.1f} ms "
+        f"p95={valid['latency_ms'].quantile(0.95):.1f} ms",
         flush=True,
     )
 

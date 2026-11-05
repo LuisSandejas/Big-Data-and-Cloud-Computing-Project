@@ -129,12 +129,8 @@ def test_streaming_matches_offline() -> None:
     path = _ensure_fixture()
     pdf = pd.read_parquet(path)
     requests, idles = _log_to_lists(pdf)
-    offline = score_windows(
-        requests, idles, window_s=300, k=0.5, cap=3.0, alpha=0.4
-    )
-    stream = streaming_replay(
-        requests, idles, window_s=300, k=0.5, cap=3.0, alpha=0.4
-    )
+    offline = score_windows(requests, idles, window_s=300, k=0.5, cap=3.0, alpha=0.4)
+    stream = streaming_replay(requests, idles, window_s=300, k=0.5, cap=3.0, alpha=0.4)
     assert len(offline) == len(stream), f"len offline={len(offline)} stream={len(stream)}"
     m = offline.merge(
         stream,
@@ -152,9 +148,7 @@ def test_streaming_matches_offline() -> None:
             prev = ema(prev, float(raw), 0.4)
         last = float(g["smoothed_surge"].iloc[-1])
         assert abs(prev - last) < 1e-9, f"EMA mismatch {d}: {prev} vs {last}"
-    print(
-        f"streaming correctness OK rows={len(offline)} districts={offline['district'].nunique()}"
-    )
+    print(f"streaming correctness OK rows={len(offline)} districts={offline['district'].nunique()}")
 
 
 if __name__ == "__main__":

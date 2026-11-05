@@ -124,9 +124,7 @@ def main() -> None:
         for trigger in (1, 5, 10):
             for window in (60, 300, 600):
                 rows.append(
-                    measure_offline_scoring(
-                        hist, trigger_s=trigger, window_s=window, accel=accel
-                    )
+                    measure_offline_scoring(hist, trigger_s=trigger, window_s=window, accel=accel)
                 )
     probe = try_kafka_probe(args.config)
     if probe:

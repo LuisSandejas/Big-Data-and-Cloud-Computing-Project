@@ -25,16 +25,14 @@ def _svg_bars(labels: list[str], values: list[float], title: str, path: Path, xl
         y = top + i * 28
         bw = usable * (val / vmax if vmax else 0)
         parts.append(
-            f'<text x="8" y="{y+14}" font-family="Helvetica" font-size="11">{lab}</text>'
+            f'<text x="8" y="{y + 14}" font-family="Helvetica" font-size="11">{lab}</text>'
         )
+        parts.append(f'<rect x="{left}" y="{y}" width="{bw:.1f}" height="{bar_h}" fill="#e85d04"/>')
         parts.append(
-            f'<rect x="{left}" y="{y}" width="{bw:.1f}" height="{bar_h}" fill="#e85d04"/>'
-        )
-        parts.append(
-            f'<text x="{left+bw+6:.1f}" y="{y+14}" font-family="Helvetica" font-size="11">{val:.3f}</text>'
+            f'<text x="{left + bw + 6:.1f}" y="{y + 14}" font-family="Helvetica" font-size="11">{val:.3f}</text>'
         )
     parts.append(
-        f'<text x="{left}" y="{h-12}" font-family="Helvetica" font-size="11">{xlabel}</text>'
+        f'<text x="{left}" y="{h - 12}" font-family="Helvetica" font-size="11">{xlabel}</text>'
     )
     parts.append("</svg>")
     path.write_text("\n".join(parts))
@@ -64,8 +62,8 @@ def _svg_scatter(
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">',
         f'<text x="12" y="24" font-family="Helvetica" font-size="14">{title}</text>',
-        f'<line x1="{pad}" y1="{h-pad}" x2="{w-pad}" y2="{h-pad}" stroke="#333"/>',
-        f'<line x1="{pad}" y1="{pad}" x2="{pad}" y2="{h-pad}" stroke="#333"/>',
+        f'<line x1="{pad}" y1="{h - pad}" x2="{w - pad}" y2="{h - pad}" stroke="#333"/>',
+        f'<line x1="{pad}" y1="{pad}" x2="{pad}" y2="{h - pad}" stroke="#333"/>',
         f'<line x1="{sx(lo)}" y1="{sy(lo)}" x2="{sx(hi)}" y2="{sy(hi)}" stroke="#999" stroke-dasharray="4"/>',
     ]
     for x, y in zip(xs, ys):
@@ -78,10 +76,10 @@ def _svg_scatter(
                 f'<circle cx="{sx(x):.1f}" cy="{sy(y):.1f}" r="3.5" fill="#e85d04" fill-opacity="0.7"/>'
             )
     parts.append(
-        f'<text x="{w/2}" y="{h-12}" text-anchor="middle" font-family="Helvetica" font-size="11">{xlabel}</text>'
+        f'<text x="{w / 2}" y="{h - 12}" text-anchor="middle" font-family="Helvetica" font-size="11">{xlabel}</text>'
     )
     parts.append(
-        f'<text x="14" y="{h/2}" font-family="Helvetica" font-size="11" transform="rotate(-90 14 {h/2})">{ylabel}</text>'
+        f'<text x="14" y="{h / 2}" font-family="Helvetica" font-size="11" transform="rotate(-90 14 {h / 2})">{ylabel}</text>'
     )
     parts.append("</svg>")
     path.write_text("\n".join(parts))

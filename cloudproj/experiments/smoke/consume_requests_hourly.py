@@ -52,8 +52,7 @@ def main() -> None:
     )
     consumer.subscribe([topic])
     print(
-        f"Listening on {topic} for {args.seconds:.0f}s wall time "
-        f"(group={args.group})…",
+        f"Listening on {topic} for {args.seconds:.0f}s wall time (group={args.group})…",
         flush=True,
     )
 
@@ -96,16 +95,10 @@ def main() -> None:
         print(f"{hour:4d}{cells}{total:10d}")
     print("-" * len(header))
     col_totals = [sum(counts[h].get(d, 0) for h in range(24)) for d in districts]
-    print(
-        f"{'ALL':>4}"
-        + "".join(f"{c:>12}" for c in col_totals)
-        + f"{sum(col_totals):10d}"
-    )
+    print(f"{'ALL':>4}" + "".join(f"{c:>12}" for c in col_totals) + f"{sum(col_totals):10d}")
     # Highlight peaks for a quick visual check of the bimodal profile.
     if any(hourly_totals):
-        peak_hours = sorted(
-            range(24), key=lambda h: hourly_totals[h], reverse=True
-        )[:3]
+        peak_hours = sorted(range(24), key=lambda h: hourly_totals[h], reverse=True)[:3]
         print(
             f"\nTop hours by request volume: "
             + ", ".join(f"{h}:00 ({hourly_totals[h]})" for h in peak_hours),

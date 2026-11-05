@@ -28,8 +28,7 @@ EDGES_PATH = "data/graph/edges.parquet"
 NODES_PATH = "data/graph/nodes.parquet"
 DCD_GEOJSON = "data/static/census_dcd/dcd_layer0.geojson"
 TPEDM_CSV = (
-    "data/static/tpedm/2021-based_TPEDM_CSV/"
-    "2021-based TPEDM_CSV/2021-based TPEDM (Data)_CSV.csv"
+    "data/static/tpedm/2021-based_TPEDM_CSV/2021-based TPEDM_CSV/2021-based TPEDM (Data)_CSV.csv"
 )
 CENSUS_CSV = "data/static/census_dcd/DC_21C/DC_21C.CSV"
 
@@ -63,7 +62,7 @@ def print_downloaded_columns() -> None:
     print(f"DCD GeoJSON CRS={gdf.crs} features={len(gdf)}")
     print(
         f"DCD GeoJSON property columns (sample): "
-        f"{['dc','dc_eng','dc_chi','t_pop','t_wp','geometry']}",
+        f"{['dc', 'dc_eng', 'dc_chi', 't_pop', 't_wp', 'geometry']}",
         flush=True,
     )
     print(gdf[["dc", "dc_eng", "dc_chi", "t_pop"]].to_string(index=False), flush=True)
@@ -96,9 +95,9 @@ def assign_districts() -> tuple[pd.DataFrame, gpd.GeoDataFrame, set[int]]:
         geometry=[Point(xy) for xy in zip(nodes["x"], nodes["y"])],
         crs="EPSG:4326",
     )
-    joined = gpd.sjoin(
-        gdf_nodes, districts, how="inner", predicate="within"
-    ).drop(columns=["index_right"], errors="ignore")
+    joined = gpd.sjoin(gdf_nodes, districts, how="inner", predicate="within").drop(
+        columns=["index_right"], errors="ignore"
+    )
     # One district per node (should already be unique; if overlap, keep first).
     joined = joined.drop_duplicates(subset=["osmid"], keep="first")
 
@@ -214,8 +213,7 @@ def choose_hubs(node_district: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame
     hubs.to_parquet(OUT_HUBS, index=False)
     node_hub.to_parquet(OUT_NODE_HUB, index=False)
     print(
-        f"Wrote {OUT_HUBS} hubs={len(hubs)}; "
-        f"{OUT_NODE_HUB} rows={len(node_hub)}",
+        f"Wrote {OUT_HUBS} hubs={len(hubs)}; {OUT_NODE_HUB} rows={len(node_hub)}",
         flush=True,
     )
     print(
@@ -233,8 +231,7 @@ def run_hub_matrix_nx(hubs: pd.DataFrame, scc_nodes: set[int]) -> tuple[pd.DataF
     full-HK graph (~100k nodes × 54 hubs) local Spark often dies mid-lineage.
     """
     print(
-        f"Running NetworkX Dijkstra hub matrix from {len(hubs)} hubs "
-        f"on {len(scc_nodes)} nodes…",
+        f"Running NetworkX Dijkstra hub matrix from {len(hubs)} hubs on {len(scc_nodes)} nodes…",
         flush=True,
     )
     G = load_nx_graph(scc_nodes)
@@ -255,7 +252,7 @@ def run_hub_matrix_nx(hubs: pd.DataFrame, scc_nodes: set[int]) -> tuple[pd.DataF
                 continue
             rows.append({"src_hub": src_hub, "dst_hub": int(dst_hub), "seconds": float(d)})
         if (i + 1) % 6 == 0 or (i + 1) == len(hub_rows):
-            print(f"  hubs done {i+1}/{len(hub_rows)}", flush=True)
+            print(f"  hubs done {i + 1}/{len(hub_rows)}", flush=True)
     pdf = pd.DataFrame(rows)
     wall = time.perf_counter() - t0
     stats_out = {
@@ -472,13 +469,10 @@ def main() -> None:
             f"SURPRISE: districts with zero nodes after SCC filter: {missing}",
             flush=True,
         )
-    tiny = (
-        node_district.groupby("district").size().loc[lambda s: s < 50]
-    )
+    tiny = node_district.groupby("district").size().loc[lambda s: s < 50]
     if len(tiny):
         print(
-            f"SURPRISE: districts with <50 graph nodes: "
-            f"{tiny.to_dict()}",
+            f"SURPRISE: districts with <50 graph nodes: {tiny.to_dict()}",
             flush=True,
         )
 
@@ -494,8 +488,7 @@ def main() -> None:
         f"algo_s={bf_stats['total_seconds']:.3f}"
     )
     print(
-        f"Accuracy MAE={acc['mae_seconds']:.3f}s ({acc['mae_pct']:.2f}%) "
-        f"on {acc['n_pairs']} pairs"
+        f"Accuracy MAE={acc['mae_seconds']:.3f}s ({acc['mae_pct']:.2f}%) on {acc['n_pairs']} pairs"
     )
     print("========================================\n")
 

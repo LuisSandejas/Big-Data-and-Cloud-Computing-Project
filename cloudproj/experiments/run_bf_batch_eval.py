@@ -243,8 +243,7 @@ def run_frontier_grid_with_timeout(
     rows: list[dict] = []
     for cores, bs in cells:
         print(
-            f"bench mode=frontier_v2 cores={cores} batch_size={bs} "
-            f"(timeout={RUN_TIMEOUT_S}s) ...",
+            f"bench mode=frontier_v2 cores={cores} batch_size={bs} (timeout={RUN_TIMEOUT_S}s) ...",
             flush=True,
         )
         cmd = [
@@ -406,7 +405,11 @@ def run_per_round_microbench(G, sources: list[int]) -> list[dict]:
         for mode in ("naive", "frontier"):
             for src in sources:
                 _dist, stats = bellman_ford(
-                    spark, edges, sources=[src], mode=mode, checkpoint_every=2  # type: ignore[arg-type]
+                    spark,
+                    edges,
+                    sources=[src],
+                    mode=mode,
+                    checkpoint_every=2,  # type: ignore[arg-type]
                 )
                 _dist.count()
                 mrs = mean_round_seconds(stats)

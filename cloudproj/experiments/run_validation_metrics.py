@@ -37,12 +37,9 @@ def run_hub_approx(n_pairs: int = 200, seed: int = 4651) -> dict:
     matrix = pd.read_parquet("data/graph/hub_matrix.parquet")
     scc = set(int(x) for x in node_hub["node_id"])
     G = load_nx_graph(scc)
-    node_to_hub = dict(
-        zip(node_hub["node_id"].astype(int), node_hub["hub_id"].astype(int))
-    )
+    node_to_hub = dict(zip(node_hub["node_id"].astype(int), node_hub["hub_id"].astype(int)))
     mat = {
-        (int(r.src_hub), int(r.dst_hub)): float(r.seconds)
-        for r in matrix.itertuples(index=False)
+        (int(r.src_hub), int(r.dst_hub)): float(r.seconds) for r in matrix.itertuples(index=False)
     }
     nodes = list(scc)
     rows = []
@@ -80,9 +77,7 @@ def run_hub_approx(n_pairs: int = 200, seed: int = 4651) -> dict:
         "n_pairs": len(pdf),
         "mae_seconds": float(pdf["abs_error_seconds"].mean()) if len(pdf) else None,
         "mape_pct": float(pdf["abs_error_pct"].mean()) if len(pdf) else None,
-        "median_abs_seconds": float(pdf["abs_error_seconds"].median())
-        if len(pdf)
-        else None,
+        "median_abs_seconds": float(pdf["abs_error_seconds"].median()) if len(pdf) else None,
         "seed": seed,
         "out": str(out),
     }
@@ -142,9 +137,7 @@ def run_jti_dayparts() -> dict:
                     bias = (sub[pred] - sub[jti_col]).mean()
                     row[f"n_{kind}"] = int(len(sub))
                     row[f"mae_{kind}_min"] = float(err.mean())
-                    row[f"mape_{kind}_pct"] = float(
-                        (err / sub[jti_col]).mean() * 100.0
-                    )
+                    row[f"mape_{kind}_pct"] = float((err / sub[jti_col]).mean() * 100.0)
                     row[f"bias_{kind}_min"] = float(bias)
                     if len(sub) >= 3:
                         row[f"corr_{kind}"] = float(sub[jti_col].corr(sub[pred]))
@@ -173,11 +166,7 @@ def run_loo_summary() -> dict:
     df = pd.read_csv(path)
     # Common column names from build_live_speeds leave-one-out.
     err_col = next(
-        (
-            c
-            for c in ("abs_error", "abs_error_kph", "abs_err_kph", "error_abs")
-            if c in df.columns
-        ),
+        (c for c in ("abs_error", "abs_error_kph", "abs_err_kph", "error_abs") if c in df.columns),
         None,
     )
     summary = {
@@ -309,9 +298,7 @@ def main() -> None:
             "seed": 4651,
         },
     )
-    (RESULTS / "validation_status.json").write_text(
-        json.dumps(out, indent=2, default=str)
-    )
+    (RESULTS / "validation_status.json").write_text(json.dumps(out, indent=2, default=str))
     print(json.dumps(out, indent=2, default=str), flush=True)
 
 

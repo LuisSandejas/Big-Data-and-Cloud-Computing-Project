@@ -100,9 +100,7 @@ def parse_raw_speed_vol_lanes(snapshot_file: str | Path) -> tuple[pd.DataFrame, 
     # Among valid==Y, drop non-positive / non-finite / absurd speeds.
     mask_y = lanes["valid"] == "Y" if n else pd.Series([], dtype=bool)
     bad_speed = mask_y & (
-        ~np.isfinite(lanes["speed"])
-        | (lanes["speed"] <= 0)
-        | (lanes["speed"] > MAX_PLAUSIBLE_KPH)
+        ~np.isfinite(lanes["speed"]) | (lanes["speed"] <= 0) | (lanes["speed"] > MAX_PLAUSIBLE_KPH)
     )
     drop_speed = int(bad_speed.sum()) if n else 0
     kept = lanes.loc[mask_y & ~bad_speed].copy() if n else lanes
@@ -246,13 +244,10 @@ def build_edges_live(
     )
 
     # Aggregate multiple detectors on the same edge.
-    edge_meas = (
-        measured.groupby("edge_id", as_index=False)
-        .agg(
-            meas_speed_kph=("det_speed_kph", "mean"),
-            live_ratio_measured=("ratio", "mean"),
-            n_detectors=("detector_id", "count"),
-        )
+    edge_meas = measured.groupby("edge_id", as_index=False).agg(
+        meas_speed_kph=("det_speed_kph", "mean"),
+        live_ratio_measured=("ratio", "mean"),
+        n_detectors=("detector_id", "count"),
     )
     edge_meas["live_ratio_measured"] = _clip_ratio(edge_meas["live_ratio_measured"])
     edges = edges.merge(edge_meas, on="edge_id", how="left")
@@ -273,19 +268,14 @@ def build_edges_live(
 
     # District / global medians from *measured* edge ratios.
     edges["district"] = _district_for_edges(edges)
-    measured_mask = edges["meas_speed_kph"].notna() & np.isfinite(
-        edges["live_ratio_measured"]
-    )
+    measured_mask = edges["meas_speed_kph"].notna() & np.isfinite(edges["live_ratio_measured"])
     global_med = float(
         np.nanmedian(edges.loc[measured_mask, "live_ratio_measured"])
         if measured_mask.any()
         else 1.0
     )
     dist_med = (
-        edges.loc[measured_mask]
-        .groupby("district")["live_ratio_measured"]
-        .median()
-        .to_dict()
+        edges.loc[measured_mask].groupby("district")["live_ratio_measured"].median().to_dict()
     )
 
     live_ratio = np.empty(len(edges), dtype=float)
@@ -299,18 +289,14 @@ def build_edges_live(
             source[i] = "interpolated"
         else:
             d = edges.iloc[i]["district"]
-            live_ratio[i] = float(
-                np.clip(dist_med.get(d, global_med), RATIO_LO, RATIO_HI)
-            )
+            live_ratio[i] = float(np.clip(dist_med.get(d, global_med), RATIO_LO, RATIO_HI))
             source[i] = "fallback"
 
     live_speed = np.maximum(edges["speed_kph"].to_numpy(dtype=float) * live_ratio, SPEED_FLOOR_KPH)
     # travel_time from length (metres) and speed (km/h) → seconds
     live_tt = edges["length"].to_numpy(dtype=float) / (live_speed / 3.6)
 
-    out = edges[
-        ["u", "v", "length", "speed_kph", "travel_time", "highway", "edge_id"]
-    ].copy()
+    out = edges[["u", "v", "length", "speed_kph", "travel_time", "highway", "edge_id"]].copy()
     out["live_ratio"] = live_ratio
     out["live_speed_kph"] = live_speed
     out["live_travel_time"] = live_tt
@@ -341,9 +327,7 @@ def build_edges_live(
 def leave_one_out_validation(snapshot_file: str | Path) -> pd.DataFrame:
     """Hide each matched detector, IDW-predict its ratio from the others."""
     valid_lanes, _ = parse_raw_speed_vol_lanes(snapshot_file)
-    det_speed = detector_mean_speeds(valid_lanes).rename(
-        columns={"speed_kph": "det_speed_kph"}
-    )
+    det_speed = detector_mean_speeds(valid_lanes).rename(columns={"speed_kph": "det_speed_kph"})
     edges = _edge_table()
     mapping = pd.read_parquet(DET_MAP)
     mapping = mapping[mapping["matched"]].copy()
@@ -363,9 +347,7 @@ def leave_one_out_validation(snapshot_file: str | Path) -> pd.DataFrame:
     feats["true_ratio"] = _clip_ratio(
         (feats["det_speed_kph"] / feats["osm_speed_kph"].replace(0, np.nan)).to_numpy()
     )
-    feats = feats.dropna(subset=["true_ratio", "easting", "northing"]).reset_index(
-        drop=True
-    )
+    feats = feats.dropna(subset=["true_ratio", "easting", "northing"]).reset_index(drop=True)
 
     rows = []
     xy = feats[["easting", "northing"]].to_numpy(dtype=float)
@@ -430,14 +412,13 @@ def main() -> None:
     live, info = build_edges_live(args.snapshot, write_path=OUT_LIVE)
     print(
         f"  edges={info['n_edges']} measured={info['n_measured_edges']} "
-        f"({100*info['share_measured']:.2f}%) "
-        f"interpolated={info['n_interpolated']} ({100*info['share_interpolated']:.2f}%) "
-        f"fallback={info['n_fallback']} ({100*info['share_fallback']:.2f}%)",
+        f"({100 * info['share_measured']:.2f}%) "
+        f"interpolated={info['n_interpolated']} ({100 * info['share_interpolated']:.2f}%) "
+        f"fallback={info['n_fallback']} ({100 * info['share_fallback']:.2f}%)",
         flush=True,
     )
     print(
-        f"  median_live_ratio={info['median_live_ratio']:.4f} "
-        f"wrote={info.get('wrote')}",
+        f"  median_live_ratio={info['median_live_ratio']:.4f} wrote={info.get('wrote')}",
         flush=True,
     )
 
@@ -524,9 +505,9 @@ def main() -> None:
         f"of {drop_stats['lane_readings_total']}"
     )
     print(
-        f"Source shares: measured={100*info['share_measured']:.2f}% "
-        f"interpolated={100*info['share_interpolated']:.2f}% "
-        f"fallback={100*info['share_fallback']:.2f}%"
+        f"Source shares: measured={100 * info['share_measured']:.2f}% "
+        f"interpolated={100 * info['share_interpolated']:.2f}% "
+        f"fallback={100 * info['share_fallback']:.2f}%"
     )
     print(f"LOO MAE={mae:.4f} corr={corr:.4f}")
     print("Median live_ratio across snapshots:")

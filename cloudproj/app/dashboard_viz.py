@@ -58,9 +58,7 @@ def _with_rolling_idle(df: pd.DataFrame, window: int = 3) -> pd.DataFrame:
     """15-min rolling mean of idle when windows are 5 min → window=3."""
     out = df.sort_values("window_start").copy()
     if "n_idle" in out.columns:
-        out["n_idle_roll15"] = (
-            out["n_idle"].astype(float).rolling(window, min_periods=1).mean()
-        )
+        out["n_idle_roll15"] = out["n_idle"].astype(float).rolling(window, min_periods=1).mean()
     return out
 
 
@@ -81,8 +79,7 @@ def chart_demand_surge_over_time(
         ratios = [max(1e-3, float(v)) for v in df["raw_ratio"]]
     else:
         ratios = [
-            max(1e-3, float(r) / max(float(i), 1.0))
-            for r, i in zip(df["n_requests"], df["n_idle"])
+            max(1e-3, float(r) / max(float(i), 1.0)) for r, i in zip(df["n_requests"], df["n_idle"])
         ]
     surge = [round(float(v), 3) for v in df["smoothed_surge"]]
     mark_line = [
@@ -242,7 +239,6 @@ def chart_supply_vs_demand(series: pd.DataFrame, *, district: str, height: int =
             "nameLocation": "middle",
             "nameRotate": 90,
         },
-
         "series": [
             {
                 "name": "Ride requests",
@@ -338,16 +334,13 @@ def chart_district_heatmap(
             "inRange": {"color": ["#fff7ed", "#fdba74", "#ea580c", "#9a3412"]},
             "textStyle": {"color": PALETTE["ink"]},
         },
-
         "series": [
             {
                 "name": title_metric,
                 "type": "heatmap",
                 "data": data,
                 "label": {"show": False},
-                "emphasis": {
-                    "itemStyle": {"shadowBlur": 6, "shadowColor": "rgba(0,0,0,0.2)"}
-                },
+                "emphasis": {"itemStyle": {"shadowBlur": 6, "shadowColor": "rgba(0,0,0,0.2)"}},
             }
         ],
     }
@@ -373,9 +366,7 @@ def chart_eta_boxplots(df: pd.DataFrame, *, height: int = 380) -> None:
         low = max(min(vals), q1 - 1.5 * iqr)
         high = min(max(vals), q3 + 1.5 * iqr)
         shown.append(d)
-        box_data.append(
-            [round(low, 2), round(q1, 2), round(med, 2), round(q3, 2), round(high, 2)]
-        )
+        box_data.append([round(low, 2), round(q1, 2), round(med, 2), round(q3, 2), round(high, 2)])
         for v in vals:
             if v < low or v > high:
                 outliers.append([len(shown) - 1, round(v, 2)])
@@ -426,7 +417,9 @@ def chart_eta_boxplots(df: pd.DataFrame, *, height: int = 380) -> None:
     _render(option, height=height)
 
 
-def chart_sensitivity_heatmap(df: pd.DataFrame, *, metric: str = "peak_surge", height: int = 320) -> None:
+def chart_sensitivity_heatmap(
+    df: pd.DataFrame, *, metric: str = "peak_surge", height: int = 320
+) -> None:
     """Heatmap of fleet_scale × demand_scale from results/surge_sensitivity.csv."""
     if df.empty or "fleet_scale" not in df.columns:
         return
@@ -477,6 +470,8 @@ def chart_sensitivity_heatmap(df: pd.DataFrame, *, metric: str = "peak_surge", h
             "inRange": {"color": ["#eff6ff", "#60a5fa", "#1d4ed8"]},
             "textStyle": {"color": PALETTE["ink"]},
         },
-        "series": [{"type": "heatmap", "data": data, "label": {"show": True, "color": PALETTE["ink"]}}],
+        "series": [
+            {"type": "heatmap", "data": data, "label": {"show": True, "color": PALETTE["ink"]}}
+        ],
     }
     _render(option, height=height)

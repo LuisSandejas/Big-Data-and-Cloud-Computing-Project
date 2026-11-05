@@ -176,9 +176,9 @@ def run_stream(
         .agg(
             F.sum("is_req").alias("n_requests"),
             # Approx distinct idle drivers in the window (streaming-safe).
-            F.approx_count_distinct(
-                F.when(F.col("is_idle") == 1, F.col("driver_id"))
-            ).alias("n_idle"),
+            F.approx_count_distinct(F.when(F.col("is_idle") == 1, F.col("driver_id"))).alias(
+                "n_idle"
+            ),
             F.max("produced_at").alias("last_produced_at"),
         )
         .na.fill({"n_requests": 0, "n_idle": 0})
@@ -192,8 +192,7 @@ def run_stream(
                 F.lit(cap),
                 F.greatest(
                     F.lit(1.0),
-                    F.lit(1.0)
-                    + F.lit(k) * F.greatest(F.lit(0.0), F.col("raw_ratio") - F.lit(1.0)),
+                    F.lit(1.0) + F.lit(k) * F.greatest(F.lit(0.0), F.col("raw_ratio") - F.lit(1.0)),
                 ),
             ),
         )
@@ -235,9 +234,7 @@ def run_stream(
                     "smoothed_surge": sm,
                     "batch_id": int(batch_id),
                     "last_produced_at": (
-                        r["last_produced_at"].isoformat()
-                        if r["last_produced_at"]
-                        else None
+                        r["last_produced_at"].isoformat() if r["last_produced_at"] else None
                     ),
                     "published_at": published_at.isoformat(),
                 }
@@ -249,7 +246,7 @@ def run_stream(
         top = sorted(out_rows, key=lambda x: -x["smoothed_surge"])[:5]
         print(
             f"batch={batch_id} zones={len(out_rows)} "
-            f"top={[ (t['district'], round(t['smoothed_surge'], 2)) for t in top ]}",
+            f"top={[(t['district'], round(t['smoothed_surge'], 2)) for t in top]}",
             flush=True,
         )
 
@@ -340,9 +337,27 @@ def run_offline_demo(cfg: dict, out_csv: str) -> None:
     ]
     # Evening rush: business districts hotter.
     scenarios = [
-        {"Yau Tsim Mong": (40, 8), "Wan Chai": (35, 10), "Central and Western": (30, 12), "Sha Tin": (10, 20), "Kwun Tong": (15, 18)},
-        {"Yau Tsim Mong": (50, 6), "Wan Chai": (42, 8), "Central and Western": (28, 11), "Sha Tin": (12, 22), "Kwun Tong": (18, 16)},
-        {"Yau Tsim Mong": (20, 15), "Wan Chai": (18, 14), "Central and Western": (16, 16), "Sha Tin": (8, 20), "Kwun Tong": (10, 18)},
+        {
+            "Yau Tsim Mong": (40, 8),
+            "Wan Chai": (35, 10),
+            "Central and Western": (30, 12),
+            "Sha Tin": (10, 20),
+            "Kwun Tong": (15, 18),
+        },
+        {
+            "Yau Tsim Mong": (50, 6),
+            "Wan Chai": (42, 8),
+            "Central and Western": (28, 11),
+            "Sha Tin": (12, 22),
+            "Kwun Tong": (18, 16),
+        },
+        {
+            "Yau Tsim Mong": (20, 15),
+            "Wan Chai": (18, 14),
+            "Central and Western": (16, 16),
+            "Sha Tin": (8, 20),
+            "Kwun Tong": (10, 18),
+        },
     ]
     state: dict[str, float] = {}
     rows = []

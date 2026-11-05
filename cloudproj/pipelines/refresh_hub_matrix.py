@@ -63,9 +63,7 @@ def refresh_nx(edges_path: Path, out: Path) -> dict:
 
     hubs = pd.read_parquet("data/graph/hubs.parquet")
     edges = pd.read_parquet(edges_path)
-    weight_col = (
-        "live_travel_time" if "live_travel_time" in edges.columns else "travel_time"
-    )
+    weight_col = "live_travel_time" if "live_travel_time" in edges.columns else "travel_time"
     G = nx.DiGraph()
     for r in edges.itertuples(index=False):
         u, v = int(r.u), int(r.v)
@@ -118,9 +116,7 @@ def refresh_spark(edges_path: Path, snapshot_id: str, out: Path, chunk_size: int
         "engine": "spark_bf_frontier_v2_chunked",
         "rounds": int(meta.get("total_rounds") or 0),
         "wall_seconds": float(meta.get("wall_seconds") or 0),
-        "algo_seconds": float(
-            sum(c.get("algo_seconds", 0) for c in meta.get("chunks", []))
-        ),
+        "algo_seconds": float(sum(c.get("algo_seconds", 0) for c in meta.get("chunks", []))),
         "matrix_rows": int(meta.get("matrix_rows") or 0),
         "pdf": pd.read_parquet(out),
         "stage_shuffle_read_bytes": meta.get("stage_shuffle_read_bytes"),

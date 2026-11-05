@@ -49,8 +49,7 @@ class NodeIndex:
         self.xy = self.df[["x", "y"]].to_numpy(dtype=float)
         self.tree = cKDTree(self.xy)
         self.by_district: dict[str, np.ndarray] = {
-            d: g.index.to_numpy()
-            for d, g in self.df.groupby("district")
+            d: g.index.to_numpy() for d, g in self.df.groupby("district")
         }
         self.by_cell: dict[str, np.ndarray] = {}
         if self.df["cell_id"].notna().any():
@@ -98,9 +97,7 @@ class NodeIndex:
         return self._row_to_snap(self.df.iloc[i])
 
 
-def load_route_graph(
-    *, live: bool = True, edges_path: Path | str | None = None
-) -> nx.DiGraph:
+def load_route_graph(*, live: bool = True, edges_path: Path | str | None = None) -> nx.DiGraph:
     """Load a weighted digraph. ``edges_path`` overrides live/free-flow default."""
     if edges_path is not None:
         path = Path(edges_path)

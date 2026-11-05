@@ -107,11 +107,7 @@ def edges_from_parquet(
     Spark BF and the NetworkX validator solve the same graph.
     """
     raw = spark.read.parquet(path)
-    weight_col = (
-        "live_travel_time"
-        if "live_travel_time" in raw.columns
-        else "travel_time"
-    )
+    weight_col = "live_travel_time" if "live_travel_time" in raw.columns else "travel_time"
     if reverse:
         base = raw.select(
             F.col("v").alias("src"),
@@ -292,12 +288,7 @@ def nearest_k_to(
         checkpoint_every=checkpoint_every,
     )
     driver_df = spark.createDataFrame([(d,) for d in drivers], ["v"])
-    ranked = (
-        dist.join(driver_df, "v", "inner")
-        .orderBy("d", "v")
-        .limit(k)
-        .collect()
-    )
+    ranked = dist.join(driver_df, "v", "inner").orderBy("d", "v").limit(k).collect()
     return [(int(r["v"]), float(r["d"])) for r in ranked]
 
 
@@ -502,9 +493,7 @@ def _bellman_ford_batch_naive(
     root = Path(work_dir or f"/tmp/bf-batch-naive-{uuid.uuid4().hex}")
     root.mkdir(parents=True, exist_ok=True)
     edges = _init_cut(_prep_edges(edges_df), heavy=heavy)
-    dist = _init_cut(
-        spark.createDataFrame(init_rows, ["src_id", "v", "d"]), heavy=heavy
-    )
+    dist = _init_cut(spark.createDataFrame(init_rows, ["src_id", "v", "d"]), heavy=heavy)
 
     frontier_sizes: list[int] = []
     round_seconds: list[float] = []
@@ -603,9 +592,7 @@ def _bellman_ford_batch_frontier_v2(
     root.mkdir(parents=True, exist_ok=True)
     edges_local = _init_cut(_prep_edges(edges_df), heavy=heavy)
     edges = F.broadcast(edges_local)
-    dist = _init_cut(
-        spark.createDataFrame(init_rows, ["src_id", "v", "d"]), heavy=heavy
-    )
+    dist = _init_cut(spark.createDataFrame(init_rows, ["src_id", "v", "d"]), heavy=heavy)
     frontier = dist
 
     frontier_sizes: list[int] = []

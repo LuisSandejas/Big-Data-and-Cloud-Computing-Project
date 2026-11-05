@@ -85,7 +85,9 @@ def download_one(ts: str, dest: Path) -> bool:
     if dest.exists() and dest.stat().st_size > 1000:
         return False
     dest.parent.mkdir(parents=True, exist_ok=True)
-    r = requests.get(GET_URL, params={"url": FEED_URL, "time": ts}, timeout=120, allow_redirects=True)
+    r = requests.get(
+        GET_URL, params={"url": FEED_URL, "time": ts}, timeout=120, allow_redirects=True
+    )
     if r.status_code != 200:
         print(f"  skip {ts} status={r.status_code}", flush=True)
         return False
@@ -122,14 +124,14 @@ def main() -> None:
             if fresh:
                 downloaded += 1
                 print(
-                    f"[{i+1}/{len(slots)}] saved {dest} from {ts} ({dest.stat().st_size} B)",
+                    f"[{i + 1}/{len(slots)}] saved {dest} from {ts} ({dest.stat().st_size} B)",
                     flush=True,
                 )
             else:
                 skipped += 1
         except Exception as e:
             failed += 1
-            print(f"[{i+1}/{len(slots)}] ERROR {ts}: {e}", flush=True)
+            print(f"[{i + 1}/{len(slots)}] ERROR {ts}: {e}", flush=True)
         time.sleep(args.sleep)
 
     meta = {

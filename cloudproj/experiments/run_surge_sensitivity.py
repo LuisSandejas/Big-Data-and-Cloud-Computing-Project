@@ -56,8 +56,12 @@ def run_one(base_cfg: dict, fleet_scale: float, demand_scale: float) -> dict:
         1, int(stats.get("n_driver_ticks") or 1) / max(1, int(cfg["simulation"]["fleet_size"]))
     )
     # Better wait proxy from unmatched residual at end.
-    open_left = int(stats.get("open_left") or 0) if "open_left" in stats else max(0, n_req - n_matched)
-    mean_wait_s = float(open_left) * float(cfg["simulation"].get("tick_seconds", 60)) / max(n_req, 1)
+    open_left = (
+        int(stats.get("open_left") or 0) if "open_left" in stats else max(0, n_req - n_matched)
+    )
+    mean_wait_s = (
+        float(open_left) * float(cfg["simulation"].get("tick_seconds", 60)) / max(n_req, 1)
+    )
 
     return {
         "fleet_scale": fleet_scale,
@@ -69,7 +73,9 @@ def run_one(base_cfg: dict, fleet_scale: float, demand_scale: float) -> dict:
         "n_requests": n_req,
         "n_matched_approx": n_matched,
         "n_surge_rows": int(len(pdf)),
-        "n_windows": int(pdf["window_start"].nunique()) if len(pdf) and "window_start" in pdf.columns else n_win,
+        "n_windows": int(pdf["window_start"].nunique())
+        if len(pdf) and "window_start" in pdf.columns
+        else n_win,
         "random_seed": cfg["simulation"].get("random_seed"),
         "duration_hours": cfg["simulation"]["duration_hours"],
     }

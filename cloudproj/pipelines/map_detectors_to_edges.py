@@ -157,9 +157,7 @@ def snap_detectors(det: pd.DataFrame, edges_m: pd.DataFrame) -> pd.DataFrame:
         det_bearing = parse_direction_bearing(str(det.iloc[i].get("Direction", "")))
         if det_bearing is not None:
             cand = cand.assign(
-                dir_penalty=cand["bearing_deg"].map(
-                    lambda b: angle_diff(float(b), det_bearing)
-                )
+                dir_penalty=cand["bearing_deg"].map(lambda b: angle_diff(float(b), det_bearing))
             )
         else:
             cand = cand.assign(dir_penalty=0.0)
@@ -211,9 +209,8 @@ def build_edge_speed_snapshot(mapping: pd.DataFrame, speeds: pd.DataFrame) -> pd
     m = mapping[mapping["matched"]].merge(speeds, on="detector_id", how="inner")
     if m.empty:
         return pd.DataFrame(columns=["edge_id", "u", "v", "speed_kph", "n_detectors"])
-    g = (
-        m.groupby(["edge_id", "u", "v"], as_index=False)
-        .agg(speed_kph=("speed_kph", "mean"), n_detectors=("detector_id", "count"))
+    g = m.groupby(["edge_id", "u", "v"], as_index=False).agg(
+        speed_kph=("speed_kph", "mean"), n_detectors=("detector_id", "count")
     )
     return g
 
@@ -248,7 +245,7 @@ def write_report(
         "2) rawSpeedVol-all.xml (detector feed)",
         f"   unique detector_id values: {len(feed_ids)}",
         f"   ID overlap with detector CSV: {len(inter)} / {len(csv_ids)} CSV "
-        f"({len(inter)/len(csv_ids)*100:.1f}%); feed⊆CSV={feed_ids <= csv_ids}",
+        f"({len(inter) / len(csv_ids) * 100:.1f}%); feed⊆CSV={feed_ids <= csv_ids}",
         "   payload: per-detector lanes with speed / occupancy / volume (not irn segments)",
         "",
         "3) Other static files with irn_id + geometry",
@@ -261,10 +258,10 @@ def write_report(
         "",
         "5) Snap results",
         f"   detectors matched within {MAX_DIST_M:.0f} m: {matched} / {len(mapping)} "
-        f"({100.0*matched/len(mapping):.1f}%)",
+        f"({100.0 * matched / len(mapping):.1f}%)",
         f"   detectors inside Island+Kowloon OSM bbox: {n_in_bbox} / {len(mapping)}; "
         f"matched among those: {matched_in_bbox} / {n_in_bbox} "
-        f"({100.0*matched_in_bbox/max(n_in_bbox,1):.1f}%)",
+        f"({100.0 * matched_in_bbox / max(n_in_bbox, 1):.1f}%)",
         f"   OSM edges with ≥1 detector: {edges_with} / {n_edges} ({coverage:.2f}%)",
         f"   wrote: {OUT_MAP}",
         f"   wrote: {OUT_SNAP}  (rows={len(snap)})",

@@ -19,9 +19,7 @@ def main() -> None:
     ap.add_argument("--out", default="results/surge_history.parquet")
     ap.add_argument("--config", default="config.yaml")
     args = ap.parse_args()
-    note = (
-        f"config={args.config}; consolidated_at={datetime.now(timezone.utc).isoformat()}"
-    )
+    note = f"config={args.config}; consolidated_at={datetime.now(timezone.utc).isoformat()}"
     consolidate_batches(args.parquet_dir, args.out, config_note=note)
 
 

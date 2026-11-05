@@ -42,9 +42,7 @@ def main() -> None:
         cxy = cents.reindex(dist_surge.index).dropna()
     else:
         cents = (
-            cells.groupby("district", as_index=False)[["lon", "lat"]]
-            .mean()
-            .set_index("district")
+            cells.groupby("district", as_index=False)[["lon", "lat"]].mean().set_index("district")
         )
         pxy = cells[["lon", "lat"]].to_numpy(dtype=float)
         cxy = cents.reindex(dist_surge.index).dropna()

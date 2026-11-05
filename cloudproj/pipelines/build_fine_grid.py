@@ -87,9 +87,7 @@ def main() -> None:
     OUT_CELLS.parent.mkdir(parents=True, exist_ok=True)
     cells.to_parquet(OUT_CELLS, index=False)
     node_grid.to_parquet(OUT_NODE_GRID, index=False)
-    OUT_GEOJSON.write_text(
-        json.dumps({"type": "FeatureCollection", "features": features})
-    )
+    OUT_GEOJSON.write_text(json.dumps({"type": "FeatureCollection", "features": features}))
     print(
         f"cell={cell:.0f}m cells={len(cells)} nodes={len(node_grid)} "
         f"→ {OUT_CELLS}, {OUT_NODE_GRID}, {OUT_GEOJSON}",

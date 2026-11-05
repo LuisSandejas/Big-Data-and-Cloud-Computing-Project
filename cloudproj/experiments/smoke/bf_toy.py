@@ -35,9 +35,8 @@ def run_toy(spark: SparkSession) -> int:
         )
         if improved.count() == 0:
             break
-        dist = (
-            dist.join(improved.withColumnRenamed("d", "nd"), "v", "full")
-            .select("v", F.least("d", "nd").alias("d"))
+        dist = dist.join(improved.withColumnRenamed("d", "nd"), "v", "full").select(
+            "v", F.least("d", "nd").alias("d")
         )
         frontier = improved
         if i % 10 == 9:
@@ -71,9 +70,7 @@ def run_real_sample(spark: SparkSession) -> None:
         return
 
     edges = spark.createDataFrame(
-        sub.rename(columns={"u": "src", "v": "dst", "travel_time": "w"})[
-            ["src", "dst", "w"]
-        ]
+        sub.rename(columns={"u": "src", "v": "dst", "travel_time": "w"})[["src", "dst", "w"]]
     )
     source = int(nodes[0])
     dist = spark.createDataFrame([(source, 0.0)], ["v", "d"])
@@ -94,9 +91,8 @@ def run_real_sample(spark: SparkSession) -> None:
         if improved.count() == 0:
             print("real BF converged in", i, "rounds")
             break
-        dist = (
-            dist.join(improved.withColumnRenamed("d", "nd"), "v", "full")
-            .select("v", F.least("d", "nd").alias("d"))
+        dist = dist.join(improved.withColumnRenamed("d", "nd"), "v", "full").select(
+            "v", F.least("d", "nd").alias("d")
         )
         frontier = improved
         if i % 10 == 9:

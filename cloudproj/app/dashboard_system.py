@@ -73,16 +73,10 @@ def render_system_tab() -> None:
             ).replace(tzinfo=timezone(timedelta(hours=8)))
             speed_age = _age(snapshot_time)
         except ValueError:
-            speed_age = _age(
-                datetime.fromtimestamp(latest_file.stat().st_mtime, timezone.utc)
-            )
+            speed_age = _age(datetime.fromtimestamp(latest_file.stat().st_mtime, timezone.utc))
     elif speed_index.exists():
         speed_age = _age(datetime.fromtimestamp(speed_index.stat().st_mtime, timezone.utc))
-    hub_age = (
-        _age(refresh.iloc[-1].get("timestamp_utc"))
-        if not refresh.empty
-        else "not run yet"
-    )
+    hub_age = _age(refresh.iloc[-1].get("timestamp_utc")) if not refresh.empty else "not run yet"
     latest_latency = latency.iloc[-1] if not latency.empty else None
     cards = st.columns(6)
     values = [
@@ -93,8 +87,7 @@ def render_system_tab() -> None:
         (
             "p95 latency",
             f"{float(latest_latency['p95_latency_ms']):.0f} ms"
-            if latest_latency is not None
-            and pd.notna(latest_latency.get("p95_latency_ms"))
+            if latest_latency is not None and pd.notna(latest_latency.get("p95_latency_ms"))
             else None,
         ),
         ("Consumer lag", latest.get("consumer_lag") if latest is not None else None),
@@ -222,15 +215,12 @@ def render_experiments_tab() -> None:
     if batch.empty:
         _not_run("Per-source batch cost", "bf_batch_benchmark.csv")
     else:
-        batch["seconds_per_source"] = pd.to_numeric(
-            batch["seconds_per_source"], errors="coerce"
-        )
+        batch["seconds_per_source"] = pd.to_numeric(batch["seconds_per_source"], errors="coerce")
         spark_rows = batch.assign(source_type=lambda d: d["mode"])
         nx_rows = batch.copy()
-        nx_rows["seconds_per_source"] = (
-            pd.to_numeric(nx_rows["networkx_seconds"], errors="coerce")
-            / pd.to_numeric(nx_rows["batch_size"], errors="coerce")
-        )
+        nx_rows["seconds_per_source"] = pd.to_numeric(
+            nx_rows["networkx_seconds"], errors="coerce"
+        ) / pd.to_numeric(nx_rows["batch_size"], errors="coerce")
         nx_rows["source_type"] = "networkx"
         comparison = pd.concat([spark_rows, nx_rows], ignore_index=True)
         _range_chart(
@@ -255,8 +245,10 @@ def render_experiments_tab() -> None:
             for c in ["outputs_per_sec", "e2e_latency_proxy_s", "mode", "trigger_seconds"]
             if c in stream
         ]
-        show = stream[cols].apply(pd.to_numeric, errors="ignore").dropna(
-            subset=["outputs_per_sec", "e2e_latency_proxy_s"]
+        show = (
+            stream[cols]
+            .apply(pd.to_numeric, errors="ignore")
+            .dropna(subset=["outputs_per_sec", "e2e_latency_proxy_s"])
         )
         if show.empty:
             st.info("Throughput vs latency: not run yet.")

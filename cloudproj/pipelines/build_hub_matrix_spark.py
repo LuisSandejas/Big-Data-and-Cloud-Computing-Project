@@ -46,9 +46,7 @@ def ensure_nx_baseline() -> Path:
 
 def compare_to_nx(spark_pdf: pd.DataFrame, nx_path: Path) -> dict:
     nx = pd.read_parquet(nx_path)
-    merged = spark_pdf.merge(
-        nx, on=["src_hub", "dst_hub"], how="inner", suffixes=("_spark", "_nx")
-    )
+    merged = spark_pdf.merge(nx, on=["src_hub", "dst_hub"], how="inner", suffixes=("_spark", "_nx"))
     if merged.empty:
         return {"n_pairs": 0, "error": "no overlapping hub pairs"}
     diff = (merged["seconds_spark"] - merged["seconds_nx"]).abs()
@@ -128,7 +126,7 @@ def run_chunked(
         for ci, chunk in enumerate(chunks):
             t0 = time.perf_counter()
             print(
-                f"chunk {ci+1}/{len(chunks)} sources={len(chunk)} …",
+                f"chunk {ci + 1}/{len(chunks)} sources={len(chunk)} …",
                 flush=True,
             )
             work = CKPT / f"chunk_{ci:02d}"
@@ -164,7 +162,7 @@ def run_chunked(
             chunk_logs.append(log)
             all_parts.append(part)
             print(
-                f"  chunk {ci+1} done rounds={log['rounds']} "
+                f"  chunk {ci + 1} done rounds={log['rounds']} "
                 f"algo_s={log['algo_seconds']:.1f} wall_s={wall:.1f} "
                 f"rows={len(part)}",
                 flush=True,
@@ -204,9 +202,7 @@ def run_chunked(
         else None,
         **rest_metrics,
     }
-    meta_path = RESULTS / (
-        f"hub_matrix_spark_{snapshot_id or 'static'}.meta.json"
-    )
+    meta_path = RESULTS / (f"hub_matrix_spark_{snapshot_id or 'static'}.meta.json")
     meta_path.write_text(json.dumps(meta, indent=2))
     pd.DataFrame(chunk_logs).to_csv(
         RESULTS / f"hub_matrix_spark_chunks_{snapshot_id or 'static'}.csv",
@@ -252,11 +248,7 @@ def main() -> None:
         workers = None
     append_experiment_row(
         "hub_matrix_spark_runs",
-        {
-            k: v
-            for k, v in meta.items()
-            if k not in {"chunks"}
-        },
+        {k: v for k, v in meta.items() if k not in {"chunks"}},
         config={
             "workers": workers,
             "batch_size": args.chunk_size,

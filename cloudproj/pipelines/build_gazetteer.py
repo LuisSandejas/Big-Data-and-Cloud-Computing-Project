@@ -154,7 +154,10 @@ def main() -> None:
     df = df.drop(columns=["lat_r", "lon_r"]).reset_index(drop=True)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(args.out, index=False)
-    print(f"wrote {args.out} rows={len(df)} types={df['type'].value_counts().head(10).to_dict()}", flush=True)
+    print(
+        f"wrote {args.out} rows={len(df)} types={df['type'].value_counts().head(10).to_dict()}",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":

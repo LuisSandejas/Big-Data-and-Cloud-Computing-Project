@@ -76,9 +76,7 @@ def ensure_topics(bootstrap: str, topics: list[str]) -> None:
     admin = AdminClient({"bootstrap.servers": bootstrap})
     existing = set(admin.list_topics(timeout=10).topics.keys())
     to_create = [
-        NewTopic(t, num_partitions=1, replication_factor=1)
-        for t in topics
-        if t not in existing
+        NewTopic(t, num_partitions=1, replication_factor=1) for t in topics if t not in existing
     ]
     if not to_create:
         return
@@ -176,8 +174,7 @@ def load_sim_inputs(cfg: dict) -> SimState:
     )
     hub_district = {int(r.hub_id): str(r.district) for r in hubs.itertuples(index=False)}
     travel = {
-        (int(r.src_hub), int(r.dst_hub)): float(r.seconds)
-        for r in matrix.itertuples(index=False)
+        (int(r.src_hub), int(r.dst_hub)): float(r.seconds) for r in matrix.itertuples(index=False)
     }
 
     # Keep only districts that appear in the hub table.
@@ -334,9 +331,7 @@ def emit_request(state: SimState, producer: Producer, topic: str, sim_t: datetim
     return payload
 
 
-def emit_driver(
-    producer: Producer, topic: str, sim_t: datetime, driver: Driver
-) -> None:
+def emit_driver(producer: Producer, topic: str, sim_t: datetime, driver: Driver) -> None:
     payload = {
         "driver_id": driver.driver_id,
         "event_time": sim_t.isoformat(),
@@ -363,11 +358,7 @@ def assign_idle_drivers(
     for req in open_requests:
         origin_d = req["origin_district"]
         dest_d = req.get("dest_district")
-        candidates = [
-            d
-            for d in idle
-            if can_serve(d.taxi_class, origin_d, dest_d)
-        ]
+        candidates = [d for d in idle if can_serve(d.taxi_class, origin_d, dest_d)]
         if not candidates:
             still_open.append(req)
             continue
@@ -499,7 +490,7 @@ def run(cfg_path: str = "config.yaml") -> None:
     print(
         f"Simulating {sim['duration_hours']}h from {start.isoformat()} "
         f"accel={accel}x tick={tick}s fleet={len(state.drivers)} "
-        f"(~{duration.total_seconds()/accel/60:.1f} wall minutes)",
+        f"(~{duration.total_seconds() / accel / 60:.1f} wall minutes)",
         flush=True,
     )
 

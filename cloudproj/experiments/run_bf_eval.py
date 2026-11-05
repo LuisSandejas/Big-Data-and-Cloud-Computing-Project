@@ -145,10 +145,7 @@ def run_benchmark(G: nx.DiGraph) -> list[dict]:
                         "stage_shuffle_read_bytes",
                         "stage_shuffle_write_bytes",
                     ):
-                        if (
-                            rest_after.get(field) is not None
-                            and rest_before.get(field) is not None
-                        ):
+                        if rest_after.get(field) is not None and rest_before.get(field) is not None:
                             rest_after[field] = max(
                                 0, int(rest_after[field]) - int(rest_before[field])
                             )

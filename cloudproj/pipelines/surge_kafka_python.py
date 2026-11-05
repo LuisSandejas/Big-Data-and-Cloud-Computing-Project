@@ -80,9 +80,7 @@ def main() -> None:
             reqs.append((et, payload["origin_district"], produced_at))
         else:
             if payload.get("state") == "idle":
-                idles.append(
-                    (et, payload["district"], payload["driver_id"], produced_at)
-                )
+                idles.append((et, payload["district"], payload["driver_id"], produced_at))
     consumer.close()
     print(f"got requests={len(reqs)} idle_events={len(idles)}", flush=True)
 
@@ -144,11 +142,7 @@ def main() -> None:
     pdf.to_csv(args.out, index=False)
     print(f"wrote {args.out} rows={len(pdf)}", flush=True)
     if not pdf.empty:
-        peak = (
-            pdf.groupby("district")["smoothed_surge"]
-            .max()
-            .sort_values(ascending=False)
-        )
+        peak = pdf.groupby("district")["smoothed_surge"].max().sort_values(ascending=False)
         print("peak smoothed_surge by district:", flush=True)
         print(peak.to_string(), flush=True)
 

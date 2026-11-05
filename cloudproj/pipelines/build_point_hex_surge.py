@@ -106,10 +106,7 @@ def main() -> None:
     )
 
     vals = within_district_visual_estimates(nd, dist_surge)
-    hex_ids = [
-        h3.geo_to_h3(float(lat), float(lon), res)
-        for lat, lon in zip(nd["y"], nd["x"])
-    ]
+    hex_ids = [h3.geo_to_h3(float(lat), float(lon), res) for lat, lon in zip(nd["y"], nd["x"])]
     node_out = nd[["node_id", "x", "y", "district"]].copy()
     node_out = node_out.rename(columns={"x": "lon", "y": "lat"})
     node_out["visual_estimate"] = vals

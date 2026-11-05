@@ -25,9 +25,7 @@ def test_within_district_means_match() -> None:
                 }
             )
     points = pd.DataFrame(rows)
-    dist_surge = pd.Series(
-        {"Wan Chai": 1.35, "Yau Tsim Mong": 1.82, "Sha Tin": 1.12}
-    )
+    dist_surge = pd.Series({"Wan Chai": 1.35, "Yau Tsim Mong": 1.82, "Sha Tin": 1.12})
     vals = within_district_visual_estimates(points, dist_surge)
     assert_district_means_match(
         vals, points["district"].astype(str).to_numpy(), dist_surge, atol=1e-6

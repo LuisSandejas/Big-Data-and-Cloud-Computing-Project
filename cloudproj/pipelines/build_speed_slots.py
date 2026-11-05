@@ -50,9 +50,7 @@ def detector_ratios_for_snapshot(snapshot: Path) -> pd.DataFrame:
     )
     m = mapping.merge(det, on="detector_id", how="inner")
     m = m.merge(edges, on="edge_id", how="left")
-    m["ratio"] = _clip_ratio(
-        (m["speed_kph"] / m["osm_speed_kph"].replace(0, np.nan)).to_numpy()
-    )
+    m["ratio"] = _clip_ratio((m["speed_kph"] / m["osm_speed_kph"].replace(0, np.nan)).to_numpy())
     return m.rename(columns={"speed_kph": "det_speed_kph"})[
         ["detector_id", "edge_id", "det_speed_kph", "ratio", "highway_primary"]
     ]
@@ -65,9 +63,7 @@ def build_edges_from_median_ratios(edge_ratio: pd.Series) -> pd.DataFrame:
         on="edge_id",
         how="left",
     )
-    measured_mask = edges["live_ratio_measured"].notna() & np.isfinite(
-        edges["live_ratio_measured"]
-    )
+    measured_mask = edges["live_ratio_measured"].notna() & np.isfinite(edges["live_ratio_measured"])
     edge_xy = _project_hk1980(edges["mid_lon"], edges["mid_lat"])
     edge_hw = edges["highway_primary"].astype(str).to_numpy()
     src_xy = edge_xy[measured_mask.to_numpy()]
@@ -82,10 +78,7 @@ def build_edges_from_median_ratios(edge_ratio: pd.Series) -> pd.DataFrame:
         else 1.0
     )
     dist_med = (
-        edges.loc[measured_mask]
-        .groupby("district")["live_ratio_measured"]
-        .median()
-        .to_dict()
+        edges.loc[measured_mask].groupby("district")["live_ratio_measured"].median().to_dict()
     )
 
     live_ratio = np.empty(len(edges), dtype=float)

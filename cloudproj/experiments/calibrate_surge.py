@@ -105,14 +105,10 @@ def metrics(pdf: pd.DataFrame, *, ratio_col: str = "raw_ratio") -> dict:
     off = df.loc[df["hour"].isin(OFFPEAK_HOURS)]
     rush = df.loc[df["hour"].isin(RUSH_HOURS)]
     busy = (
-        rush.groupby("district")["n_requests"].sum().nlargest(5).index.tolist()
-        if len(rush)
-        else []
+        rush.groupby("district")["n_requests"].sum().nlargest(5).index.tolist() if len(rush) else []
     )
     busy_rush = rush.loc[rush["district"].isin(busy)] if busy else rush.iloc[0:0]
-    share_ratio_ge1 = (
-        float((busy_rush[ratio_col] >= 1.0).mean()) if len(busy_rush) else 0.0
-    )
+    share_ratio_ge1 = float((busy_rush[ratio_col] >= 1.0).mean()) if len(busy_rush) else 0.0
     share_hot = float((df["smoothed_surge"] > 1.2).mean())
     offpeak_mean = float(off["smoothed_surge"].mean()) if len(off) else float("nan")
     return {
@@ -151,12 +147,7 @@ def utilisation_at_peak(requests: list, idles: list, cfg: dict) -> tuple[float, 
     sim = cfg["simulation"]
     fleet = max(
         1,
-        int(
-            round(
-                int(sim["fleet_size"])
-                * float(sim.get("fleet_scale", 1.0))
-            )
-        ),
+        int(round(int(sim["fleet_size"]) * float(sim.get("fleet_scale", 1.0)))),
     )
     ticks = max(1, int(3600 / int(sim.get("tick_seconds", 60))))
     util = 1.0 - idle_count / float(fleet * ticks)
@@ -186,9 +177,7 @@ def run_grid(base: dict, *, duration_hours: float, prior_a: float, prior_b: floa
             cap = float(scfg.get("cap", 3.0))
             alpha = float(scfg.get("ema_alpha", 0.4))
             for win in WINDOWS:
-                pdf0 = score_windows(
-                    requests, idles, window_s=win, k=k, cap=cap, alpha=alpha
-                )
+                pdf0 = score_windows(requests, idles, window_s=win, k=k, cap=cap, alpha=alpha)
                 m0 = metrics(pdf0, ratio_col="raw_ratio")
                 row = {
                     **metadata,
@@ -221,11 +210,7 @@ def run_grid(base: dict, *, duration_hours: float, prior_a: float, prior_b: floa
                         {
                             "prior_a": prior_a,
                             "prior_b": prior_b,
-                            **{
-                                f"after_{k}": v
-                                for k, v in m1.items()
-                                if k != "busy_districts"
-                            },
+                            **{f"after_{k}": v for k, v in m1.items() if k != "busy_districts"},
                             "hit_target_after_prior": in_target(m1),
                         }
                     )
@@ -263,9 +248,7 @@ def main() -> None:
     hits = pdf.loc[pdf["hit_target"] == True]  # noqa: E712
     if hits.empty and args.try_prior_if_noisy:
         print("No hit without prior — retrying with a=1,b=1 on full grid…", flush=True)
-        pdf2 = run_grid(
-            base, duration_hours=args.duration_hours, prior_a=1.0, prior_b=1.0
-        )
+        pdf2 = run_grid(base, duration_hours=args.duration_hours, prior_a=1.0, prior_b=1.0)
         pdf = pd.concat([pdf, pdf2], ignore_index=True)
         hits = pdf.loc[
             (pdf.get("hit_target_after_prior") == True) | (pdf["hit_target"] == True)  # noqa: E712
@@ -295,9 +278,7 @@ def main() -> None:
         "prior_a": float(best.get("prior_a") or 0),
         "prior_b": float(best.get("prior_b") or 0),
         "metrics": {
-            k: best[k]
-            for k in best
-            if str(k).startswith("before_") or str(k).startswith("after_")
+            k: best[k] for k in best if str(k).startswith("before_") or str(k).startswith("after_")
         },
         "driver_util_ontrip_share": float(best.get("driver_util_ontrip_share") or 0),
     }

@@ -273,9 +273,7 @@ def add_fine_grid_layer(m, surge_df, folium, cm) -> None:
     geo = json.loads(GRID_100_GEO.read_text())
     for feat in geo["features"]:
         key = feat["properties"].get("cell_id")
-        feat["properties"]["visual_estimate"] = round(
-            float(surge_map.get(key, 1.0)), 3
-        )
+        feat["properties"]["visual_estimate"] = round(float(surge_map.get(key, 1.0)), 3)
     colormap = cm.LinearColormap(
         ["#fff7ed", "#fdba74", "#ea580c", "#9a3412"], vmin=MAP_VMIN, vmax=MAP_VMAX
     )
@@ -361,9 +359,7 @@ def _search_box(label: str, key: str, gaz: pd.DataFrame, index: NodeIndex) -> No
             clear_on_submit=False,
         )
         if choice:
-            coordinate_match = re.search(
-                r" · (-?\d+\.\d+), (-?\d+\.\d+) \([^)]+\)$", choice
-            )
+            coordinate_match = re.search(r" · (-?\d+\.\d+), (-?\d+\.\d+) \([^)]+\)$", choice)
             if coordinate_match:
                 lat = float(coordinate_match.group(1))
                 lon = float(coordinate_match.group(2))
@@ -372,8 +368,7 @@ def _search_box(label: str, key: str, gaz: pd.DataFrame, index: NodeIndex) -> No
                 _set_od(lon, lat, "origin" if key == "orig" else "destination")
                 st.session_state.od_source = "search:gazetteer"
                 st.caption(
-                    f"Selected **{selected_name}** · {selected_district} · "
-                    f"{lat:.5f}, {lon:.5f}"
+                    f"Selected **{selected_name}** · {selected_district} · {lat:.5f}, {lon:.5f}"
                 )
         return
     except Exception:
@@ -429,7 +424,9 @@ def main() -> None:
             key="sim_clock",
         )
         clock = day0.replace(hour=clock_t.hour, minute=clock_t.minute, second=0, microsecond=0)
-        st.caption(f"Simulated date {clock.strftime('%Y-%m-%d')} · **{clock_t.strftime('%H:%M')}** HKT")
+        st.caption(
+            f"Simulated date {clock.strftime('%Y-%m-%d')} · **{clock_t.strftime('%H:%M')}** HKT"
+        )
 
         st.markdown('<p class="sidebar-h">Origin / destination</p>', unsafe_allow_html=True)
         _search_box("origin", "orig", gaz, index)
@@ -447,7 +444,12 @@ def main() -> None:
             st.session_state.od_source = "swap"
             st.rerun()
         with b2:
-            online_q = st.text_input("Nominatim query", key="nominatim_q", label_visibility="collapsed", placeholder="Search online…")
+            online_q = st.text_input(
+                "Nominatim query",
+                key="nominatim_q",
+                label_visibility="collapsed",
+                placeholder="Search online…",
+            )
         if st.button("Search online", use_container_width=True):
             try:
                 hits = nominatim_search(online_q)
@@ -543,9 +545,7 @@ def main() -> None:
 
     if speed_choice.has_matching_slot and speed_choice.path is not None:
         G_live, _ = get_route_graph_for_path(str(Path(speed_choice.path).resolve()), 9)
-        path_coords, path_seconds = shortest_path_coords(
-            G_live, xy, o_snap.node_id, d_snap.node_id
-        )
+        path_coords, path_seconds = shortest_path_coords(G_live, xy, o_snap.node_id, d_snap.node_id)
         eta_min = path_seconds / 60.0 if path_coords else None
         _, ff_seconds = shortest_path_coords(G_ff, xy, o_snap.node_id, d_snap.node_id)
         ff_min = ff_seconds / 60.0 if ff_seconds else None
@@ -554,9 +554,7 @@ def main() -> None:
             slower = (eta_min / ff_min - 1.0) * 100.0
     else:
         # No matching-time speeds → free-flow path only; hide vs-free-flow delta.
-        path_coords, path_seconds = shortest_path_coords(
-            G_ff, xy, o_snap.node_id, d_snap.node_id
-        )
+        path_coords, path_seconds = shortest_path_coords(G_ff, xy, o_snap.node_id, d_snap.node_id)
         eta_min = path_seconds / 60.0 if path_coords else None
         ff_min = eta_min
         slower = None
@@ -573,9 +571,7 @@ def main() -> None:
             "shortest-path algorithm."
         )
         displayed_slower = (
-            (displayed_eta_min / ff_min - 1.0) * 100.0
-            if ff_min and ff_min > 0.2
-            else None
+            (displayed_eta_min / ff_min - 1.0) * 100.0 if ff_min and ff_min > 0.2 else None
         )
     else:
         displayed_eta_min = eta_min
@@ -664,12 +660,13 @@ def main() -> None:
 
     tile = TILES[basemap]
     m = folium.Map(location=[22.30, 114.18], zoom_start=12, tiles=None, control_scale=True)
-    folium.TileLayer(tiles=tile["url"], attr=tile["attr"], name=basemap, max_zoom=19, control=False).add_to(m)
+    folium.TileLayer(
+        tiles=tile["url"], attr=tile["attr"], name=basemap, max_zoom=19, control=False
+    ).add_to(m)
 
     if surge_mode == "District choropleth" and GEOJSON.exists() and not district_surge.empty:
         surge_map = {
-            str(r.district): float(r.smoothed_surge)
-            for r in district_surge.itertuples(index=False)
+            str(r.district): float(r.smoothed_surge) for r in district_surge.itertuples(index=False)
         }
         geo = json.loads(GEOJSON.read_text())
         for feat in geo["features"]:
@@ -709,7 +706,11 @@ def main() -> None:
     if show_hubs:
         for r in hubs.itertuples(index=False):
             folium.CircleMarker(
-                [r.y, r.x], radius=3, color="#2563eb", fill=True, fill_opacity=0.75,
+                [r.y, r.x],
+                radius=3,
+                color="#2563eb",
+                fill=True,
+                fill_opacity=0.75,
                 tooltip=f"Hub {r.hub_id}",
             ).add_to(m)
 
@@ -717,12 +718,22 @@ def main() -> None:
         folium.PolyLine(path_coords, color="#2563eb", weight=5, opacity=0.95).add_to(m)
 
     folium.CircleMarker(
-        [o_snap.lat, o_snap.lon], radius=8, color="#15803d", fill=True,
-        fill_color="#22c55e", fill_opacity=1, tooltip="Pickup",
+        [o_snap.lat, o_snap.lon],
+        radius=8,
+        color="#15803d",
+        fill=True,
+        fill_color="#22c55e",
+        fill_opacity=1,
+        tooltip="Pickup",
     ).add_to(m)
     folium.CircleMarker(
-        [d_snap.lat, d_snap.lon], radius=8, color="#b91c1c", fill=True,
-        fill_color="#ef4444", fill_opacity=1, tooltip="Drop-off",
+        [d_snap.lat, d_snap.lon],
+        radius=8,
+        color="#b91c1c",
+        fill=True,
+        fill_color="#ef4444",
+        fill_opacity=1,
+        tooltip="Drop-off",
     ).add_to(m)
 
     if zoom_mode == "Fit route" and path_coords:
@@ -776,10 +787,7 @@ def main() -> None:
     )
     with t1:
         if series.empty:
-            st.info(
-                "No surge history — run "
-                "`python -m pipelines.run_sim_surge_offline`."
-            )
+            st.info("No surge history — run `python -m pipelines.run_sim_surge_offline`.")
         else:
             c_a, c_b = st.columns(2, gap="large")
             with c_a:
@@ -792,9 +800,7 @@ def main() -> None:
                 )
             with c_b:
                 chart_supply_vs_demand(series, district=o_snap.district, height=400)
-                st.caption(
-                    f"{o_snap.district} · idle drivers = 15-minute rolling mean."
-                )
+                st.caption(f"{o_snap.district} · idle drivers = 15-minute rolling mean.")
         if not history.empty:
             chart_district_heatmap(history, metric="smoothed_surge", height=480)
             st.caption("Districts ordered by region (Island → Kowloon → NT).")
@@ -812,8 +818,7 @@ def main() -> None:
             st.markdown("**Hub ETA error by trip-distance bin**")
             st.dataframe(pd.read_csv(HUB_ETA_BINS), use_container_width=True, hide_index=True)
             st.caption(
-                "Last-mile hub correction was removed — it raised MAE (143 s → ~447 s); "
-                "see README."
+                "Last-mile hub correction was removed — it raised MAE (143 s → ~447 s); see README."
             )
         if JTI_CSV.exists():
             jti = pd.read_csv(JTI_CSV)
@@ -835,9 +840,7 @@ def main() -> None:
                 ]
                 if c in district_surge.columns
             ]
-            show = district_surge[cols].sort_values(
-                "smoothed_surge", ascending=False
-            )
+            show = district_surge[cols].sort_values("smoothed_surge", ascending=False)
             st.dataframe(show, use_container_width=True, hide_index=True)
             st.caption(f"Snapshot at {clock_txt} — surge and raw ratio side by side.")
         if REFRESH_LOG.exists():
@@ -849,7 +852,9 @@ def main() -> None:
             sens = pd.read_csv(SENSITIVITY)
             if "fleet_scale" in sens.columns:
                 chart_sensitivity_heatmap(sens, metric="peak_surge", height=300)
-                st.caption("Peak surge — fleet_scale × demand_scale (evidence; not retuned for looks).")
+                st.caption(
+                    "Peak surge — fleet_scale × demand_scale (evidence; not retuned for looks)."
+                )
                 st.dataframe(sens, use_container_width=True, hide_index=True)
             else:
                 st.dataframe(sens.head(20), use_container_width=True, hide_index=True)

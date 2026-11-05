@@ -146,12 +146,8 @@ def spark_rest_metrics(
         stages = _get_json(f"{base_url}/applications/{app_id}/stages", timeout)
         executors = _get_json(f"{base_url}/applications/{app_id}/executors", timeout)
         active = [e for e in executors if bool(e.get("isActive", True))]
-        stage_peak = max(
-            (float(s.get("peakExecutionMemory") or 0) for s in stages), default=0
-        )
-        executor_peak = max(
-            (float(e.get("memoryUsed") or 0) for e in executors), default=0
-        )
+        stage_peak = max((float(s.get("peakExecutionMemory") or 0) for s in stages), default=0)
+        executor_peak = max((float(e.get("memoryUsed") or 0) for e in executors), default=0)
         return {
             "spark_application_id": app_id,
             "stage_shuffle_read_bytes": int(
@@ -160,9 +156,7 @@ def spark_rest_metrics(
             "stage_shuffle_write_bytes": int(
                 sum(float(s.get("shuffleWriteBytes") or 0) for s in stages)
             ),
-            "peak_executor_memory_bytes": int(
-                max(stage_peak, executor_peak)
-            ),
+            "peak_executor_memory_bytes": int(max(stage_peak, executor_peak)),
             "active_executors": len(active),
         }
     except (KeyError, TypeError, ValueError, URLError, OSError, TimeoutError):
