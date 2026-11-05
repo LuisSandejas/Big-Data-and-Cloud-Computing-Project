@@ -1,10 +1,17 @@
-"""Bellman–Ford on Spark DataFrames (naive, frontier, frontier_v2, batch).
+"""Bellman–Ford on Spark DataFrames.
 
-Production module; the small demonstration remains under
-``experiments/smoke/bf_toy.py``.
-Legacy naive/frontier truncate lineage via unique Parquet snapshots.
-frontier_v2 / batch use broadcast edges + localCheckpoint and check
-convergence every N rounds (fewer Spark actions).
+Current engine (used by the hub-matrix pipelines):
+  - ``bellman_ford_v2`` / ``bellman_ford_batch(mode="frontier_v2")`` with
+    ``configure_bf_v2_spark``: broadcast edges + ``localCheckpoint``,
+    convergence checked every N rounds (fewer Spark actions).
+
+LEGACY (kept only so the older benchmarks in ``experiments/run_bf_eval.py`` and
+``experiments/run_bf_batch_eval.py`` can be rerun; do not use for new work):
+  - ``bellman_ford(mode="naive" | "frontier")``, ``nearest_k_to`` and
+    ``configure_small_local_spark``: cut lineage via unique Parquet snapshots.
+  - ``bellman_ford_batch(mode="naive")``: naive batch baseline.
+
+The small demonstration lives in ``experiments/smoke/bf_toy.py``.
 """
 
 from __future__ import annotations
@@ -19,6 +26,7 @@ from pyspark import StorageLevel
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
+# LEGACY modes for bellman_ford(); see module docstring.
 Mode = Literal["naive", "frontier"]
 ModeV2 = Literal["frontier_v2"]
 BatchMode = Literal["naive", "frontier_v2"]
@@ -29,7 +37,12 @@ def configure_small_local_spark(
     app_name: str = "bf-spark",
     checkpoint_dir: str = "/tmp/ckpt-bf-spark",
 ) -> SparkSession:
-    """Build a SparkSession tuned for the small HK drive graph."""
+    """LEGACY: SparkSession for the legacy naive/frontier ``bellman_ford``.
+
+    8 shuffle partitions, AQE on. If a SparkSession is already active,
+    ``getOrCreate`` returns it with its existing settings. New work should use
+    ``configure_bf_v2_spark``.
+    """
     spark = (
         SparkSession.builder.master(master)
         .appName(app_name)
@@ -44,12 +57,6 @@ def configure_small_local_spark(
     )
     spark.sparkContext.setLogLevel("WARN")
     spark.sparkContext.setCheckpointDir(checkpoint_dir)
-    aqe = spark.conf.get("spark.sql.adaptive.enabled")
-    parts = spark.conf.get("spark.sql.shuffle.partitions")
-    if str(aqe).lower() not in {"true", "1"}:
-        raise RuntimeError(f"AQE expected on, got spark.sql.adaptive.enabled={aqe!r}")
-    if str(parts) != "8":
-        raise RuntimeError(f"Expected shuffle.partitions=8, got {parts!r}")
     return spark
 
 
@@ -140,7 +147,9 @@ def bellman_ford(
     max_rounds: int = 100_000,
     work_dir: str | None = None,
 ) -> tuple[DataFrame, dict]:
-    """Multi-source Bellman–Ford / label-correcting shortest paths.
+    """LEGACY multi-source Bellman–Ford / label-correcting shortest paths.
+
+    Superseded by ``bellman_ford_v2``; kept to reproduce the older benchmarks.
 
     Parameters
     ----------
@@ -266,7 +275,9 @@ def nearest_k_to(
     mode: Mode = "frontier",
     checkpoint_every: int = 10,
 ) -> list[tuple[int, float]]:
-    """Return the k nearest drivers to ``pickup_node`` by travel time.
+    """LEGACY: return the k nearest drivers to ``pickup_node`` by travel time.
+
+    Built on the legacy ``bellman_ford``.
 
     Runs Bellman–Ford on **reversed** edges from the pickup so distances are
     travel times on paths that end at the pickup (driver → pickup on the
@@ -432,7 +443,8 @@ def bellman_ford_batch(
     origin (not the shared distance-0 multi-source mode). Rounds stop when no
     ``(src_id, v)`` label improves.
 
-    ``naive`` — relax from all labelled ``(src_id, v)`` each round (Parquet snaps).
+    ``naive`` — LEGACY baseline: relax from all labelled ``(src_id, v)`` each
+    round (Parquet snaps).
     ``frontier_v2`` — broadcast edges, frontier per source, deferred convergence
     checks + ``localCheckpoint``.
     """
@@ -488,7 +500,7 @@ def _bellman_ford_batch_naive(
     work_dir: str | None,
     heavy: bool = False,
 ) -> tuple[DataFrame, dict]:
-    """Naive batch: relax all labelled (src_id, v); count only every N rounds."""
+    """LEGACY naive batch: relax all labelled (src_id, v); count only every N rounds."""
     root = Path(work_dir or f"/tmp/bf-batch-naive-{uuid.uuid4().hex}")
     root.mkdir(parents=True, exist_ok=True)
     edges = _init_cut(_prep_edges(edges_df), heavy=heavy)

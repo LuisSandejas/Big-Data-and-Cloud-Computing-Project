@@ -1,4 +1,10 @@
-"""Correctness, benchmark, and nearest-k demo for bf_spark (new file)."""
+"""Correctness, benchmark, and nearest-k demo for the LEGACY bf_spark modes.
+
+Benchmarks ``bellman_ford(mode="naive" | "frontier")`` and writes
+``results/bf_benchmark.csv``. The rows in git were measured on the older
+Island+Kowloon graph (``reached=21176`` nodes), not the current full-HK graph;
+rerun before quoting them.
+"""
 
 from __future__ import annotations
 

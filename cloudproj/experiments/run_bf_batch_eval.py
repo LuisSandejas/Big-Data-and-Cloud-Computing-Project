@@ -1,7 +1,9 @@
 """Per-round overhead (v2) + multi-source batch benchmark vs NetworkX.
 
-New file — does not modify run_bf_eval.py. Existing correctness path unchanged.
-Appends each benchmark row to results/bf_batch_benchmark.csv immediately.
+Compares the LEGACY naive/frontier modes with frontier_v2 and appends each row
+to ``results/bf_batch_benchmark.csv`` as it finishes. The rows in git date from
+the older Island+Kowloon graph; rerun on the current full-HK graph before
+quoting them.
 """
 
 from __future__ import annotations
