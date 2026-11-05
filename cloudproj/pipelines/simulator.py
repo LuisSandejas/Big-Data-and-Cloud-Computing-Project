@@ -129,6 +129,9 @@ def build_neighbour_map(districts: list[str], geojson_path: Path | None) -> dict
 
 @dataclass
 class Driver:
+    """One simulated taxi. ``target_*`` is where it is heading now; ``trip_*``
+    is the passenger drop-off it continues to after reaching a pickup."""
+
     driver_id: str
     district: str
     hub: int
@@ -144,6 +147,15 @@ class Driver:
     target_node_id: int | None = None
     target_lon: float | None = None
     target_lat: float | None = None
+    # Drop-off of the matched request, set at match time and used on pickup.
+    # ``trip_dest_hub is None`` means the current move is an idle drift.
+    trip_dest_district: str | None = None
+    trip_dest_hub: int | None = None
+    trip_dest_node_id: int | None = None
+    trip_dest_lon: float | None = None
+    trip_dest_lat: float | None = None
+    trip_seconds: float = 600.0
+    matched_request: str | None = None
 
 
 @dataclass
@@ -376,13 +388,13 @@ def assign_idle_drivers(
         driver.target_lon = req.get("origin_lon")
         driver.target_lat = req.get("origin_lat")
         driver.busy_until = sim_t + timedelta(seconds=pickup_s)
-        driver._trip_dest_district = dest_d  # type: ignore[attr-defined]
-        driver._trip_dest_hub = int(req["dest_hub"])  # type: ignore[attr-defined]
-        driver._trip_dest_node_id = req.get("dest_node_id")  # type: ignore[attr-defined]
-        driver._trip_dest_lon = req.get("dest_lon")  # type: ignore[attr-defined]
-        driver._trip_dest_lat = req.get("dest_lat")  # type: ignore[attr-defined]
-        driver._trip_seconds = trip_s  # type: ignore[attr-defined]
-        driver._matched_request = req.get("request_id")  # type: ignore[attr-defined]
+        driver.trip_dest_district = dest_d
+        driver.trip_dest_hub = int(req["dest_hub"])
+        driver.trip_dest_node_id = req.get("dest_node_id")
+        driver.trip_dest_lon = req.get("dest_lon")
+        driver.trip_dest_lat = req.get("dest_lat")
+        driver.trip_seconds = trip_s
+        driver.matched_request = req.get("request_id")
     open_requests[:] = still_open
 
 
@@ -409,9 +421,9 @@ def update_drivers(state: SimState, sim_t: datetime) -> None:
                     driver.target_district = nd
                     driver.target_hub = nh
                     driver.busy_until = sim_t + timedelta(seconds=max(drift_s, 60.0))
-                    driver._trip_dest_district = None  # type: ignore[attr-defined]
-                    driver._trip_dest_hub = None  # type: ignore[attr-defined]
-                    driver._trip_seconds = 0.0  # type: ignore[attr-defined]
+                    driver.trip_dest_district = None
+                    driver.trip_dest_hub = None
+                    driver.trip_seconds = 0.0
             continue
 
         if driver.busy_until is None or sim_t < driver.busy_until:
@@ -425,7 +437,7 @@ def update_drivers(state: SimState, sim_t: datetime) -> None:
                 driver.node_id = int(driver.target_node_id)
                 driver.lon = driver.target_lon
                 driver.lat = driver.target_lat
-            trip_hub = getattr(driver, "_trip_dest_hub", None)
+            trip_hub = driver.trip_dest_hub
             if trip_hub is None:
                 driver.state = "idle"
                 driver.busy_until = None
@@ -434,14 +446,12 @@ def update_drivers(state: SimState, sim_t: datetime) -> None:
                 driver.target_node_id = None
             else:
                 driver.state = "on_trip"
-                driver.target_district = driver._trip_dest_district
+                driver.target_district = driver.trip_dest_district
                 driver.target_hub = int(trip_hub)
-                driver.target_node_id = getattr(driver, "_trip_dest_node_id", None)
-                driver.target_lon = getattr(driver, "_trip_dest_lon", None)
-                driver.target_lat = getattr(driver, "_trip_dest_lat", None)
-                driver.busy_until = sim_t + timedelta(
-                    seconds=float(getattr(driver, "_trip_seconds", 600.0))
-                )
+                driver.target_node_id = driver.trip_dest_node_id
+                driver.target_lon = driver.trip_dest_lon
+                driver.target_lat = driver.trip_dest_lat
+                driver.busy_until = sim_t + timedelta(seconds=float(driver.trip_seconds))
         elif driver.state == "on_trip":
             driver.district = driver.target_district or driver.district
             driver.hub = int(driver.target_hub if driver.target_hub is not None else driver.hub)
@@ -454,8 +464,8 @@ def update_drivers(state: SimState, sim_t: datetime) -> None:
             driver.target_district = None
             driver.target_hub = None
             driver.target_node_id = None
-            driver._trip_dest_district = None  # type: ignore[attr-defined]
-            driver._trip_dest_hub = None  # type: ignore[attr-defined]
+            driver.trip_dest_district = None
+            driver.trip_dest_hub = None
 
 
 def run(cfg_path: str = "config.yaml") -> None:
