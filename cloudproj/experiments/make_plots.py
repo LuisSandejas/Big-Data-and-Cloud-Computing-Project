@@ -156,10 +156,11 @@ def plot_refresh() -> None:
     if not p.exists():
         return
     df = pd.read_csv(p)
+    engines = sorted(df["engine"].dropna().astype(str).unique()) if "engine" in df else []
     _svg_bars(
         df["snapshot_id"].tolist(),
         df["wall_seconds"].tolist(),
-        "Hub-matrix refresh runtime (NX)",
+        f"Hub-matrix refresh runtime ({', '.join(engines) or 'engine not logged'})",
         FIG / "hub_refresh_runtime.svg",
         "wall seconds",
     )

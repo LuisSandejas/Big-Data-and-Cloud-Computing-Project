@@ -186,7 +186,7 @@ def gravity_sanity(pop_emp_path: Path) -> None:
     for name in ["Sha Tin", "Kwun Tong", "Yuen Long", "Wan Chai"]:
         row = pe[pe["district"] == name]
         if row.empty:
-            print(f"  {name}: not in Island+Kowloon subset", flush=True)
+            print(f"  {name}: not in {pop_emp_path.name}", flush=True)
         else:
             print(
                 f"  {name}: pop={int(row.iloc[0]['population'])} "

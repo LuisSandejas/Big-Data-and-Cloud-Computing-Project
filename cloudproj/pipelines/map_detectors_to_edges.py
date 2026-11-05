@@ -273,16 +273,17 @@ def write_report(
         "5) Snap results",
         f"   detectors matched within {MAX_DIST_M:.0f} m: {matched} / {len(mapping)} "
         f"({100.0 * matched / len(mapping):.1f}%)",
-        f"   detectors inside Island+Kowloon OSM bbox: {n_in_bbox} / {len(mapping)}; "
+        f"   detectors inside the OSM graph bbox: {n_in_bbox} / {len(mapping)}; "
         f"matched among those: {matched_in_bbox} / {n_in_bbox} "
         f"({100.0 * matched_in_bbox / max(n_in_bbox, 1):.1f}%)",
         f"   OSM edges with ≥1 detector: {edges_with} / {n_edges} ({coverage:.2f}%)",
         f"   wrote: {OUT_MAP}",
         f"   wrote: {OUT_SNAP}  (rows={len(snap)})",
         "",
-        "Note: most unmatched detectors are outside Island+Kowloon. Edge coverage %",
-        "is low because TD covers strategic corridors while OSM includes many",
-        "service/residential edges. Fallback congestion-by-region was NOT needed.",
+        "Note: detectors with no drivable OSM edge midpoint within the snap radius",
+        "stay unmatched. Edge coverage % is low because TD covers strategic corridors",
+        "while OSM includes many service/residential edges. Fallback",
+        "congestion-by-region was NOT needed.",
         "",
     ]
     text = "\n".join(lines)
