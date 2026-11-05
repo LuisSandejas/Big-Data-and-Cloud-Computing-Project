@@ -15,11 +15,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Iterable, Mapping
 
 from pipelines.config import load_config
 from pipelines.spark_env import prepare_spark_env
@@ -52,6 +53,83 @@ def ema(prev: float | None, value: float, alpha: float) -> float:
         return value
     a = min(1.0, max(0.0, float(alpha)))
     return a * value + (1.0 - a) * prev
+
+
+def smooth_rows(
+    rows: Iterable[Mapping[str, Any]], state: dict[str, float], alpha: float
+) -> list[tuple[Mapping[str, Any], float, float]]:
+    """Apply the per-district EMA to one micro-batch, in time order.
+
+    A batch can hold many windows per district (e.g. the first batch of a
+    ``--from-beginning`` replay holds the whole day), and Spark returns rows in
+    no particular order, so rows are sorted by ``(window_start, district)``
+    first. ``state`` is updated in place. Returns ``(row, surge, smoothed)``.
+    """
+
+    def key(r: Mapping[str, Any]) -> tuple:
+        ws = r.get("window_start")
+        return (ws is None, ws if ws is not None else 0, str(r.get("district")))
+
+    out = []
+    for r in sorted(rows, key=key):
+        d = r.get("district")
+        if d is None:
+            continue
+        raw = float(r["surge"])
+        sm = ema(state.get(d), raw, alpha)
+        state[d] = sm
+        out.append((r, raw, sm))
+    return out
+
+
+class EmaState:
+    """Per-district EMA state that survives restarts from the Spark checkpoint.
+
+    ``foreachBatch`` is at-least-once: after a crash Spark re-runs the last
+    batch it had not committed. The file stores the state before and after the
+    last processed batch, so a replayed batch id starts again from "before" and
+    the EMA is never applied twice. Keep the file inside the checkpoint
+    directory, so deleting the checkpoint also resets the EMA.
+    """
+
+    def __init__(self, path: Path) -> None:
+        self.path = Path(path)
+        self.batch_id: int | None = None
+        self.before: dict[str, float] = {}
+        self.after: dict[str, float] = {}
+        if self.path.exists():
+            saved = json.loads(self.path.read_text())
+            self.batch_id = int(saved["batch_id"])
+            self.before = {str(k): float(v) for k, v in saved["before"].items()}
+            self.after = {str(k): float(v) for k, v in saved["after"].items()}
+
+    def begin(self, batch_id: int) -> dict[str, float]:
+        """State to start ``batch_id`` from (a copy; safe to mutate)."""
+        if self.batch_id is not None and int(batch_id) == self.batch_id:
+            return dict(self.before)  # replay of the last batch
+        return dict(self.after)
+
+    def commit(self, batch_id: int, before: dict[str, float], after: dict[str, float]) -> None:
+        """Record the state after ``batch_id``; written atomically."""
+        self.batch_id = int(batch_id)
+        self.before, self.after = dict(before), dict(after)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.path.with_suffix(".tmp")
+        payload = {"batch_id": self.batch_id, "before": self.before, "after": self.after}
+        tmp.write_text(json.dumps(payload))
+        tmp.replace(self.path)
+
+
+def ema_state_path(checkpoint: str) -> Path:
+    """Where ``EmaState`` lives for a Spark ``checkpoint`` location.
+
+    Inside the checkpoint dir when it is a local path; for URIs (``s3://``,
+    ``hdfs://``) a local file under ``data/streaming/`` named after the URI.
+    """
+    if "://" in checkpoint:
+        safe = re.sub(r"[^A-Za-z0-9._-]+", "_", checkpoint).strip("_")
+        return Path("data/streaming") / f"ema_state_{safe}.json"
+    return Path(checkpoint) / "ema_state.json"
 
 
 def build_spark(app_name: str = "hk-surge") -> SparkSession:
@@ -213,23 +291,20 @@ def run_stream(
         )
     )
 
-    # Stateful EMA per district across micro-batches.
-    smooth_state: dict[str, float] = {}
+    # Stateful EMA per district across micro-batches, persisted next to the
+    # Spark checkpoint so a restart continues the smoothing.
+    ema_state = EmaState(ema_state_path(checkpoint))
 
     def smooth_and_publish(batch_df: DataFrame, batch_id: int) -> None:
-        rows = batch_df.collect()
+        rows = [r.asDict() for r in batch_df.collect()]
+        state = ema_state.begin(batch_id)
+        before = dict(state)
         out_rows = []
         published_at = datetime.now(timezone.utc)
-        for r in rows:
-            d = r["district"]
-            if d is None:
-                continue
-            raw = float(r["surge"])
-            sm = ema(smooth_state.get(d), raw, alpha)
-            smooth_state[d] = sm
+        for r, raw, sm in smooth_rows(rows, state, alpha):
             out_rows.append(
                 {
-                    "district": d,
+                    "district": r["district"],
                     "window_start": r["window_start"].isoformat() if r["window_start"] else None,
                     "window_end": r["window_end"].isoformat() if r["window_end"] else None,
                     "n_requests": int(r["n_requests"] or 0),
@@ -276,6 +351,8 @@ def run_stream(
             pdf = pd.DataFrame(out_rows)
             # Append-friendly: one file per batch.
             pdf.to_parquet(out_dir / f"surge_batch_{batch_id:05d}.parquet", index=False)
+
+        ema_state.commit(batch_id, before, state)
 
     query = (
         joined.writeStream.outputMode("append")
