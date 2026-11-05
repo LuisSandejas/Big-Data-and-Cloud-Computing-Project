@@ -34,7 +34,7 @@ check-java: ## Check for Java 17 (needed by every Spark job)
 # Several steps also rewrite summaries under cloudproj/results/ and
 # cloudproj/data/static/*_report.txt: review `git diff` before committing.
 
-data: graph hubs detectors live-speeds historical-speeds speed-slots gazetteer fine-grid ## Rebuild all generated graph inputs (slow, downloads OSM + TD data)
+data: graph hubs detectors live-speeds historical-speeds speed-slots gazetteer fine-grid viz ## Rebuild all generated graph inputs + map layers (slow, downloads OSM + TD data)
 	@echo "data/graph rebuilt. Review 'git status' for regenerated tracked files."
 
 graph: ## OSM drive graph -> data/graph/{nodes,edges}.parquet
@@ -61,7 +61,7 @@ gazetteer: ## Place-name search index -> data/graph/gazetteer.parquet
 fine-grid: ## 250 m grid -> data/graph/{grid_cells,node_grid}.parquet + grid_cells.geojson
 	$(RUN) -m pipelines.build_fine_grid
 
-viz: ## Interpolated surge map layers from results/surge_history.parquet (visual only)
+viz: ## Map layers (node/H3/grid surge, *.geojson) from results/surge_history.parquet (visual only)
 	$(RUN) -m pipelines.build_grid_surge
 	$(RUN) -m pipelines.build_point_hex_surge
 

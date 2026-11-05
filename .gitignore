@@ -16,6 +16,8 @@ cloudproj/data/osm/
 cloudproj/data/graph/*.parquet
 cloudproj/data/graph/**/*.parquet
 cloudproj/data/graph/*.zip
+# Map layers rebuilt by `make viz` / `make fine-grid` (need the parquet files anyway)
+cloudproj/data/graph/*.geojson
 # Spark streaming checkpoints and per-batch output (rebuilt by surge_stream)
 cloudproj/data/streaming/*ckpt*/
 cloudproj/data/streaming/ckpt_*/
