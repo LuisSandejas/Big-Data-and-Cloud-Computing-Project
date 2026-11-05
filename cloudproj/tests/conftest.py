@@ -12,13 +12,13 @@
 from __future__ import annotations
 
 import os
-import re
 import socket
-import subprocess
 from functools import lru_cache
 from pathlib import Path
 
 import pytest
+
+from pipelines.spark_env import find_java17_home
 
 CLOUDPROJ = Path(__file__).resolve().parents[1]
 
@@ -32,15 +32,6 @@ def _run_from_cloudproj(monkeypatch: pytest.MonkeyPatch) -> None:
 def cloudproj_root() -> Path:
     """Absolute path of the cloudproj/ directory."""
     return CLOUDPROJ
-
-
-@lru_cache(maxsize=1)
-def _java17_home() -> str | None:
-    """JAVA_HOME of a Java 17+ runtime found by scripts/require_java17.sh, else None."""
-    script = CLOUDPROJ / "scripts" / "require_java17.sh"
-    result = subprocess.run(["bash", str(script)], capture_output=True, text=True)
-    match = re.search(r"JAVA_HOME=(.+)\)\s*$", result.stdout)
-    return match.group(1) if result.returncode == 0 and match else None
 
 
 @lru_cache(maxsize=1)
@@ -58,7 +49,7 @@ def pytest_runtest_setup(item: pytest.Item) -> None:
         if missing:
             pytest.skip(f"missing {', '.join(missing)} (run `make data`)")
     if item.get_closest_marker("spark"):
-        java_home = _java17_home()
+        java_home = find_java17_home()
         if java_home is None:
             pytest.skip("Java 17 not found (brew install openjdk@17)")
         os.environ.setdefault("JAVA_HOME", java_home)
