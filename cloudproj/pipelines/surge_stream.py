@@ -77,6 +77,7 @@ def run_stream(
     duration_s: float,
     starting_offsets: str = "latest",
 ) -> None:
+    import pandas as pd
     from pyspark.sql import functions as F
     from pyspark.sql.types import (
         IntegerType,
@@ -258,8 +259,6 @@ def run_stream(
             print(f"kafka publish skipped: {e}", flush=True)
 
         if output_parquet:
-            import pandas as pd
-
             out_dir = Path(output_parquet)
             out_dir.mkdir(parents=True, exist_ok=True)
             pdf = pd.DataFrame(out_rows)

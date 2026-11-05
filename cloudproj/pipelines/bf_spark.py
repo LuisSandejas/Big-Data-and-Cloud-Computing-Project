@@ -9,6 +9,7 @@ convergence every N rounds (fewer Spark actions).
 
 from __future__ import annotations
 
+import os
 import time
 import uuid
 from pathlib import Path
@@ -71,8 +72,6 @@ def configure_bf_v2_spark(
     active = SparkSession.getActiveSession()
     if active is not None:
         active.stop()
-    import os
-
     # Avoid Ivy/Maven host lookup failures on locked-down sandboxes / VPN.
     os.environ.setdefault("SPARK_LOCAL_IP", "127.0.0.1")
     os.environ.setdefault("SPARK_LOCAL_HOSTNAME", "localhost")

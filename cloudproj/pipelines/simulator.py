@@ -8,7 +8,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
+import random
 import time
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -61,9 +64,6 @@ def load_hourly_profile(path: str | Path | None = None) -> dict[int, float]:
         if {"hour", "weight"}.issubset(df.columns) and len(df) >= 12:
             return {int(r.hour): float(r.weight) for r in df.itertuples(index=False)}
     return dict(_FALLBACK_HOURLY)
-
-
-HOURLY_PROFILE = load_hourly_profile()
 
 
 def ensure_topics(bootstrap: str, topics: list[str]) -> None:
@@ -167,6 +167,8 @@ class SimState:
     coordinate_mode: bool = True
     drivers: list[Driver] = field(default_factory=list)
     request_seq: int = 0
+    # Hour -> demand weight; read once on the first tick (see expected_requests).
+    hourly_profile: dict[int, float] | None = None
 
 
 def load_sim_inputs(cfg: dict) -> SimState:
@@ -194,8 +196,6 @@ def load_sim_inputs(cfg: dict) -> SimState:
     neighbours = build_neighbour_map(list(hubs_by_district), geo)
 
     seed = int(cfg["simulation"]["random_seed"])
-    import random
-
     rng = random.Random(seed)
     raw_classes = list(cfg["simulation"].get("taxi_classes") or list(ALL_CLASSES))
     classes = [normalize_class(c) for c in raw_classes]
@@ -273,8 +273,10 @@ def is_morning(sim_t: datetime) -> bool:
 def expected_requests(state: SimState, sim_t: datetime, tick_seconds: int) -> float:
     sim = state.cfg["simulation"]
     base = float(sim["base_requests_per_minute"]) * float(sim["demand_scale"])
-    profile_path = state.cfg.get("paths", {}).get("hourly_demand_weights")
-    profile = load_hourly_profile(profile_path).get(sim_t.hour, 0.5)
+    if state.hourly_profile is None:
+        profile_path = state.cfg.get("paths", {}).get("hourly_demand_weights")
+        state.hourly_profile = load_hourly_profile(profile_path)
+    profile = state.hourly_profile.get(sim_t.hour, 0.5)
     return base * profile * (tick_seconds / 60.0)
 
 
@@ -505,8 +507,6 @@ def run(cfg_path: str = "config.yaml") -> None:
     n_drv = 0
     n_matched = 0
     n_zone_blocked = 0
-    from collections import Counter
-
     class_counts = Counter(d.taxi_class for d in state.drivers)
     print(f"fleet mix: {dict(class_counts)}", flush=True)
 
@@ -522,8 +522,6 @@ def run(cfg_path: str = "config.yaml") -> None:
             state.rng.random()
             k = 0
             p = 1.0
-            import math
-
             exp_l = math.exp(-lam)
             while p > exp_l:
                 k += 1
