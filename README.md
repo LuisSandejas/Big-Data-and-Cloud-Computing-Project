@@ -71,8 +71,14 @@ flowchart LR
 
 ## Quick start
 
-Requirements: Python 3.12, `make`, and for Spark jobs Java 17
-(`brew install openjdk@17` on macOS). Docker is only needed for Kafka.
+Requirements: Python 3.12 (3.13 does not work with the pinned scipy), `make`,
+Java 17 for Spark jobs, and Docker Desktop for Kafka. On macOS:
+
+```bash
+brew install python@3.12 openjdk@17   # Java is found automatically, no PATH change needed
+```
+
+Then:
 
 ```bash
 make setup        # cloudproj/.venv + requirements-dev.txt
@@ -80,6 +86,17 @@ make test         # fast tests (no Kafka, no Spark)
 make lint
 make help         # all targets
 ```
+
+If you cloned before 2026-11-05, `main` was reset once (to bring the first
+pipeline in through review). Update your copy once with:
+
+```bash
+git fetch origin
+git switch main
+git reset --hard origin/main   # discards local changes on main only
+```
+
+Then branch per task: `git switch -c <name>/<task>` (see CONTRIBUTING.md).
 
 ### Graph data
 
