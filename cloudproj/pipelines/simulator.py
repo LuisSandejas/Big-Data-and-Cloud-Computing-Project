@@ -290,6 +290,23 @@ def expected_requests(state: SimState, sim_t: datetime, tick_seconds: int) -> fl
     return base * profile * (tick_seconds / 60.0)
 
 
+def sample_request_count(state: SimState, lam: float) -> int:
+    """Requests arriving in one tick: Poisson(``lam``), drawn from ``state.rng``.
+
+    Knuth's method below 30, normal approximation above. Shared by the Kafka
+    simulator and the offline path so the same seed gives the same demand.
+    """
+    if lam < 30:
+        k = 0
+        p = 1.0
+        exp_l = math.exp(-lam)
+        while p > exp_l:
+            k += 1
+            p *= state.rng.random()
+        return max(0, k - 1)
+    return max(0, int(round(state.rng.gauss(lam, lam**0.5))))
+
+
 def produce_json(producer: Producer, topic: str, key: str, payload: dict) -> None:
     """Send ``payload`` as JSON, adding a wall-clock ``produced_at`` timestamp."""
     payload = dict(payload)
@@ -533,20 +550,7 @@ def run(cfg_path: str = "config.yaml") -> None:
 
         # 1) Generate ride requests for this tick (Poisson).
         lam = expected_requests(state, sim_t, tick)
-        # Poisson via Knuth for small lambda; else normal approx.
-        if lam < 30:
-            # Unused draw, kept so seeded Kafka runs stay reproducible. The offline
-            # path (run_sim_surge_offline) does not make this draw.
-            state.rng.random()
-            k = 0
-            p = 1.0
-            exp_l = math.exp(-lam)
-            while p > exp_l:
-                k += 1
-                p *= state.rng.random()
-            n = max(0, k - 1)
-        else:
-            n = max(0, int(round(state.rng.gauss(lam, lam**0.5))))
+        n = sample_request_count(state, lam)
 
         for _ in range(n):
             req = emit_request(state, producer, topic_req, sim_t)
