@@ -14,7 +14,3 @@
 
 <!-- New or changed files under cloudproj/results/ and the script + config + seed that produced them.
      Mark simulated / synthetic data as such. Write "none" if no results changed. -->
-
-## AI used
-
-<!-- Which AI tools helped (if any) and with what: code, tests, docs, analysis. Write "none" if none. -->
