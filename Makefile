@@ -21,6 +21,7 @@ help: ## List targets
 # --- setup -------------------------------------------------------------------
 
 setup: ## Create cloudproj/.venv (Python 3.12) and install runtime + dev dependencies
+	@command -v $(PYTHON_BIN) >/dev/null || { echo "$(PYTHON_BIN) not found. Install it: brew install python@3.12 (or set PYTHON_BIN=/path/to/python3.12)"; exit 1; }
 	test -x $(VENV)/bin/python || $(PYTHON_BIN) -m venv $(VENV)
 	$(VENV)/bin/python -m pip install --upgrade pip
 	$(VENV)/bin/python -m pip install -r requirements-dev.txt
