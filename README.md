@@ -127,17 +127,17 @@ Other entry points (run from `cloudproj/` with `.venv/bin/python -m ...`):
 | Live speeds from TD detectors | Works | `edges_live.parquet`; leave-one-out in `results/live_speed_loo_summary.csv` |
 | Speeds by time of day | Works | 363 archived snapshots (2026-10-28 to 11-03), 95 of 96 15-minute slots; a missing slot is reported, never substituted |
 | Hub matrix, Spark Bellman–Ford `frontier_v2` (chunked) | Works | `results/hub_matrix_refresh_log.csv`: free-flow 3,805 rounds / 2,031 s; live 4,000 rounds / 2,070 s; max difference vs NetworkX 0.0 s |
-| `refresh_hub_matrix` default Spark engine | **Broken** | Import error after the folder move (see the known-bugs list in the cleanup PR); `build_hub_matrix_spark` works |
+| `refresh_hub_matrix` default Spark engine | Fixed, **not rerun** | Import bug fixed; needs a rerun on the graph data to confirm |
 | Offline simulated day + district surge | Works | `make sim-offline` → `results/surge_history.parquet` (18 districts) |
 | Surge calibration and sensitivity | Works | `results/surge_calibration_best.json`, `results/surge_sensitivity.csv` |
 | Streamlit dashboard | Works | `make demo` |
-| Kafka simulator → Spark Structured Streaming surge | **Not yet run end to end** | Code in place; needs Docker Kafka |
+| Kafka → Spark Structured Streaming surge | Works (synthetic event log) | `experiments.streaming_e2e_check`: all 120 district-windows equal the offline scorer, including after a restart from checkpoint (`results/streaming_e2e_check.csv`). Full simulator → Kafka → Spark day not run yet (needs graph data) |
 | Streaming throughput / latency | **Proxy only** | `results/streaming_perf.csv` rows are offline scoring, not Kafka end-to-end |
 | Bellman–Ford benchmarks (`results/bf_benchmark.csv`, `bf_batch_benchmark.csv`) | **Needs rerun** | Measured on the older Island + Kowloon graph (reached 21,176 nodes), not the current full-HK graph |
 | JTI journey-time validation | Weak | Sparse anchors; correlation near zero on 27 pairs |
 | Hub approximation | Coarse | MAE about 143–152 s on random pairs |
 | AWS EMR scaling | **Not yet** | Runbook and scripts only (`cloudproj/docs/AWS_RUNBOOK.md`); no resources created |
-| Fault-tolerance experiments | **Not yet** | Procedure in `cloudproj/docs/FAULT_TOLERANCE.md` |
+| Fault-tolerance experiments | Partly | Streaming restart from checkpoint verified by `streaming_e2e_check --mode restart`; executor-kill and timing experiments in `cloudproj/docs/FAULT_TOLERANCE.md` not run yet |
 
 Rejected approach, kept for the report: adding node→hub access and hub→node
 egress on top of the hub matrix raised MAE from 143 s to about 447 s against

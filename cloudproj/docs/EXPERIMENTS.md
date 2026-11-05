@@ -46,6 +46,23 @@ Coverage limits are noted per result.
 
 JTI coverage is sparse and detector interpolation is not navigation-grade.
 
+## Streaming correctness (Kafka + Spark)
+
+`experiments.streaming_e2e_check` replays a fixed SYNTHETIC event log
+(5 districts x 24 five-minute windows) through Kafka and
+`pipelines.surge_stream`, and compares every district-window with the offline
+scorer. Results: `results/streaming_e2e_check.csv`.
+
+- `--mode single`: 120/120 rows identical (counts, surge, smoothed surge).
+- `--mode restart` (stop after the first hour, restart on the same
+  checkpoint): 120/120 identical; the EMA continues from `ema_state.json`.
+- Before the EMA-order and EMA-state fixes, the same checks got 119/120
+  smoothed values wrong.
+- Idle drivers are counted with `approx_count_distinct` in the stream and
+  exactly offline; they agree on this log but may differ at large counts.
+- Append mode only emits a window once the watermark (10 min) passes it, so
+  the last windows of a replay need later events to be emitted.
+
 ## Streaming performance
 
 Instrumentation is implemented. The rows in `streaming_perf.csv` are offline
@@ -70,8 +87,9 @@ enables measured wall-time cost rows.
 
 ## Fault tolerance
 
-Procedure in `docs/FAULT_TOLERANCE.md`. Not run yet; no results are claimed
-until a real fault-recovery CSV exists.
+Procedure in `docs/FAULT_TOLERANCE.md`. Streaming restart from checkpoint is
+covered by `streaming_e2e_check --mode restart` (correctness only, no timing).
+Executor-kill and recovery-time experiments are not run yet.
 
 ## Closed-loop pricing (optional)
 
