@@ -31,7 +31,7 @@ Run only after the Spark hub matrix (`make hub-matrix-spark`) works on this mach
 | Experiment | Status |
 |------------|--------|
 | Executor kill during hub BF | **PENDING** — not run yet |
-| Streaming checkpoint restart | **PENDING** — needs Kafka (`docker compose up -d`) |
+| Streaming checkpoint restart | Correctness **verified** (`experiments.streaming_e2e_check --mode restart`, `results/streaming_e2e_check.csv`); recovery timing not measured yet |
 
 Template CSV header:
 
