@@ -145,5 +145,4 @@ More detail per experiment: [`cloudproj/docs/EXPERIMENTS.md`](cloudproj/docs/EXP
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md): one branch per task, pull requests with
-one approval, every number reproducible from a script, synthetic data labelled,
-AI use declared.
+one approval, every number reproducible from a script, synthetic data labelled.
