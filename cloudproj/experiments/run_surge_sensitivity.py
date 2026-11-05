@@ -12,11 +12,9 @@ import argparse
 import copy
 from pathlib import Path
 
-import pandas as pd
-
+from pipelines.experiment_log import append_csv_row, run_metadata
 from pipelines.run_sim_surge_offline import run_sim_collect, score_windows
 from pipelines.surge_stream import load_config
-from pipelines.experiment_log import append_csv_row, run_metadata
 
 OUT = Path("results/surge_sensitivity.csv")
 SCALES = [0.5, 1.0, 2.0]
@@ -51,11 +49,7 @@ def run_one(base_cfg: dict, fleet_scale: float, demand_scale: float) -> dict:
     n_req = int(stats.get("n_requests") or 0)
     n_matched = int(stats.get("n_matched_approx") or 0)
     unmatched_rate = 1.0 - (n_matched / n_req) if n_req else 0.0
-    # Mean wait proxy: open backlog not tracked precisely — use zone_blocked share.
-    mean_wait_proxy = float(stats.get("n_zone_blocked_ticks") or 0) / max(
-        1, int(stats.get("n_driver_ticks") or 1) / max(1, int(cfg["simulation"]["fleet_size"]))
-    )
-    # Better wait proxy from unmatched residual at end.
+    # Wait proxy from unmatched residual at end.
     open_left = (
         int(stats.get("open_left") or 0) if "open_left" in stats else max(0, n_req - n_matched)
     )

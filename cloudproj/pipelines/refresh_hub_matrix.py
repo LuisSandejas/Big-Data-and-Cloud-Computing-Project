@@ -19,6 +19,7 @@ import time
 from pathlib import Path
 
 import pandas as pd
+
 from pipelines.experiment_log import append_csv_row, run_metadata
 
 RESULTS_LOG = Path("results/hub_matrix_refresh_log.csv")

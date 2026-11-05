@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from pipelines.surge_stream import compute_surge, ema
 from pipelines.experiment_log import append_experiment_row
+from pipelines.surge_stream import compute_surge, ema
 
 OUT = Path("results/streaming_perf.csv")
 

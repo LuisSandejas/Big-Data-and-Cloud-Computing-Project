@@ -20,6 +20,7 @@ import pandas as pd
 import requests
 from lxml import etree
 from scipy.spatial import cKDTree
+
 from pipelines.experiment_log import append_experiment_row
 
 JTI_URL = "https://resource.data.one.gov.hk/td/jss/Journeytimev2.xml"
@@ -46,7 +47,7 @@ def fetch_jti(path: Path | None = None) -> pd.DataFrame:
     for j in root.findall(".//{http://data.one.gov.hk/td}jtis_journey_time"):
 
         def t(tag: str) -> str:
-            el = j.find(f"{{http://data.one.gov.hk/td}}{tag}")
+            el = j.find(f"{{http://data.one.gov.hk/td}}{tag}")  # noqa: B023 (called in this iteration)
             return (el.text or "").strip() if el is not None else ""
 
         rows.append(

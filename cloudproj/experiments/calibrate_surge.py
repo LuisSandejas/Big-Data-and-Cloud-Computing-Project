@@ -19,11 +19,10 @@ import json
 from pathlib import Path
 
 import pandas as pd
-import yaml
 
-from pipelines.run_sim_surge_offline import run_sim_collect, score_windows
-from pipelines.surge_stream import compute_surge, ema, load_config
 from pipelines.experiment_log import append_csv_row, run_metadata
+from pipelines.run_sim_surge_offline import run_sim_collect, score_windows
+from pipelines.surge_stream import ema, load_config
 
 OUT = Path("results/surge_calibration.csv")
 OUT_BEST = Path("results/surge_calibration_best.json")

@@ -14,7 +14,7 @@ import h3
 import numpy as np
 import pandas as pd
 import pyproj
-from shapely.geometry import mapping, box, Polygon
+from shapely.geometry import Polygon, box, mapping
 from shapely.ops import transform
 
 from pipelines.fine_surge import within_district_visual_estimates

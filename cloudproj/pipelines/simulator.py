@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 import json
 import time
-import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -435,7 +434,7 @@ def update_drivers(state: SimState, sim_t: datetime) -> None:
                 driver.target_node_id = None
             else:
                 driver.state = "on_trip"
-                driver.target_district = getattr(driver, "_trip_dest_district")
+                driver.target_district = driver._trip_dest_district
                 driver.target_hub = int(trip_hub)
                 driver.target_node_id = getattr(driver, "_trip_dest_node_id", None)
                 driver.target_lon = getattr(driver, "_trip_dest_lon", None)
@@ -513,7 +512,9 @@ def run(cfg_path: str = "config.yaml") -> None:
         lam = expected_requests(state, sim_t, tick)
         # Poisson via Knuth for small lambda; else normal approx.
         if lam < 30:
-            L = state.rng.random()
+            # Unused draw, kept so seeded Kafka runs stay reproducible. The offline
+            # path (run_sim_surge_offline) does not make this draw.
+            state.rng.random()
             k = 0
             p = 1.0
             import math

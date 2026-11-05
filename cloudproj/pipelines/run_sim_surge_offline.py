@@ -22,6 +22,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from pipelines.experiment_log import append_experiment_row
 from pipelines.simulator import (
     assign_idle_drivers,
     emit_request,
@@ -32,7 +33,6 @@ from pipelines.simulator import (
 )
 from pipelines.surge_stream import compute_surge, ema
 from pipelines.taxi_zones import can_serve
-from pipelines.experiment_log import append_experiment_row
 
 
 class _DummyProducer:

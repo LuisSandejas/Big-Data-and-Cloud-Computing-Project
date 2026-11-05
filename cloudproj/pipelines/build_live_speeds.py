@@ -22,6 +22,7 @@ import pyproj
 import requests
 from lxml import etree
 from scipy.spatial import cKDTree
+
 from pipelines.experiment_log import append_experiment_row
 
 EDGES = Path("data/graph/edges.parquet")

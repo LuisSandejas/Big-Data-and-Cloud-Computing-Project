@@ -173,11 +173,11 @@ def gravity_sanity(pop_emp_path: Path) -> None:
     # AM gravity mass for O→D ∝ pop_o * emp_d (excluding self for display).
     print("=== Gravity OD sanity (AM: origin∝pop, dest∝emp) ===", flush=True)
     print(
-        f"  top origin districts: " + ", ".join(pe.nlargest(3, "pop_w")["district"].tolist()),
+        "  top origin districts: " + ", ".join(pe.nlargest(3, "pop_w")["district"].tolist()),
         flush=True,
     )
     print(
-        f"  top dest districts:   " + ", ".join(pe.nlargest(3, "emp_w")["district"].tolist()),
+        "  top dest districts:   " + ", ".join(pe.nlargest(3, "emp_w")["district"].tolist()),
         flush=True,
     )
     # Census check: Sha Tin / Kwun Tong high pop; Wan Chai low.

@@ -26,7 +26,6 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=4651)
     args = ap.parse_args()
 
-    hubs = pd.read_parquet("data/graph/hubs.parquet")
     node_hub = pd.read_parquet("data/graph/node_hub.parquet")
     matrix = pd.read_parquet("data/graph/hub_matrix.parquet")
     scc = set(int(x) for x in node_hub["node_id"])

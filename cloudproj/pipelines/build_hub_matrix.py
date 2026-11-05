@@ -19,9 +19,9 @@ from scipy.cluster.vq import kmeans2
 from shapely.geometry import Point
 
 from pipelines.bf_spark import (
+    bellman_ford_batch,
     configure_bf_v2_spark,
     edges_from_parquet,
-    bellman_ford_batch,
 )
 
 EDGES_PATH = "data/graph/edges.parquet"
@@ -195,8 +195,7 @@ def choose_hubs(node_district: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame
             lab = int(lab)
             if lab not in cluster_to_hub:
                 # rare: map to nearest hub node among this district's hubs
-                hub_nodes = [hub_rows[-(k - c)]["node_id"] for c in range(k)]
-                # simpler: use hub_id of nearest among nearest[]
+                # Use the hub of the nearest cluster centre node.
                 d2 = ((coords[i] - coords[nearest]) ** 2).sum(axis=1)
                 lab = int(np.argmin(d2))
             assign_rows.append(

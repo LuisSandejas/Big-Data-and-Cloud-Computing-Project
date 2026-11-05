@@ -12,7 +12,6 @@ import json
 import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import quote
 
 import requests
 

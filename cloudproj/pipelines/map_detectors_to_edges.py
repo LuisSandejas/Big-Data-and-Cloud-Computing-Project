@@ -8,7 +8,6 @@ Writes:
 
 from __future__ import annotations
 
-import math
 from pathlib import Path
 
 import numpy as np
@@ -157,7 +156,9 @@ def snap_detectors(det: pd.DataFrame, edges_m: pd.DataFrame) -> pd.DataFrame:
         det_bearing = parse_direction_bearing(str(det.iloc[i].get("Direction", "")))
         if det_bearing is not None:
             cand = cand.assign(
-                dir_penalty=cand["bearing_deg"].map(lambda b: angle_diff(float(b), det_bearing))
+                dir_penalty=cand["bearing_deg"].map(
+                    lambda b: angle_diff(float(b), det_bearing)  # noqa: B023 (used immediately)
+                )
             )
         else:
             cand = cand.assign(dir_penalty=0.0)

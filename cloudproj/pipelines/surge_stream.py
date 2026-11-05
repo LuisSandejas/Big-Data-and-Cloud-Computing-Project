@@ -16,7 +16,6 @@ from __future__ import annotations
 import argparse
 import json
 import threading
-import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -85,12 +84,10 @@ def run_stream(
 ) -> None:
     from pyspark.sql import functions as F
     from pyspark.sql.types import (
-        DoubleType,
         IntegerType,
         StringType,
         StructField,
         StructType,
-        TimestampType,
     )
 
     kcfg = cfg["kafka"]

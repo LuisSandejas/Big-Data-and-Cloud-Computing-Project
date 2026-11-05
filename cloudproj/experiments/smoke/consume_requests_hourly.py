@@ -100,7 +100,7 @@ def main() -> None:
     if any(hourly_totals):
         peak_hours = sorted(range(24), key=lambda h: hourly_totals[h], reverse=True)[:3]
         print(
-            f"\nTop hours by request volume: "
+            "\nTop hours by request volume: "
             + ", ".join(f"{h}:00 ({hourly_totals[h]})" for h in peak_hours),
             flush=True,
         )

@@ -13,17 +13,17 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from app.dashboard_system import (
+    render_data_assumptions_tab,
+    render_experiments_tab,
+    render_system_tab,
+)
 from app.dashboard_viz import (
     chart_demand_surge_over_time,
     chart_district_heatmap,
     chart_eta_boxplots,
     chart_sensitivity_heatmap,
     chart_supply_vs_demand,
-)
-from app.dashboard_system import (
-    render_data_assumptions_tab,
-    render_experiments_tab,
-    render_system_tab,
 )
 from app.geo_snap import NodeIndex, load_route_graph, nodes_xy_map, shortest_path_coords
 from app.location_search import fuzzy_search, in_hk, load_gazetteer, nominatim_search
@@ -401,7 +401,6 @@ def main() -> None:
     history = load_surge_history_full()
     day0, day1 = sim_day_bounds(history)
     grid_100 = load_grid_100()
-    node_surge = load_node_surge()
     hubs = load_hubs()
     matrix = load_matrix()
     index = get_node_index(9)

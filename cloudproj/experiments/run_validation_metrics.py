@@ -18,6 +18,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
 from pipelines.experiment_log import append_experiment_row
 
 RESULTS = Path("results")
@@ -26,13 +27,12 @@ RESULTS.mkdir(parents=True, exist_ok=True)
 
 def run_hub_approx(n_pairs: int = 200, seed: int = 4651) -> dict:
     """Hub-matrix ETA vs exact Dijkstra on free-flow graph."""
-    import networkx as nx
     import random
 
+    import networkx as nx
     from build_hub_matrix import load_nx_graph
 
     rng = random.Random(seed)
-    hubs = pd.read_parquet("data/graph/hubs.parquet")
     node_hub = pd.read_parquet("data/graph/node_hub.parquet")
     matrix = pd.read_parquet("data/graph/hub_matrix.parquet")
     scc = set(int(x) for x in node_hub["node_id"])
@@ -235,7 +235,7 @@ def run_surge_sensitivity() -> dict:
                     for d, sm in series:
                         by_d.setdefault(d, []).append(sm)
                     step_stds = []
-                    for d, vals in by_d.items():
+                    for vals in by_d.values():
                         if len(vals) < 2:
                             continue
                         steps = np.diff(vals)

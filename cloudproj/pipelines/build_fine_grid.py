@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pyproj
-from shapely.geometry import mapping, box
+from shapely.geometry import box, mapping
 from shapely.ops import transform
 
 NODE_DISTRICT = Path("data/graph/node_district.parquet")
