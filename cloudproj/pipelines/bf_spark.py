@@ -26,6 +26,8 @@ from pyspark import StorageLevel
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
+from pipelines.spark_env import pin_spark_python
+
 # LEGACY modes for bellman_ford(); see module docstring.
 Mode = Literal["naive", "frontier"]
 ModeV2 = Literal["frontier_v2"]
@@ -43,6 +45,7 @@ def configure_small_local_spark(
     ``getOrCreate`` returns it with its existing settings. New work should use
     ``configure_bf_v2_spark``.
     """
+    pin_spark_python()
     spark = (
         SparkSession.builder.master(master)
         .appName(app_name)
@@ -82,6 +85,7 @@ def configure_bf_v2_spark(
     # Avoid Ivy/Maven host lookup failures on locked-down sandboxes / VPN.
     os.environ.setdefault("SPARK_LOCAL_IP", "127.0.0.1")
     os.environ.setdefault("SPARK_LOCAL_HOSTNAME", "localhost")
+    pin_spark_python()
     spark = (
         SparkSession.builder.master(master)
         .appName(app_name)

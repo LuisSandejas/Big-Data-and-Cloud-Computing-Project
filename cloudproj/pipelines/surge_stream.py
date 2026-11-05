@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from pipelines.config import load_config
+from pipelines.spark_env import pin_spark_python
 
 if TYPE_CHECKING:
     from pyspark.sql import DataFrame, SparkSession
@@ -61,6 +62,7 @@ def build_spark(app_name: str = "hk-surge") -> SparkSession:
 
     # macOS + VPN often advertises a unreachable utun IP; pin loopback.
     os.environ.setdefault("SPARK_LOCAL_IP", "127.0.0.1")
+    pin_spark_python()
     # Spark 4.0.x ships with Scala 2.13.
     kafka_pkg = "org.apache.spark:spark-sql-kafka-0-10_2.13:4.0.5"
     return (

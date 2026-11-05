@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import pathlib
 import sys
 
@@ -118,6 +119,8 @@ def run_real_sample(spark: SparkSession) -> None:
 
 def main() -> None:
     """CLI entry point: ``python -m experiments.smoke.bf_toy`` (see module docstring)."""
+    # Spark workers must use this interpreter, not whatever python3 is on PATH.
+    os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
     spark = (
         SparkSession.builder.master("local[*]")
         .appName("bf-toy")
