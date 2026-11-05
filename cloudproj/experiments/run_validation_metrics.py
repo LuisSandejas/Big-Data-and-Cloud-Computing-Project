@@ -30,7 +30,8 @@ def run_hub_approx(n_pairs: int = 200, seed: int = 4651) -> dict:
     import random
 
     import networkx as nx
-    from build_hub_matrix import load_nx_graph
+
+    from pipelines.build_hub_matrix import load_nx_graph
 
     rng = random.Random(seed)
     node_hub = pd.read_parquet("data/graph/node_hub.parquet")
@@ -91,7 +92,7 @@ def run_jti_dayparts() -> dict:
     jti_path = RESULTS / "jti_eta_comparison.csv"
     if not jti_path.exists():
         try:
-            import jti_compare
+            from experiments import jti_compare
 
             jti_compare.main()
         except Exception as e:
