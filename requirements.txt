@@ -1,3 +1,5 @@
+# Runtime dependencies for cloudproj/. Python 3.12 (scipy==1.13.1 has no 3.13 wheels).
+# Spark jobs (pyspark) also need Java 17: `brew install openjdk@17` (see README).
 branca>=0.7
 confluent-kafka==2.16.1
 folium>=0.17
@@ -5,6 +7,7 @@ geopandas==1.0.1
 h3>=3.7,<4
 lxml==6.1.3
 networkx==3.2.1
+osmium==4.3.2
 osmnx==2.0.7
 pandas==2.3.3
 pyarrow==21.0.0
