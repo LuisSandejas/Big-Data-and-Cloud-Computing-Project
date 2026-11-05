@@ -288,7 +288,7 @@ def run_stream(
     monitor_run_id = uuid.uuid4().hex
 
     def monitor_progress() -> None:
-        from streaming_telemetry import append_streaming_progress
+        from pipelines.streaming_telemetry import append_streaming_progress
 
         while not monitor_stop.wait(5.0):
             append_streaming_progress(

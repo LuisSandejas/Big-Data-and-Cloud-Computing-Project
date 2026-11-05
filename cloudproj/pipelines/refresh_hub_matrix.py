@@ -106,7 +106,7 @@ def refresh_nx(edges_path: Path, out: Path) -> dict:
 
 def refresh_spark(edges_path: Path, snapshot_id: str, out: Path, chunk_size: int) -> dict:
     """Recompute the hub matrix with chunked Spark BF on ``edges_path``."""
-    from build_hub_matrix_spark import run_chunked
+    from pipelines.build_hub_matrix_spark import run_chunked
 
     meta = run_chunked(
         edges_path=edges_path,
