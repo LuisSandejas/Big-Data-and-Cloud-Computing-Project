@@ -1,84 +1,87 @@
 # Experiment status
 
-This file consolidates the former `results/PHASE0_STATUS.md` through
-`PHASE7_STATUS.md` notes. Numeric evidence remains in `results/*.csv`,
-`results/*.parquet`, and the associated metadata JSON files.
+Numeric evidence lives in `results/*.csv`, `results/*.parquet` and the matching
+`.meta.json` files. This page says where each result comes from and how far it
+can be trusted. Demand, drivers and surge counts are simulated (seed 4651).
 
-## Phase 0 — simulation and data integrity
+## Simulated day and district surge
 
-Complete via the reproducible offline fallback. Requests, drivers, matching,
-waits, and surge are synthetic and use seed 4651. The preferred Kafka/Spark
-path remains available through `run_phase0_sim_day.sh`.
+Produced with the offline path (`make sim-offline`, which runs
+`pipelines.run_sim_surge_offline --config config_phase0_day.yaml`). It uses the
+same surge math as the Kafka + Spark path in `run_phase0_sim_day.sh`, which has
+not been run end to end yet (needs Docker Kafka).
 
-Primary outputs:
-
-- `results/surge_history.parquet`
-- `results/surge_history.meta.json`
+- `results/surge_history.parquet` and `results/surge_history.meta.json`
 - `results/surge_district_peaks.csv`
 - `results/fixtures/surge_all18_seed_TEST_ONLY.csv` (tests only)
 
-## Phase 1 — Spark Bellman–Ford
+## Spark Bellman–Ford hub matrix
 
-Complete. `frontier_v2` with chunked hub sources is the refresh engine;
-NetworkX is validation only.
+`frontier_v2` with chunked hub sources (`pipelines.build_hub_matrix_spark`) is
+the refresh engine; NetworkX Dijkstra is the validation baseline.
 
 - Free-flow: 3,805 rounds, 2,030.859 s, 2,916 rows.
 - Corrected live snapshot: 4,000 rounds, 2,070.483 s, 2,916 rows.
-- Maximum absolute difference from NetworkX: 0.0 s for both completed runs.
-- Canonical log: `results/hub_matrix_refresh_log.csv`.
+- Maximum absolute difference from NetworkX: 0.0 s for both runs.
+- Log: `results/hub_matrix_refresh_log.csv`.
 
-## Phase 2 — validation
+## Bellman–Ford benchmarks (needs rerun)
 
-Complete with documented coverage limitations.
+`results/bf_benchmark.csv` and `results/bf_batch_benchmark.csv` come from the
+legacy naive/frontier modes on the older Island + Kowloon graph (BF reached
+21,176 nodes). The current graph is full Hong Kong, so rerun
+`experiments.run_bf_eval` / `experiments.run_bf_batch_eval` before quoting them.
 
-- JTI comparison: `results/jti_metrics_summary.csv`
+## Validation
+
+Coverage limits are noted per result.
+
+- JTI comparison: `results/jti_metrics_summary.csv` (27 pairs, one daypart;
+  correlation near zero)
 - Detector leave-one-out: `results/live_speed_loo_summary.csv`
-- Hub approximation: `results/hub_approx_error.csv`
+- Hub approximation: `results/hub_approx_error.csv` (n=200)
 - Fleet/demand sensitivity: `results/surge_sensitivity.csv`
 - Window/k/EMA grid: `results/surge_ema_param_grid.csv`
 - EMA ablation: `results/surge_ema_ablation.csv`
 
 JTI coverage is sparse and detector interpolation is not navigation-grade.
 
-## Phase 3 — streaming performance
+## Streaming performance
 
-Instrumentation is implemented. Historical `streaming_perf.csv` rows are
-offline proxy measurements, not Kafka end-to-end throughput. Live runs write:
+Instrumentation is implemented. The rows in `streaming_perf.csv` are offline
+scoring proxy measurements, not Kafka end-to-end throughput. Live runs will write:
 
 - `results/streaming_progress.csv`
 - `results/streaming_latency.csv`
 - `results/latency_timeseries.csv`
 
-Missing live-run files are shown as `not run yet` in the dashboard.
+The dashboard shows missing live-run files as `not run yet`.
 
-## Phase 4 — cloud deployment
+## Cloud deployment
 
-Runbook only; no cloud resources were created:
+Runbook only; no cloud resources have been created:
 
 - `docs/AWS_RUNBOOK.md`
 - `scripts/aws_emr_create.sh`
 - `scripts/aws_emr_terminate.sh`
 
-Cloud costs must not be reported until measured. Setting
-`HOURLY_COST_USD` enables measured wall-time cost rows.
+Do not report cloud costs until they are measured. Setting `HOURLY_COST_USD`
+enables measured wall-time cost rows.
 
-## Phase 5 — fault tolerance
+## Fault tolerance
 
-Procedure documented in `docs/FAULT_TOLERANCE.md`; experiments remain
-`not run yet` until a real fault-recovery CSV is produced.
+Procedure in `docs/FAULT_TOLERANCE.md`. Not run yet; no results are claimed
+until a real fault-recovery CSV exists.
 
-## Phase 6 — optional closed loop
+## Closed-loop pricing (optional)
 
-Skipped. No results are claimed.
+Not attempted. No results are claimed.
 
-## Phase 7 — dashboard and packaging
+## Dashboard and packaging
 
-Complete:
-
-- `run_demo.sh`
+- `run_demo.sh` / `make demo`
 - `app/` dashboard package (`dashboard.py`, `dashboard_viz.py`, `dashboard_system.py`)
 - `experiments/make_plots.py`
-- provenance and limitations in `README.md`
 
-The System, Experiments, and Data & assumptions tabs consume result files only
-and never manufacture missing values.
+The System, Experiments, and Data & assumptions tabs only read result files
+and never fill in missing values.

@@ -1,6 +1,6 @@
-# Phase 5 — Fault tolerance experiments
+# Fault tolerance experiments
 
-Run only after Phase 1 Spark hub-matrix works on this machine / EMR.
+Run only after the Spark hub matrix (`make hub-matrix-spark`) works on this machine or EMR.
 
 ## 5a Hub-matrix executor kill
 
@@ -30,8 +30,8 @@ Run only after Phase 1 Spark hub-matrix works on this machine / EMR.
 
 | Experiment | Status |
 |------------|--------|
-| Executor kill during hub BF | **PENDING** — Spark BF blocked in agent sandbox (DNS/Ivy); run manually |
-| Streaming checkpoint restart | **PENDING** — needs Kafka (Docker Desktop failed to open) |
+| Executor kill during hub BF | **PENDING** — not run yet |
+| Streaming checkpoint restart | **PENDING** — needs Kafka (`docker compose up -d`) |
 
 Template CSV header:
 

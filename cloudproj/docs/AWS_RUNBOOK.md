@@ -1,4 +1,4 @@
-# Phase 4 — AWS runbook (EMR / EC2)
+# AWS runbook (EMR / EC2)
 
 **Do not create cloud resources without explicit confirmation.**  
 Always tag resources and terminate clusters after each run. Log cost per run.
@@ -12,7 +12,7 @@ Always tag resources and terminate clusters after each run. Log cost per run.
 | S3 storage | ≤ 20 GB | graph + matrices + logs |
 | Hard stop | ask before spend > USD 25 | |
 
-Tag every resource: `Project=COMP4651`, `Owner=<your_login>`, `Phase=4`.
+Tag every resource: `Project=COMP4651`, `Owner=<your_login>`, `Experiment=<name>`.
 
 ## Cluster shapes (scaling)
 
@@ -28,7 +28,7 @@ HDFS for `edges.parquet`, `hub_matrix*.parquet`. Kafka on a separate EC2 (not EM
 ```bash
 # After confirmation only:
 # ./scripts/aws_emr_create.sh --workers 2 --confirm YES
-# ./scripts/aws_emr_submit_bf.sh --batch 10
+# ./scripts/aws_emr_submit_bf.sh --batch 10   # not written yet
 # ./scripts/aws_emr_terminate.sh --confirm YES
 ```
 
