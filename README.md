@@ -83,13 +83,16 @@ make help         # all targets
 
 ### Graph data
 
-The generated files under `cloudproj/data/graph/*.parquet` are too large for
-git. Get them one of two ways:
+The generated files under `cloudproj/data/graph/` (`*.parquet` and the map
+layer `*.geojson` files) are too large for git. The dashboard needs them. Get
+them one of two ways:
 
 - **Rebuild** (needs internet; downloads OSM and TD data): `make data`.
   Steps run in dependency order: graph, hubs + hub matrix, detector mapping,
-  live speeds, historical speeds, speed slots, gazetteer, fine grid. Some steps
-  also rewrite summaries in `cloudproj/results/`, so check `git status` afterwards.
+  live speeds, historical speeds, speed slots, gazetteer, fine grid, map layers.
+  Some steps also rewrite summaries in `cloudproj/results/`, so check
+  `git status` afterwards. After a new simulated day, `make viz` refreshes
+  only the map layers.
 - **Download** the team snapshot: `data_graph.zip` from the shared drive
   (LINK TO BE ADDED), then `unzip data_graph.zip -d cloudproj/data/graph/`.
 
