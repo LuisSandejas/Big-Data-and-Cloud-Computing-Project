@@ -158,7 +158,6 @@ def score_windows(
     if not requests and not idles:
         return pd.DataFrame()
     t0 = min([t for t, *_ in requests] + [t for t, *_ in idles])
-    t1 = max([t for t, *_ in requests] + [t for t, *_ in idles])
     rows = []
     state: dict[str, float] = {}
     win_start = t0.replace(second=0, microsecond=0)
@@ -167,18 +166,22 @@ def score_windows(
     offset = int((win_start - epoch).total_seconds()) % window_s
     win_start = win_start - timedelta(seconds=offset)
 
-    while win_start <= t1:
-        win_end = win_start + timedelta(seconds=window_s)
-        req_c: dict[str, int] = defaultdict(int)
-        idle_ids: dict[str, set[str]] = defaultdict(set)
-        for et, d in requests:
-            if win_start <= et < win_end:
-                req_c[d] += 1
-        for et, d, did in idles:
-            if win_start <= et < win_end:
-                idle_ids[d].add(did)
-        districts = sorted(set(req_c) | set(idle_ids))
-        for d in districts:
+    # Bucket events by window index in one pass (was a rescan of every event
+    # for every window). Windows without events produce no rows either way.
+    width = timedelta(seconds=window_s)
+    req_by_win: dict[int, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    idle_by_win: dict[int, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
+    for et, d in requests:
+        req_by_win[(et - win_start) // width][d] += 1
+    for et, d, did in idles:
+        idle_by_win[(et - win_start) // width][d].add(did)
+
+    for w in sorted(set(req_by_win) | set(idle_by_win)):
+        w_start = win_start + w * width
+        w_end = w_start + width
+        req_c = req_by_win.get(w, {})
+        idle_ids = idle_by_win.get(w, {})
+        for d in sorted(set(req_c) | set(idle_ids)):
             n_req = req_c.get(d, 0)
             n_idle = len(idle_ids.get(d, ()))
             raw = compute_surge(n_req, n_idle, k=k, cap=cap)
@@ -187,8 +190,8 @@ def score_windows(
             rows.append(
                 {
                     "district": d,
-                    "window_start": win_start.isoformat(),
-                    "window_end": win_end.isoformat(),
+                    "window_start": w_start.isoformat(),
+                    "window_end": w_end.isoformat(),
                     "n_requests": int(n_req),
                     "n_idle": int(n_idle),
                     "raw_ratio": float(n_req) / max(n_idle, 1),
@@ -197,7 +200,6 @@ def score_windows(
                     "synthetic": True,
                 }
             )
-        win_start = win_end
     return pd.DataFrame(rows)
 
 
