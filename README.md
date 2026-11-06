@@ -111,7 +111,7 @@ them one of two ways:
   `git status` afterwards. After a new simulated day, `make viz` refreshes
   only the map layers.
 - **Download** the team snapshot: `data_graph.zip` from the shared drive
-  (LINK TO BE ADDED), then `unzip data_graph.zip -d cloudproj/data/graph/`.
+  https://drive.google.com/drive/folders/1YQB9CEIXKhDkY6E8KRUQynzxjj2blZWf?usp=drive_link , then `unzip data_graph.zip -d cloudproj/data/graph/`.
 
 Tests that need these files skip with a message until they exist.
 
