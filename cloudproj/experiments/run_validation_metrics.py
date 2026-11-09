@@ -187,63 +187,44 @@ def run_loo_summary() -> dict:
     return summary
 
 
-def run_surge_sensitivity() -> dict:
-    """Grid over window / k / EMA; oscillation = std of step changes."""
+def run_surge_sensitivity(config_path: str = "config_phase0_day.yaml") -> dict:
+    """Grid over window / k / cap / EMA; oscillation = std of step changes.
+
+    Windows are scored from the raw simulated events (one seeded simulated day
+    with the calibrated config), so each window length is a real re-aggregation.
+    Re-binning ``surge_history`` cannot produce windows shorter than its own.
+    """
+    from pipelines.config import load_config
+    from pipelines.run_sim_surge_offline import run_sim_collect, score_windows
     from pipelines.surge_stream import compute_surge, ema
 
-    hist = Path("results/surge_history.parquet")
-    if not hist.exists():
-        return {"status": "missing", "error": "surge_history.parquet"}
-    raw = pd.read_parquet(hist)
-    # Rebuild per-window counts already in history; for sensitivity we
-    # re-score surge from n_requests/n_idle with alternate params.
-    if not {"n_requests", "n_idle", "district", "window_start"}.issubset(raw.columns):
-        return {"status": "bad_schema", "cols": list(raw.columns)}
-
-    windows = [60, 300, 600]  # 1 / 5 / 10 min — aggregate adjacent 5-min rows if needed
+    cfg = load_config(config_path)
+    requests, idles, _stats = run_sim_collect(cfg, max_speed=True)
+    default_window = int(cfg.get("surge", {}).get("window_seconds", 300))
+    windows = sorted({300, 600, 900, default_window})
     ks = [0.3, 0.5, 0.8]
     alphas = [0.0, 0.4, 0.8]  # 0 = EMA off
     caps = [2.0, 3.0]
 
-    # Use existing 5-min windows as base ticks; for other windows, resample.
-    base = raw.copy()
-    base["window_start"] = pd.to_datetime(base["window_start"])
     rows = []
     for window_s in windows:
-        # Aggregate to window_s by flooring timestamps.
-        b = base.copy()
-        epoch = b["window_start"].min().floor("D")
-        sec = (b["window_start"] - epoch).dt.total_seconds()
-        b["wbin"] = (sec // window_s).astype(int)
-        agg = (
-            b.groupby(["district", "wbin"], as_index=False)
-            .agg(n_requests=("n_requests", "sum"), n_idle=("n_idle", "mean"))
-            .sort_values(["district", "wbin"])
-        )
+        # Per-window counts; surge is re-scored below for each k / cap / alpha.
+        counts = score_windows(requests, idles, window_s=window_s, k=0.5, cap=3.0, alpha=1.0)
+        counts = counts.sort_values(["district", "window_start"])
         for k in ks:
             for cap in caps:
                 for alpha in alphas:
                     state: dict[str, float] = {}
-                    series = []
-                    for r in agg.itertuples(index=False):
+                    by_d: dict[str, list[float]] = {}
+                    for r in counts.itertuples(index=False):
                         raw_s = compute_surge(r.n_requests, r.n_idle, k=k, cap=cap)
                         if alpha <= 0:
                             sm = raw_s
                         else:
                             sm = ema(state.get(r.district), raw_s, alpha)
                             state[r.district] = sm
-                        series.append((r.district, sm))
-                    by_d: dict[str, list[float]] = {}
-                    for d, sm in series:
-                        by_d.setdefault(d, []).append(sm)
-                    step_stds = []
-                    for vals in by_d.values():
-                        if len(vals) < 2:
-                            continue
-                        steps = np.diff(vals)
-                        step_stds.append(float(np.std(steps)))
-                    osc = float(np.mean(step_stds)) if step_stds else 0.0
-                    peak = float(max(v for _, v in series)) if series else 1.0
+                        by_d.setdefault(r.district, []).append(sm)
+                    step_stds = [float(np.std(np.diff(v))) for v in by_d.values() if len(v) >= 2]
                     rows.append(
                         {
                             "window_seconds": window_s,
@@ -251,9 +232,9 @@ def run_surge_sensitivity() -> dict:
                             "cap": cap,
                             "ema_alpha": alpha,
                             "ema_on": alpha > 0,
-                            "n_points": len(series),
-                            "peak_smoothed": peak,
-                            "oscillation_std_step": osc,
+                            "n_points": int(len(counts)),
+                            "peak_smoothed": max((max(v) for v in by_d.values()), default=1.0),
+                            "oscillation_std_step": float(np.mean(step_stds)) if step_stds else 0.0,
                         }
                     )
     pdf = pd.DataFrame(rows)
@@ -262,10 +243,10 @@ def run_surge_sensitivity() -> dict:
     out = RESULTS / "surge_ema_param_grid.csv"
     pdf.to_csv(out, index=False)
     print(f"surge sensitivity rows={len(pdf)} → {out}", flush=True)
-    # Highlight EMA on vs off at default window/k/cap
-    cmp = pdf[(pdf.window_seconds == 300) & (pdf.k == 0.5) & (pdf.cap == 3.0)]
+    # EMA on vs off at the configured window / k / cap.
+    cmp = pdf[(pdf.window_seconds == default_window) & (pdf.k == 0.5) & (pdf.cap == 3.0)]
     cmp.to_csv(RESULTS / "surge_ema_ablation.csv", index=False)
-    return {"status": "done", "n_rows": len(pdf), "out": str(out)}
+    return {"status": "done", "n_rows": len(pdf), "out": str(out), "window_seconds": default_window}
 
 
 def main() -> None:
