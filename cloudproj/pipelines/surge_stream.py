@@ -258,8 +258,10 @@ def run_stream(
         events.groupBy(F.window("et", f"{window_s} seconds"), "district")
         .agg(
             F.sum("is_req").alias("n_requests"),
-            # Approx distinct idle drivers in the window (streaming-safe).
-            F.approx_count_distinct(F.when(F.col("is_idle") == 1, F.col("driver_id"))).alias(
+            # Exact distinct idle drivers per window, as the offline scorer counts
+            # them. countDistinct is not allowed in streaming aggregations, but
+            # collect_set is; nulls (request rows) are ignored.
+            F.size(F.collect_set(F.when(F.col("is_idle") == 1, F.col("driver_id")))).alias(
                 "n_idle"
             ),
             F.max("produced_at").alias("last_produced_at"),
