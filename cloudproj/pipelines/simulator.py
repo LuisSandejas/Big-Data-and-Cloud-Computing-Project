@@ -66,6 +66,29 @@ def load_hourly_profile(path: str | Path | None = None) -> dict[int, float]:
     return dict(_FALLBACK_HOURLY)
 
 
+def reset_topics(bootstrap: str, topics: list[str], *, timeout_s: float = 30.0) -> None:
+    """Delete the existing ``topics`` and wait until the broker has removed them.
+
+    A rerun that reads with ``--from-beginning`` would otherwise also read the
+    events of every earlier run on the same topics and double-count them.
+    Raises ``TimeoutError`` if a topic is still listed after ``timeout_s``.
+    """
+    admin = AdminClient({"bootstrap.servers": bootstrap})
+    existing = set(admin.list_topics(timeout=10).topics.keys())
+    to_delete = [t for t in topics if t in existing]
+    if not to_delete:
+        return
+    for t, fut in admin.delete_topics(to_delete, operation_timeout=timeout_s).items():
+        fut.result()
+        print(f"deleted topic {t}", flush=True)
+    # The broker removes topics asynchronously; recreating one too early fails.
+    deadline = time.monotonic() + timeout_s
+    while set(to_delete) & set(admin.list_topics(timeout=10).topics.keys()):
+        if time.monotonic() > deadline:
+            raise TimeoutError(f"Kafka still lists {to_delete} after {timeout_s:.0f}s")
+        time.sleep(0.5)
+
+
 def ensure_topics(bootstrap: str, topics: list[str]) -> None:
     """Create any missing Kafka topics (1 partition, replication 1)."""
     admin = AdminClient({"bootstrap.servers": bootstrap})
@@ -499,8 +522,12 @@ def update_drivers(state: SimState, sim_t: datetime) -> None:
             driver.trip_dest_hub = None
 
 
-def run(cfg_path: str = "config.yaml") -> None:
-    """Run the paced simulator and publish requests and driver events to Kafka."""
+def run(cfg_path: str = "config.yaml", *, fresh_topics: bool = False) -> None:
+    """Run the paced simulator and publish requests and driver events to Kafka.
+
+    With ``fresh_topics``, first delete this config's request, driver and surge
+    topics so the run starts from empty topics.
+    """
     cfg = load_config(cfg_path)
     kcfg = cfg["kafka"]
     sim = cfg["simulation"]
@@ -508,6 +535,8 @@ def run(cfg_path: str = "config.yaml") -> None:
     topic_req = kcfg["topic_requests"]
     topic_drv = kcfg["topic_drivers"]
 
+    if fresh_topics:
+        reset_topics(bootstrap, [topic_req, topic_drv, kcfg.get("topic_surge", "surge-prices")])
     ensure_topics(bootstrap, [topic_req, topic_drv])
     state = load_sim_inputs(cfg)
 
@@ -612,8 +641,13 @@ def main() -> None:
     """CLI entry point: ``python -m pipelines.simulator`` (see module docstring)."""
     ap = argparse.ArgumentParser(description="HK hub-based Kafka ride simulator")
     ap.add_argument("--config", default="config.yaml")
+    ap.add_argument(
+        "--fresh-topics",
+        action="store_true",
+        help="Delete this config's Kafka topics first, so a rerun starts from empty topics",
+    )
     args = ap.parse_args()
-    run(args.config)
+    run(args.config, fresh_topics=args.fresh_topics)
 
 
 if __name__ == "__main__":
