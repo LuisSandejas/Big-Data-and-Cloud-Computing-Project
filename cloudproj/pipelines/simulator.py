@@ -57,6 +57,10 @@ _FALLBACK_HOURLY = {
 }
 
 
+# Resamples of a drop-off node that equals the pickup node (zero-length trip).
+MAX_DROPOFF_RESAMPLES = 10
+
+
 def load_hourly_profile(path: str | Path | None = None) -> dict[int, float]:
     """Load ``hourly_demand_weights.csv`` if present; else hand-tuned profile."""
     p = Path(path) if path else Path("data/static/hourly_demand_weights.csv")
@@ -340,8 +344,10 @@ def emit_request(state: SimState, producer: Producer, topic: str, sim_t: datetim
     if state.coordinate_mode and state.node_index is not None:
         o = state.node_index.sample_in_district(origin_d, state.rng)
         d = state.node_index.sample_in_district(dest_d, state.rng)
-        # Avoid identical pickup/dropoff nodes.
-        if o.node_id == d.node_id:
+        # Avoid identical pickup/drop-off nodes (bounded retries; was a single retry).
+        for _ in range(MAX_DROPOFF_RESAMPLES):
+            if o.node_id != d.node_id:
+                break
             d = state.node_index.sample_in_district(dest_d, state.rng)
         origin_hub, dest_hub = o.hub_id, d.hub_id
         payload = {
