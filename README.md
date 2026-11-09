@@ -31,10 +31,10 @@ Simulation assumptions (state these when presenting results):
 
 1. There is no public Hong Kong taxi trip feed, so origin/destination come from
    a gravity model on district population and employment.
-2. Hourly demand weights are hand-tuned: the committed
-   `data/static/hourly_demand_weights.csv` is labelled `fallback_hand`.
-   `pipelines.build_demand_profile` can calibrate them from detector volumes
-   instead; that has not been run.
+2. The time-of-day demand curve comes from real road traffic: mean vehicles
+   per active detector lane, by hour, over 5 weekdays of the TD archive
+   (`make demand-profile`; `results/hourly_demand_weights.meta.json`). General
+   traffic is a proxy for ride demand, not taxi trips.
 3. Fleet size, taxi colour mix and the matching heuristic are simulated.
 4. Surge = `clip(1 + k * max(0, requests/idle - 1), 1, cap)`, then EMA
    smoothing over tumbling windows.
@@ -145,14 +145,15 @@ Other entry points (run from `cloudproj/` with `.venv/bin/python -m ...`):
 | Speeds by time of day | Works | 363 archived snapshots (2026-10-28 to 11-03), 95 of 96 15-minute slots; a missing slot is reported, never substituted |
 | Hub matrix, Spark Bellman–Ford `frontier_v2` (chunked) | Works | `results/hub_matrix_refresh_log.csv`: free-flow 3,805 rounds / 2,031 s; live 4,000 rounds / 2,070 s; max difference vs NetworkX 0.0 s |
 | `refresh_hub_matrix` default Spark engine | Fixed, **not rerun** | Import bug fixed; needs a rerun on the graph data to confirm |
-| Offline simulated day + district surge | Works | `make sim-offline` → `results/surge_history.parquet` (18 districts) |
-| Surge calibration and sensitivity | Works | `results/surge_calibration_best.json`, `results/surge_sensitivity.csv` |
+| Offline simulated day + district surge | Works | `make sim-offline` → `results/surge_history.parquet` (1,658 windows, 18 districts); reproduces bit-for-bit |
+| Surge calibration and sensitivity | Works | Full-day grid: fleet 0.4, demand 0.3, 15-min windows hit all targets (`results/surge_calibration_best.json`); `results/surge_sensitivity.csv` |
+| Simulator as workload generator | Works | 0.4–1.0 M events/s offline up to 4,000 taxis (`results/sim_workload_bench.csv`) |
 | Streamlit dashboard | Works | `make demo` |
 | Kafka → Spark Structured Streaming surge | Works (synthetic event log) | `experiments.streaming_e2e_check`: all 120 district-windows equal the offline scorer, including after a restart from checkpoint (`results/streaming_e2e_check.csv`). Full simulator → Kafka → Spark day not run yet (needs graph data) |
 | Streaming throughput / latency | **Proxy only** | `results/streaming_perf.csv` rows are offline scoring, not Kafka end-to-end |
 | Bellman–Ford benchmarks (`results/bf_benchmark.csv`, `bf_batch_benchmark.csv`) | **Needs rerun** | Measured on the older Island + Kowloon graph (reached 21,176 nodes), not the current full-HK graph |
-| JTI journey-time validation | Weak | Sparse anchors; correlation near zero on 27 pairs |
-| Hub approximation | Coarse | MAE about 143–152 s on random pairs |
+| JTI journey-time validation | Weak | Correlation near zero on 27 pairs: anchors are hand-placed and routed hub-to-hub (see EXPERIMENTS) |
+| Hub approximation | Coarse | MAE 164 s on 200 random pairs, against the hub matrix the simulator uses (`results/hub_approx_error_summary.csv`) |
 | AWS EMR scaling | **Not yet** | Runbook and scripts only (`cloudproj/docs/AWS_RUNBOOK.md`); no resources created |
 | Fault-tolerance experiments | Partly | Streaming restart from checkpoint verified by `streaming_e2e_check --mode restart`; executor-kill and timing experiments in `cloudproj/docs/FAULT_TOLERANCE.md` not run yet |
 
