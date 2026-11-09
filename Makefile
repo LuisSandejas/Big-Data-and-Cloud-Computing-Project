@@ -11,7 +11,7 @@ RUN        := cd cloudproj && $(PY)
 
 .DEFAULT_GOAL := help
 .PHONY: help setup check-java \
-        data graph hubs detectors live-speeds historical-speeds speed-slots gazetteer fine-grid \
+        data graph hubs detectors live-speeds historical-speeds speed-slots demand-profile gazetteer fine-grid \
         viz hub-matrix-spark sim-offline \
         test test-all lint format demo
 
@@ -35,7 +35,7 @@ check-java: ## Check for Java 17 (needed by every Spark job)
 # Several steps also rewrite summaries under cloudproj/results/ and
 # cloudproj/data/static/*_report.txt: review `git diff` before committing.
 
-data: graph hubs detectors live-speeds historical-speeds speed-slots gazetteer fine-grid viz ## Rebuild all generated graph inputs + map layers (slow, downloads OSM + TD data)
+data: graph hubs detectors live-speeds historical-speeds speed-slots demand-profile gazetteer fine-grid viz ## Rebuild all generated graph inputs + map layers (slow, downloads OSM + TD data)
 	@echo "data/graph rebuilt. Review 'git status' for regenerated tracked files."
 
 graph: ## OSM drive graph -> data/graph/{nodes,edges}.parquet
@@ -55,6 +55,9 @@ historical-speeds: ## Download 7 days of 15-minute rawSpeedVol snapshots -> data
 
 speed-slots: ## Per-15-minute edge speeds -> data/graph/speed_slots/edges_HHMM.parquet
 	$(RUN) -m pipelines.build_speed_slots
+
+demand-profile: ## Hourly demand weights from archived detector volumes -> data/static/hourly_demand_weights.csv
+	$(RUN) -m pipelines.build_demand_profile --day-type weekday
 
 gazetteer: ## Place-name search index -> data/graph/gazetteer.parquet
 	$(RUN) -m pipelines.build_gazetteer
