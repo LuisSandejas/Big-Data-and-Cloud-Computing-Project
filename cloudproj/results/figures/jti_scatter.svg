@@ -1,62 +1,80 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480">
-<text x="12" y="24" font-family="Helvetica" font-size="14">JTI vs live/hub ETA</text>
-<line x1="50" y1="430" x2="430" y2="430" stroke="#333"/>
-<line x1="50" y1="50" x2="50" y2="430" stroke="#333"/>
-<line x1="50.0" y1="430.0" x2="430.0" y2="50.0" stroke="#999" stroke-dasharray="4"/>
-<circle cx="208.6" cy="278.8" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="208.6" cy="278.8" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="208.6" cy="399.9" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="138.1" cy="401.5" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="120.5" cy="261.5" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="208.6" cy="342.3" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="208.6" cy="276.3" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="138.1" cy="201.8" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="173.4" cy="79.0" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="191.0" cy="179.6" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="191.0" cy="401.5" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="120.5" cy="269.5" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="155.8" cy="293.8" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="138.1" cy="287.3" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="120.5" cy="298.8" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="261.5" cy="333.2" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="155.8" cy="401.5" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="279.1" cy="269.5" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="120.5" cy="376.4" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="279.1" cy="397.2" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="173.4" cy="339.4" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="191.0" cy="366.9" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="120.5" cy="394.7" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="173.4" cy="382.9" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="173.4" cy="261.5" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="208.6" cy="342.3" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="191.0" cy="276.3" r="3.5" fill="#1f7a8c" fill-opacity="0.7"/>
-<circle cx="208.6" cy="273.9" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="208.6" cy="273.9" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="208.6" cy="396.8" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="138.1" cy="398.4" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="120.5" cy="263.2" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="208.6" cy="340.7" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="208.6" cy="266.2" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="138.1" cy="196.4" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="173.4" cy="68.1" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="191.0" cy="171.7" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="191.0" cy="398.4" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="120.5" cy="262.8" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="155.8" cy="288.9" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="138.1" cy="276.0" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="120.5" cy="290.1" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="261.5" cy="325.9" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="155.8" cy="398.4" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="279.1" cy="262.8" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="120.5" cy="369.6" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="279.1" cy="391.1" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="173.4" cy="326.6" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="191.0" cy="355.7" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="120.5" cy="393.1" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="173.4" cy="378.4" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="173.4" cy="263.2" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="208.6" cy="340.7" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<circle cx="191.0" cy="266.2" r="3.5" fill="#e85d04" fill-opacity="0.7"/>
-<text x="240.0" y="468" text-anchor="middle" font-family="Helvetica" font-size="11">JTI (min)</text>
-<text x="14" y="240.0" font-family="Helvetica" font-size="11" transform="rotate(-90 14 240.0)">Model ETA (min)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="540" viewBox="0 0 520 540" font-family="Geist, ui-sans-serif, system-ui, sans-serif">
+<rect width="520" height="540" fill="#fafaf7"/>
+<text x="16" y="26" font-size="14" font-weight="600" fill="#0d1520">Model ETA vs TD Journey Time Indicator (n=27)</text>
+<line x1="16" y1="36" x2="504" y2="36" stroke="#0d1520" stroke-width="1"/>
+<circle cx="21" cy="55" r="4.5" fill="#1d4f91"/>
+<text x="31" y="59" font-size="11" fill="#4a4f57">live-speed path</text>
+<circle cx="191" cy="55" r="4.5" fill="#a87a1f"/>
+<text x="201" y="59" font-size="11" fill="#4a4f57">hub matrix</text>
+<line x1="64" y1="484.0" x2="496" y2="484.0" stroke="#d9d8d2"/>
+<text x="56" y="487.0" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">0</text>
+<text x="64.0" y="500" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">0</text>
+<line x1="64" y1="348.0" x2="496" y2="348.0" stroke="#d9d8d2"/>
+<text x="56" y="351.0" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">10</text>
+<text x="208.0" y="500" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">10</text>
+<line x1="64" y1="212.0" x2="496" y2="212.0" stroke="#d9d8d2"/>
+<text x="56" y="215.0" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">20</text>
+<text x="352.0" y="500" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">20</text>
+<line x1="64" y1="76.0" x2="496" y2="76.0" stroke="#d9d8d2"/>
+<text x="56" y="79.0" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">30</text>
+<text x="496.0" y="500" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">30</text>
+<line x1="64.0" y1="484.0" x2="496.0" y2="76.0" stroke="#7a7f87" stroke-width="1"/>
+<line x1="64" y1="484" x2="496" y2="484" stroke="#0d1520"/>
+<circle cx="193.6" cy="367.4" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="193.6" cy="367.4" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="193.6" cy="460.8" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="136.0" cy="462.0" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="121.6" cy="354.0" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="193.6" cy="416.3" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="193.6" cy="365.4" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="136.0" cy="307.9" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="164.8" cy="213.2" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="179.2" cy="290.8" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="179.2" cy="462.0" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="121.6" cy="360.2" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="150.4" cy="378.9" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="136.0" cy="373.9" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="121.6" cy="382.7" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="236.8" cy="409.3" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="150.4" cy="462.0" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="251.2" cy="360.2" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="121.6" cy="442.7" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="251.2" cy="458.7" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="164.8" cy="414.1" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="179.2" cy="435.3" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="121.6" cy="456.8" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="164.8" cy="447.7" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="164.8" cy="354.0" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="193.6" cy="416.3" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="179.2" cy="365.4" r="4" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="193.6" cy="363.6" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="193.6" cy="363.6" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="193.6" cy="458.4" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="136.0" cy="459.6" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="121.6" cy="355.3" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="193.6" cy="415.1" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="193.6" cy="357.6" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="136.0" cy="303.8" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="164.8" cy="204.7" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="179.2" cy="284.7" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="179.2" cy="459.6" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="121.6" cy="355.0" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="150.4" cy="375.1" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="136.0" cy="365.2" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="121.6" cy="376.0" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="236.8" cy="403.7" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="150.4" cy="459.6" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="251.2" cy="355.0" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="121.6" cy="437.4" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="251.2" cy="454.0" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="164.8" cy="404.2" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="179.2" cy="426.7" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="121.6" cy="455.5" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="164.8" cy="444.2" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="164.8" cy="355.3" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="193.6" cy="415.1" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<circle cx="179.2" cy="357.6" r="4" fill="#a87a1f" stroke="#fafaf7" stroke-width="1.5"/>
+<text x="280.0" y="526" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#7a7f87">JTI (min)</text>
+<text x="18" y="280.0" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#7a7f87" transform="rotate(-90 18 280.0)">model ETA (min)</text>
+<text x="492.0" y="90.0" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#7a7f87">y = x</text>
 </svg>

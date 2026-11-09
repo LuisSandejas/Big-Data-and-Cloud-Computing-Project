@@ -1,16 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="220">
-<text x="12" y="24" font-family="Helvetica" font-size="14">Offline surge-score throughput proxy</text>
-<text x="8" y="54" font-family="Helvetica" font-size="11">1</text>
-<rect x="200" y="40" width="460.3" height="18" fill="#e85d04"/>
-<text x="666.3" y="54" font-family="Helvetica" font-size="11">961725.380</text>
-<text x="8" y="82" font-family="Helvetica" font-size="11">10</text>
-<rect x="200" y="68" width="470.1" height="18" fill="#e85d04"/>
-<text x="676.1" y="82" font-family="Helvetica" font-size="11">982128.601</text>
-<text x="8" y="110" font-family="Helvetica" font-size="11">30</text>
-<rect x="200" y="96" width="477.4" height="18" fill="#e85d04"/>
-<text x="683.4" y="110" font-family="Helvetica" font-size="11">997309.413</text>
-<text x="8" y="138" font-family="Helvetica" font-size="11">60</text>
-<rect x="200" y="124" width="480.0" height="18" fill="#e85d04"/>
-<text x="686.0" y="138" font-family="Helvetica" font-size="11">1002830.838</text>
-<text x="200" y="208" font-family="Helvetica" font-size="11">outputs/sec by acceleration</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="202" viewBox="0 0 760 202" font-family="Geist, ui-sans-serif, system-ui, sans-serif">
+<rect width="760" height="202" fill="#fafaf7"/>
+<text x="16" y="26" font-size="14" font-weight="600" fill="#0d1520">Offline surge-score throughput proxy</text>
+<line x1="16" y1="36" x2="744" y2="36" stroke="#0d1520" stroke-width="1"/>
+<line x1="210.0" y1="46" x2="210.0" y2="162" stroke="#d9d8d2"/>
+<text x="210.0" y="176" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">0</text>
+<line x1="370.0" y1="46" x2="370.0" y2="162" stroke="#d9d8d2"/>
+<text x="370.0" y="176" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">500,000</text>
+<line x1="530.0" y1="46" x2="530.0" y2="162" stroke="#d9d8d2"/>
+<text x="530.0" y="176" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1,000,000</text>
+<line x1="690.0" y1="46" x2="690.0" y2="162" stroke="#d9d8d2"/>
+<text x="690.0" y="176" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1,500,000</text>
+<text x="200" y="65" text-anchor="end" font-size="11" fill="#0d1520">1</text>
+<rect x="210" y="55" width="307.8" height="14" fill="#1d4f91"/>
+<text x="523.8" y="66" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">961,725</text>
+<text x="200" y="91" text-anchor="end" font-size="11" fill="#0d1520">10</text>
+<rect x="210" y="81" width="314.3" height="14" fill="#1d4f91"/>
+<text x="530.3" y="92" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">982,129</text>
+<text x="200" y="117" text-anchor="end" font-size="11" fill="#0d1520">30</text>
+<rect x="210" y="107" width="319.1" height="14" fill="#1d4f91"/>
+<text x="535.1" y="118" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">997,309</text>
+<text x="200" y="143" text-anchor="end" font-size="11" fill="#0d1520">60</text>
+<rect x="210" y="133" width="320.9" height="14" fill="#1d4f91"/>
+<text x="536.9" y="144" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1,002,831</text>
+<line x1="210" y1="46" x2="210" y2="162" stroke="#0d1520"/>
+<text x="210" y="194" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#7a7f87">outputs/sec by acceleration</text>
 </svg>
