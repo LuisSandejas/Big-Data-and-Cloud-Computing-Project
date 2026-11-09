@@ -1,0 +1,5 @@
+run_id,timestamp_utc,git_commit,workers,instance_type,batch_size,graph_nodes,graph_edges,seed,scale,fleet,sim_hours,n_requests,n_driver_updates,events,loop_wall_seconds,setup_seconds,events_per_second,sim_seconds_per_wall_second,machine,note
+79fda98cff2a45cf8d7145d4040a86a7,2026-11-09T10:25:05.536774+00:00,931d0d3,1,local-arm64,,,,4651,1,80,3.0,160,14400,14560,0.028,1.755,518493.9,384597.1,Darwin arm64 py3.12.14,SYNTHETIC workload; offline loop (no Kafka I/O)
+f9391aa375454447b64be1c2fb505b00,2026-11-09T10:25:08.715799+00:00,931d0d3,1,local-arm64,,,,4651,5,400,3.0,799,72000,72799,0.071,1.633,1024941.0,152053.8,Darwin arm64 py3.12.14,SYNTHETIC workload; offline loop (no Kafka I/O)
+f91e02b2273c40ea830e5095b03e3c89,2026-11-09T10:25:12.404363+00:00,931d0d3,1,local-arm64,,,,4651,20,1600,3.0,3337,288000,291337,0.313,1.202,930692.7,34501.2,Darwin arm64 py3.12.14,SYNTHETIC workload; offline loop (no Kafka I/O)
+ca40eeb5e52d4438aaad68be615f0e01,2026-11-09T10:25:16.945150+00:00,931d0d3,1,local-arm64,,,,4651,50,4000,3.0,8139,720000,728139,1.849,1.412,393803.6,5841.0,Darwin arm64 py3.12.14,SYNTHETIC workload; offline loop (no Kafka I/O)
