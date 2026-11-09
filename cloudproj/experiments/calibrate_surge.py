@@ -249,6 +249,11 @@ def main() -> None:
         action="store_true",
         help="If no grid point hits targets, retry best candidate with a=1,b=1",
     )
+    ap.add_argument(
+        "--fresh",
+        action="store_true",
+        help="rewrite the results CSV from this run instead of appending",
+    )
     args = ap.parse_args()
     base = load_config(args.config)
     pdf = run_grid(
@@ -306,6 +311,8 @@ def main() -> None:
         "driver_util_ontrip_share": float(best.get("driver_util_ontrip_share") or 0),
     }
     OUT_BEST.write_text(json.dumps(best_out, indent=2, default=str))
+    if args.fresh and OUT.exists():
+        OUT.unlink()  # rewrite from this run; previous rows stay in git history
     for row in pdf.to_dict(orient="records"):
         append_csv_row(OUT, row)
     print(f"appended {OUT} rows={len(pdf)} best → {OUT_BEST}", flush=True)

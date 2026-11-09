@@ -81,6 +81,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="config_phase0_day.yaml")
     ap.add_argument("--full-day", action="store_true")
+    ap.add_argument(
+        "--fresh",
+        action="store_true",
+        help="rewrite the results CSV from this run instead of appending",
+    )
     args = ap.parse_args()
     base = load_config(args.config)
     if args.full_day:
@@ -102,6 +107,8 @@ def main() -> None:
             rows.append(row)
             print(rows[-1], flush=True)
 
+    if args.fresh and OUT.exists():
+        OUT.unlink()  # rewrite from this run; previous rows stay in git history
     for row in rows:
         append_csv_row(OUT, row)
     print(f"appended {OUT} rows={len(rows)}", flush=True)
