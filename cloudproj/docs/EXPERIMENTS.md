@@ -116,6 +116,24 @@ scoring proxy measurements, not Kafka end-to-end throughput. Live runs will writ
 
 The dashboard shows missing live-run files as `not run yet`.
 
+Live load test: `experiments.run_streaming_grid` runs the simulator and the
+stream concurrently for each combination of acceleration, trigger interval,
+Kafka partitions and Spark master, each on fresh topics and for the same wall
+time (`--wall-minutes`). One row per run goes to `results/streaming_grid.csv`
+(not run yet):
+
+- simulator target vs actual send rate (`sim_speed_ratio` below 1 means the
+  simulator, not Spark, was the bottleneck);
+- processed rows/s and batch durations from the 5-second progress snapshots;
+  `keeps_up` means p95 batch duration fits in the trigger interval;
+- p50/p95 latency `published_at - last_produced_at` per district-window. A
+  window is only emitted after the watermark passes it, so latency includes
+  about `watermark_seconds / acceleration` of waiting plus up to two triggers.
+
+Spark stores `last_produced_at` as a naive local time; it is read with
+`surge_io.as_utc` (`report_streaming_latency` read it as UTC before, which put
+every latency 8 hours off on a Hong Kong machine).
+
 ## Cloud deployment
 
 Runbook only; no cloud resources have been created:
