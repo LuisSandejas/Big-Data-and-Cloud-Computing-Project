@@ -19,9 +19,11 @@ if [[ "$USE_KAFKA" -eq 1 ]]; then
   echo "== Kafka path =="
   # Spark Structured Streaming needs Java 17; fails here with install instructions.
   source scripts/require_java17.sh
+  # Start clean: checkpoint, output and Kafka topics. The stream reads the topics
+  # from the beginning, so events left from an earlier run would be counted twice.
   rm -rf data/streaming/surge_ckpt_phase0 data/streaming/surge_out_phase0
   mkdir -p data/streaming/surge_out_phase0
-  .venv/bin/python -u -m pipelines.simulator --config "$CFG" 2>&1 | tee results/phase0_simulator.log
+  .venv/bin/python -u -m pipelines.simulator --config "$CFG" --fresh-topics 2>&1 | tee results/phase0_simulator.log
   DUR="${SURGE_DURATION_SECONDS:-480}"
   .venv/bin/python -u -m pipelines.surge_stream --config "$CFG" \
     --from-beginning --duration-seconds "$DUR" \
