@@ -8,6 +8,7 @@ from pathlib import Path
 import pandas as pd
 
 from pipelines.experiment_log import append_experiment_row
+from pipelines.surge_io import as_utc
 
 
 def load_outputs(path: Path) -> pd.DataFrame:
@@ -34,8 +35,9 @@ def main() -> None:
     required = {"last_produced_at", "published_at"}
     if df.empty or not required.issubset(df.columns):
         raise SystemExit("not run yet: outputs do not contain latency timestamps")
-    df["last_produced_at"] = pd.to_datetime(df["last_produced_at"], utc=True)
-    df["published_at"] = pd.to_datetime(df["published_at"], utc=True)
+    # last_produced_at is a naive local time from Spark; published_at carries an offset.
+    df["last_produced_at"] = as_utc(df["last_produced_at"])
+    df["published_at"] = as_utc(df["published_at"])
     df["latency_ms"] = (df["published_at"] - df["last_produced_at"]).dt.total_seconds() * 1000.0
     valid = df.loc[df["latency_ms"].notna() & (df["latency_ms"] >= 0)].copy()
     if valid.empty:
