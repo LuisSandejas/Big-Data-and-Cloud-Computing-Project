@@ -23,7 +23,7 @@ from confluent_kafka import Producer
 from confluent_kafka.admin import AdminClient, NewTopic
 
 from app.geo_snap import NodeIndex
-from pipelines.config import load_config
+from pipelines.config import kafka_partitions, load_config
 from pipelines.taxi_zones import ALL_CLASSES, can_serve, normalize_class
 
 # ---------------------------------------------------------------------------
@@ -94,12 +94,25 @@ def reset_topics(bootstrap: str, topics: list[str], *, timeout_s: float = 30.0) 
         time.sleep(0.5)
 
 
-def ensure_topics(bootstrap: str, topics: list[str]) -> None:
-    """Create any missing Kafka topics (1 partition, replication 1)."""
+def ensure_topics(bootstrap: str, topics: list[str], *, partitions: int = 1) -> None:
+    """Create any missing Kafka topics with ``partitions`` partitions (replication 1).
+
+    An existing topic keeps its partition count; a mismatch is reported, since
+    recreating it (``--fresh-topics``) is the only way to change it here.
+    """
     admin = AdminClient({"bootstrap.servers": bootstrap})
-    existing = set(admin.list_topics(timeout=10).topics.keys())
+    existing = admin.list_topics(timeout=10).topics
+    for t in topics:
+        if t in existing and len(existing[t].partitions) != partitions:
+            print(
+                f"topic {t} already has {len(existing[t].partitions)} partition(s), "
+                f"not {partitions}; rerun with --fresh-topics to recreate it",
+                flush=True,
+            )
     to_create = [
-        NewTopic(t, num_partitions=1, replication_factor=1) for t in topics if t not in existing
+        NewTopic(t, num_partitions=partitions, replication_factor=1)
+        for t in topics
+        if t not in existing
     ]
     if not to_create:
         return
@@ -592,7 +605,7 @@ def run(cfg_path: str = "config.yaml", *, fresh_topics: bool = False) -> None:
 
     if fresh_topics:
         reset_topics(bootstrap, [topic_req, topic_drv, kcfg.get("topic_surge", "surge-prices")])
-    ensure_topics(bootstrap, [topic_req, topic_drv])
+    ensure_topics(bootstrap, [topic_req, topic_drv], partitions=kafka_partitions(cfg))
     state = load_sim_inputs(cfg)
 
     producer = Producer(
