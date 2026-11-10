@@ -526,8 +526,11 @@ def main() -> None:
     official_eta = get_official_eta(o_lat, o_lon, d_lat, d_lon)
     if official_eta.available and official_eta.eta_minutes is not None:
         hero_min = official_eta.eta_minutes
+        avg = official_eta.average_speed_kph
         hero_src = (
-            "Official TD current ETA (TDAS, 5-min feed). Route + distance: our shortest path."
+            "Official TD current ETA (TDAS, 5-min feed"
+            + (f", reported average {avg:.0f} km/h" if avg is not None else "")
+            + "). Route + distance: our shortest path. The sim clock does not apply."
         )
         hero_slower = (hero_min / ff_min - 1.0) * 100.0 if ff_min and ff_min > 0.2 else None
     else:
