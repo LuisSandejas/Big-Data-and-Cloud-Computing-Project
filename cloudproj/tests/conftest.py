@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import os
 import socket
+from collections.abc import Iterator
 from functools import lru_cache
 from pathlib import Path
 
@@ -23,9 +24,13 @@ from pipelines.spark_env import find_java17_home
 CLOUDPROJ = Path(__file__).resolve().parents[1]
 
 
-@pytest.fixture(autouse=True)
-def _run_from_cloudproj(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.chdir(CLOUDPROJ)
+@pytest.fixture(scope="session", autouse=True)
+def _run_from_cloudproj() -> Iterator[None]:
+    # Session scope: module-scoped fixtures (NodeIndex, gazetteer) load data
+    # via relative paths, and they are set up before function-scoped fixtures.
+    with pytest.MonkeyPatch.context() as mp:
+        mp.chdir(CLOUDPROJ)
+        yield
 
 
 @pytest.fixture(scope="session")

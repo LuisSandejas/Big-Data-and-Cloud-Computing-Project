@@ -14,26 +14,28 @@ from typing import TYPE_CHECKING, Any
 import pandas as pd
 import streamlit as st
 
+from app import theme
 from app.dashboard_system import (
     render_data_assumptions_tab,
     render_experiments_tab,
     render_system_tab,
 )
 from app.dashboard_viz import (
-    chart_demand_surge_over_time,
     chart_district_heatmap,
     chart_eta_boxplots,
     chart_sensitivity_heatmap,
     chart_supply_vs_demand,
+    chart_surge_over_time,
 )
-from app.geo_snap import NodeIndex, load_route_graph, nodes_xy_map, shortest_path_coords
+from app.geo_snap import NodeIndex
 from app.location_search import fuzzy_search, in_hk, load_gazetteer, nominatim_search
 from app.presets import PRESETS, apply_preset_coords
+from app.route_engine import RoadGraph
 from app.speed_snapshots import choose_edges_for_clock, freeflow_edges_path
 from app.tdas_eta import TDASEta, fetch_tdas_eta
 
 if TYPE_CHECKING:
-    import networkx as nx
+    from scipy.sparse import csr_matrix
 
 ROOT = Path(__file__).resolve().parents[1]
 GEOJSON = ROOT / "data/static/census_dcd/dcd_layer0.geojson"
@@ -61,9 +63,9 @@ SNAP_WARN_M = 300.0
 MAP_VMIN, MAP_VMAX = 1.0, 2.0
 
 TILES = {
-    "CartoDB Positron": {
+    "Light canvas (Esri)": {
         "url": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-        "attr": "Tiles &copy; Esri — light canvas (Carto Positron CDN needs API key)",
+        "attr": "Tiles &copy; Esri",
     },
     "OSM streets": {
         "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -74,72 +76,24 @@ TILES = {
         "attr": "Tiles &copy; Esri",
     },
 }
+MAP_CSS = f"""<style>
+.leaflet-container {{ background: {theme.SUNK}; font-family: Geist, ui-sans-serif, sans-serif; }}
+.leaflet-bar, .leaflet-bar a {{ border-radius: 0 !important; box-shadow: none !important; }}
+.leaflet-bar {{ border: 1px solid {theme.INK} !important; }}
+.leaflet-bar a {{ color: {theme.INK} !important; background: {theme.PAPER} !important; }}
+.leaflet-control-attribution {{ font-size: 10px; background: rgba(250,250,247,.85) !important; }}
+.leaflet-control-attribution svg {{ display: none !important; }}
+.leaflet-control-scale-line {{ border-color: {theme.INK} !important; background: transparent;
+  font: 10px 'Geist Mono', ui-monospace, monospace; }}
+.leaflet-tooltip {{ border-radius: 0; box-shadow: none; border: 1px solid {theme.INK};
+  font: 12px Geist, ui-sans-serif, sans-serif; }}
+</style>"""
 OVERLAY_OPTS = ["District choropleth", "Fine grid (visualization)", "None"]
 
 
 def inject_css() -> None:
-    """Inject the dashboard's custom CSS into the Streamlit page."""
-    st.markdown(
-        """
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
-html, body, .stApp, [data-testid="stAppViewContainer"], .block-container { color: #15202b !important; }
-.stApp { background: #f5f7fa !important; }
-.block-container { padding-top: 0.85rem !important; padding-bottom: 2rem !important; max-width: 1440px; }
-p, label, li, h1, h2, h3, h4, .stMarkdown, .stMarkdown p,
-[data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] p, [data-testid="stCaption"] p,
-.stRadio label span:not([data-testid="stIconMaterial"]),
-.stCheckbox label span:not([data-testid="stIconMaterial"]),
-div[data-testid="stMetric"] label, div[data-testid="stMetric"] [data-testid="stMetricLabel"],
-div[data-testid="stMetric"] [data-testid="stMetricValue"], button[data-baseweb="tab"],
-section[data-testid="stSidebar"] p, section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] {
-  color: #15202b !important;
-  font-family: "DM Sans", system-ui, sans-serif !important;
-}
-[data-testid="stIconMaterial"], span[data-testid="stIconMaterial"],
-.material-symbols-rounded, .material-symbols-outlined {
-  font-family: "Material Symbols Rounded", "Material Symbols Outlined", "Material Icons", sans-serif !important;
-  font-style: normal !important; font-weight: normal !important;
-}
-section[data-testid="stSidebar"] {
-  background: #ffffff !important; border-right: 1px solid #e5e7eb;
-  min-width: 280px !important; width: 280px !important;
-}
-div[data-testid="stMetric"] {
-  background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
-  padding: 0.75rem 0.65rem; box-shadow: 0 1px 2px rgba(15,23,42,0.04);
-}
-div[data-testid="stMetric"] [data-testid="stMetricValue"] {
-  color: #0f172a !important; font-family: "IBM Plex Mono", monospace !important;
-  font-size: 1.15rem !important; font-weight: 600 !important;
-}
-.mi-top {
-  display:flex; align-items:flex-start; justify-content:space-between; gap:1rem;
-  background:#fff; border:1px solid #e5e7eb; border-radius:12px;
-  padding:0.75rem 1rem; margin-bottom:0.55rem;
-}
-.mi-brand { margin:0; font-size:1.15rem; font-weight:700; color:#0f172a !important; }
-.mi-meta { display:flex; flex-wrap:wrap; gap:0.4rem; align-items:center; }
-.mi-chip {
-  display:inline-flex; align-items:center; background:#f8fafc; border:1px solid #e2e8f0;
-  border-radius:999px; padding:0.2rem 0.65rem; font-size:0.72rem; font-weight:600; color:#334155 !important;
-}
-.mi-chip.ok { background:#ecfdf5; border-color:#a7f3d0; color:#047857 !important; }
-.mi-chip.warn { background:#fff7ed; border-color:#fed7aa; color:#c2410c !important; }
-.mi-badge {
-  margin:0 0 0.75rem; padding:0.45rem 0.8rem; background:#f8fafc; border:1px solid #e2e8f0;
-  border-radius:10px; font-size:0.78rem; color:#334155 !important;
-}
-.mi-badge strong { color:#0f172a !important; }
-.sidebar-h {
-  font-size:0.7rem !important; font-weight:700 !important; letter-spacing:0.06em;
-  text-transform:uppercase; color:#64748b !important; margin:0.75rem 0 0.35rem !important;
-}
-</style>
-        """,
-        unsafe_allow_html=True,
-    )
+    """Inject the dashboard's visual system (see ``app/theme.py``)."""
+    st.markdown(theme.CSS, unsafe_allow_html=True)
 
 
 @st.cache_data
@@ -164,17 +118,15 @@ def get_node_index(_v: int = 9) -> NodeIndex:
 
 
 @st.cache_resource
-def get_route_graph_for_path(
-    edges_key: str, _v: int = 9
-) -> tuple[nx.DiGraph, dict[int, tuple[float, float]]]:
-    """Cached routing graph for ``edges_key`` plus the node lon/lat map."""
-    return load_route_graph(edges_path=edges_key), nodes_xy_map()
+def get_road_graph() -> RoadGraph:
+    """Shared node numbering for all routing (cached once per server)."""
+    return RoadGraph()
 
 
-@st.cache_resource
-def get_ff_graph(_v: int = 9) -> tuple[nx.DiGraph, dict[int, tuple[float, float]]]:
-    """Cached free-flow routing graph plus the node lon/lat map."""
-    return load_route_graph(edges_path=str(freeflow_edges_path())), nodes_xy_map()
+@st.cache_resource(max_entries=128)
+def get_weights(edges_path: str) -> csr_matrix:
+    """Weight matrix for one edge table (~2.5 MB; one per speed slot visited)."""
+    return get_road_graph().weights(edges_path)
 
 
 @st.cache_data(ttl=300, show_spinner=False)
@@ -270,21 +222,21 @@ def path_length_km(coords: list[list[float]]) -> float:
     return float(np.sqrt(dx * dx + dy * dy).sum() / 1000.0)
 
 
-def _add_bottom_left_legend(
-    m: Any, *, title: str, vmin: float, vmax: float, colors: list[str]
-) -> None:
+def _add_scale_legend(m: Any, *, title: str, vmin: float, vmax: float, colors: list[str]) -> None:
+    """Flat colour-scale legend pinned bottom-left of the map."""
     import branca
 
-    stops = "".join(f'<span style="flex:1;height:12px;background:{c}"></span>' for c in colors)
+    stops = "".join(f'<span style="flex:1;height:10px;background:{c}"></span>' for c in colors)
     html = f"""
-    <div style="position:fixed;bottom:28px;left:28px;z-index:9999;background:#fff;
-      border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;
-      box-shadow:0 2px 8px rgba(15,23,42,0.12);font:600 11px DM Sans,system-ui,sans-serif;
-      color:#0f172a;min-width:160px;">
-      <div style="margin-bottom:6px">{title}</div>
-      <div style="display:flex;border-radius:4px;overflow:hidden;border:1px solid #e2e8f0;">{stops}</div>
-      <div style="display:flex;justify-content:space-between;margin-top:4px;font-weight:500;color:#64748b;">
-        <span>{vmin:.2f}</span><span>{vmax:.2f}</span>
+    <div style="position:fixed;top:12px;right:12px;z-index:9999;background:{theme.PAPER};
+      border-top:2px solid {theme.INK};padding:8px 10px 8px;min-width:170px;
+      font:500 11px Geist,ui-sans-serif,system-ui,sans-serif;color:{theme.INK};">
+      <div style="font:500 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.08em;
+        text-transform:uppercase;color:{theme.MUTED};margin-bottom:6px">{title}</div>
+      <div style="display:flex;gap:2px">{stops}</div>
+      <div style="display:flex;justify-content:space-between;margin-top:4px;
+        font:400 10px 'Geist Mono',ui-monospace,monospace;color:{theme.INK_2}">
+        <span>{vmin:.1f}&times;</span><span>{vmax:.1f}&times;+</span>
       </div>
     </div>"""
     m.get_root().html.add_child(branca.element.Element(html))
@@ -300,18 +252,11 @@ def add_fine_grid_layer(m: Any, surge_df: pd.DataFrame, folium: Any, cm: Any) ->
     for feat in geo["features"]:
         key = feat["properties"].get("cell_id")
         feat["properties"]["visual_estimate"] = round(float(surge_map.get(key, 1.0)), 3)
-    colormap = cm.LinearColormap(
-        ["#fff7ed", "#fdba74", "#ea580c", "#9a3412"], vmin=MAP_VMIN, vmax=MAP_VMAX
-    )
+    colormap = cm.LinearColormap(theme.GOLD_RAMP, vmin=MAP_VMIN, vmax=MAP_VMAX)
 
     def style_fn(feature: dict) -> dict:
         val = feature["properties"].get("visual_estimate", 1.0)
-        return {
-            "fillColor": colormap(val),
-            "color": "#94a3b8",
-            "weight": 0.2,
-            "fillOpacity": 0.35,
-        }
+        return {"fillColor": colormap(val), "color": theme.PAPER, "weight": 0, "fillOpacity": 0.6}
 
     folium.GeoJson(
         geo,
@@ -322,12 +267,8 @@ def add_fine_grid_layer(m: Any, surge_df: pd.DataFrame, folium: Any, cm: Any) ->
             aliases=["cell", "district", "visual estimate"],
         ),
     ).add_to(m)
-    _add_bottom_left_legend(
-        m,
-        title="Visual estimate",
-        vmin=MAP_VMIN,
-        vmax=MAP_VMAX,
-        colors=["#fff7ed", "#fdba74", "#ea580c", "#9a3412"],
+    _add_scale_legend(
+        m, title="Visual estimate", vmin=MAP_VMIN, vmax=MAP_VMAX, colors=theme.GOLD_RAMP
     )
 
 
@@ -380,7 +321,7 @@ def _search_box(label: str, key: str, gaz: pd.DataFrame, index: NodeIndex) -> No
         choice = st_searchbox(
             _search,
             key=f"{key}_sb_v2",
-            label=f"{label} (typeahead)",
+            label=label.capitalize(),
             placeholder="Start typing…",
             clear_on_submit=False,
         )
@@ -413,11 +354,23 @@ def _search_box(label: str, key: str, gaz: pd.DataFrame, index: NodeIndex) -> No
             st.session_state.od_source = f"search:{match['source']}"
 
 
+def _readout_html(rows: list[tuple[str, str, bool]]) -> str:
+    """Definition-list rows for the readout column; third item marks the accent row."""
+    return "".join(
+        f'<div class="ro-row{" accent" if accent else ""}"><span>{k}</span><span>{v}</span></div>'
+        for k, v, accent in rows
+    )
+
+
+def _fmt(value: float | None, fmt: str, unit: str = "") -> str:
+    return "&mdash;" if value is None else f"{value:{fmt}}{unit}"
+
+
 def main() -> None:
     """Render the Streamlit dashboard (``streamlit run app/dashboard.py``)."""
     st.set_page_config(
-        page_title="HK Mobility Intelligence",
-        page_icon="🚕",
+        page_title="HK ride-hailing — COMP4651",
+        page_icon=str(theme.LOGO) if theme.LOGO.exists() else None,
         layout="wide",
         initial_sidebar_state="expanded",
     )
@@ -431,12 +384,11 @@ def main() -> None:
     hubs = load_hubs()
     matrix = load_matrix()
     index = get_node_index(9)
-    G_ff, xy = get_ff_graph(9)
+    road = get_road_graph()
     gaz = load_gazetteer_df()
 
     with st.sidebar:
-        st.markdown('<p class="sidebar-h">Simulated clock</p>', unsafe_allow_html=True)
-        # One time slider over datetime.time, step 5 min, HH:mm
+        st.markdown('<p class="sb-h">Simulated clock</p>', unsafe_allow_html=True)
         default_t = time(day1.hour, (day1.minute // 5) * 5)
         if "sim_clock" not in st.session_state:
             st.session_state.sim_clock = default_t
@@ -444,17 +396,13 @@ def main() -> None:
             "Time of day",
             min_value=time(0, 0),
             max_value=time(23, 55),
-            value=st.session_state.sim_clock,
             step=timedelta(minutes=5),
             format="HH:mm",
             key="sim_clock",
         )
         clock = day0.replace(hour=clock_t.hour, minute=clock_t.minute, second=0, microsecond=0)
-        st.caption(
-            f"Simulated date {clock.strftime('%Y-%m-%d')} · **{clock_t.strftime('%H:%M')}** HKT"
-        )
 
-        st.markdown('<p class="sidebar-h">Origin / destination</p>', unsafe_allow_html=True)
+        st.markdown('<p class="sb-h">Trip</p>', unsafe_allow_html=True)
         _search_box("origin", "orig", gaz, index)
         _search_box("destination", "dest", gaz, index)
         b1, b2 = st.columns(2)
@@ -474,12 +422,11 @@ def main() -> None:
                 "Nominatim query",
                 key="nominatim_q",
                 label_visibility="collapsed",
-                placeholder="Search online…",
+                placeholder="Search online",
             )
         if st.button("Search online", use_container_width=True):
             try:
-                hits = nominatim_search(online_q)
-                st.session_state.nominatim_hits = hits
+                st.session_state.nominatim_hits = nominatim_search(online_q)
             except Exception as e:
                 st.error(f"Nominatim failed: {e}")
         if st.session_state.get("nominatim_hits"):
@@ -526,11 +473,11 @@ def main() -> None:
             st.number_input("Destination latitude", key="d_lat", format="%.6f")
             st.number_input("Destination longitude", key="d_lon", format="%.6f")
 
-        st.markdown('<p class="sidebar-h">Map layers</p>', unsafe_allow_html=True)
-        surge_mode = st.radio("Demand overlay", OVERLAY_OPTS, index=0)
+        st.markdown('<p class="sb-h">Map</p>', unsafe_allow_html=True)
+        surge_mode = st.radio("Overlay", OVERLAY_OPTS, index=0)
         click_mode = st.radio("Map click sets", ["Pickup", "Drop-off"], horizontal=True)
         show_hubs = st.checkbox("Hub locations", value=False)
-        show_path = st.checkbox("Active route", value=True)
+        show_path = st.checkbox("Route", value=True)
         basemap = st.selectbox("Basemap", list(TILES.keys()), index=0)
         zoom_mode = st.radio("Zoom", ["Fit route", "Urban harbour", "Full HK"], index=0)
 
@@ -539,17 +486,12 @@ def main() -> None:
     speed_choice = choose_edges_for_clock(clock_t)
 
     st.markdown(
-        f"""
-<div class="mi-top">
-  <p class="mi-brand">HK Mobility Intelligence</p>
-  <div class="mi-meta">
-    <span class="mi-chip ok">● Simulated ops</span>
-    <span class="mi-chip">Clock {clock_txt}</span>
-    <span class="mi-chip {"ok" if speed_choice.has_matching_slot else "warn"}">{speed_choice.label[:56]}</span>
-  </div>
-</div>
-<div class="mi-badge"><strong>Real:</strong> roads, speeds, districts, fleet totals · <strong>Simulated:</strong> requests, drivers, surge</div>
-        """,
+        theme.header_html(
+            clock_txt=clock.strftime("%Y-%m-%d %H:%M"),
+            speed_label=speed_choice.label,
+            rows=len(history),
+            districts=int(history["district"].nunique()) if not history.empty else 0,
+        ),
         unsafe_allow_html=True,
     )
 
@@ -557,7 +499,6 @@ def main() -> None:
     o_lon = float(st.session_state.o_lon)
     d_lat = float(st.session_state.d_lat)
     d_lon = float(st.session_state.d_lon)
-
     for which, lon, lat in (("origin", o_lon, o_lat), ("destination", d_lon, d_lat)):
         if not in_hk(lon, lat):
             st.warning(f"{which.capitalize()} is outside Hong Kong bounds.")
@@ -569,45 +510,36 @@ def main() -> None:
     if d_snap.snap_m > SNAP_WARN_M:
         st.warning(f"Destination snap {d_snap.snap_m:.0f} m (> {SNAP_WARN_M:.0f} m).")
 
+    ff_weights = get_weights(str(freeflow_edges_path().resolve()))
+    ff_coords, ff_seconds = road.route(ff_weights, o_snap.node_id, d_snap.node_id)
+    ff_min = ff_seconds / 60.0 if ff_coords else None
     if speed_choice.has_matching_slot and speed_choice.path is not None:
-        G_live, _ = get_route_graph_for_path(str(Path(speed_choice.path).resolve()), 9)
-        path_coords, path_seconds = shortest_path_coords(G_live, xy, o_snap.node_id, d_snap.node_id)
+        slot_weights = get_weights(str(Path(speed_choice.path).resolve()))
+        path_coords, path_seconds = road.route(slot_weights, o_snap.node_id, d_snap.node_id)
         eta_min = path_seconds / 60.0 if path_coords else None
-        _, ff_seconds = shortest_path_coords(G_ff, xy, o_snap.node_id, d_snap.node_id)
-        ff_min = ff_seconds / 60.0 if ff_seconds else None
-        slower = None
-        if eta_min and ff_min and ff_min > 0.2:
-            slower = (eta_min / ff_min - 1.0) * 100.0
+        slower = (eta_min / ff_min - 1.0) * 100.0 if eta_min and ff_min and ff_min > 0.2 else None
     else:
-        # No matching-time speeds → free-flow path only; hide vs-free-flow delta.
-        path_coords, path_seconds = shortest_path_coords(G_ff, xy, o_snap.node_id, d_snap.node_id)
-        eta_min = path_seconds / 60.0 if path_coords else None
-        ff_min = eta_min
-        slower = None
-        st.info("no matching-time speeds — showing free-flow ETA; vs-free-flow hidden.")
+        # No matching-time speeds: free-flow path only; hide the vs-free-flow delta.
+        path_coords, eta_min, slower = ff_coords, ff_min, None
 
     km = path_length_km(path_coords) if path_coords else None
     official_eta = get_official_eta(o_lat, o_lon, d_lat, d_lon)
     if official_eta.available and official_eta.eta_minutes is not None:
-        displayed_eta_min = official_eta.eta_minutes
-        eta_label = "Official current ETA"
-        eta_help = (
-            "Current point-to-point traffic ETA from Hong Kong Transport Department "
-            "TDAS. The mapped path and distance still come from this project's own "
-            "shortest-path algorithm."
+        hero_min = official_eta.eta_minutes
+        avg = official_eta.average_speed_kph
+        hero_src = (
+            "Official TD current ETA (TDAS, 5-min feed"
+            + (f", reported average {avg:.0f} km/h" if avg is not None else "")
+            + "). Route + distance: our shortest path. The sim clock does not apply."
         )
-        displayed_slower = (
-            (displayed_eta_min / ff_min - 1.0) * 100.0 if ff_min and ff_min > 0.2 else None
-        )
+        hero_slower = (hero_min / ff_min - 1.0) * 100.0 if ff_min and ff_min > 0.2 else None
     else:
-        displayed_eta_min = eta_min
-        eta_label = "Model ETA (fallback)"
-        eta_help = (
-            "Official TDAS is unavailable. This fallback uses the project's OSM "
-            "shortest path and selected archived speed slot; it is not an official "
-            "or navigation-grade ETA."
+        hero_min = eta_min
+        hero_src = (
+            f"Model ETA: shortest path on {speed_choice.label}. "
+            f"Official TDAS unavailable ({official_eta.error})."
         )
-        displayed_slower = slower
+        hero_slower = slower
 
     dist_s = raw_ratio = None
     if not district_surge.empty:
@@ -616,162 +548,150 @@ def main() -> None:
             dist_s = float(row.iloc[0]["smoothed_surge"])
             if "raw_ratio" in row.columns:
                 raw_ratio = float(row.iloc[0]["raw_ratio"])
+    hub_eta = matrix.get((o_snap.hub_id, d_snap.hub_id))
+    hub_eta_min = hub_eta / 60.0 if hub_eta is not None else None
 
-    # 4 KPI cards
-    k1, k2, k3, k4 = st.columns([1, 1, 1.35, 1], gap="medium")
-    k1.metric(
-        eta_label,
-        f"{displayed_eta_min:.1f} min" if displayed_eta_min else "—",
-        help=eta_help,
-    )
-    if official_eta.available or speed_choice.has_matching_slot:
-        k2.metric(
-            "vs OSM free-flow",
-            f"{displayed_slower:+.0f}%" if displayed_slower is not None else "—",
-        )
-    else:
-        k2.metric("vs OSM free-flow", "—", help="Hidden: no matching-time speeds")
-    surge_label = f"{dist_s:.2f}×" if dist_s is not None else "—"
-    k3.metric(
-        "District surge",
-        surge_label,
-        delta=f"raw ratio {raw_ratio:.2f}" if raw_ratio is not None else None,
-        delta_color="off",
-    )
-    k4.metric("Distance", f"{km:.2f} km" if km else "—")
-    eta_validation = ""
-    if JTI_CSV.exists():
-        _jti = pd.read_csv(JTI_CSV)
-        if "abs_err_live" in _jti.columns and len(_jti):
-            eta_validation = (
-                f" · sparse JTI validation MAE {_jti['abs_err_live'].mean():.2f} min "
-                f"(n={len(_jti)})"
-            )
-    if official_eta.available:
-        official_detail = "HK TDAS current traffic (updated every 5 min)"
-        if official_eta.average_speed_kph is not None:
-            official_detail += f" · reported average {official_eta.average_speed_kph:.0f} km/h"
-        route_distance = f"{km:.2f} km" if km is not None else "unavailable distance"
-        st.caption(
-            f"ETA: {official_detail}. Route line and {route_distance}: this "
-            f"project's OSM shortest path using {speed_choice.label}. "
-            "The simulated clock does not apply to the official current ETA."
-        )
-    else:
-        st.caption(
-            f"Official HK TDAS ETA unavailable ({official_eta.error}); showing a clearly "
-            f"labelled model fallback from {speed_choice.label}{eta_validation}. "
-            "Research estimate, not turn-by-turn navigation."
-        )
+    # Map (8 of 12 columns) and readout (4 of 12).
+    map_col, ro_col = st.columns([8, 4], gap="large")
 
-    with st.expander("Advanced — snap / hub", expanded=False):
-        hub_eta = matrix.get((o_snap.hub_id, d_snap.hub_id))
-        hub_eta_min = hub_eta / 60.0 if hub_eta is not None else None
+    with ro_col:
+        hero = f"{hero_min:.1f}<small>min</small>" if hero_min else "&mdash;"
+        rows = [
+            ("vs free-flow", _fmt(hero_slower, "+.0f", "%"), False),
+            ("Free-flow ETA", _fmt(ff_min, ".1f", " min"), False),
+            ("Distance", _fmt(km, ".2f", " km"), False),
+            ("Hub-matrix ETA", _fmt(hub_eta_min, ".1f", " min"), False),
+            (f"Surge &middot; {o_snap.district}", _fmt(dist_s, ".2f", "&times;"), True),
+            ("Requests / idle", _fmt(raw_ratio, ".2f"), False),
+            ("Pickup", f"{o_snap.district} &middot; snap {o_snap.snap_m:.0f} m", False),
+            ("Drop-off", f"{d_snap.district} &middot; snap {d_snap.snap_m:.0f} m", False),
+        ]
         st.markdown(
-            f"Origin **{o_snap.district}** · snap {o_snap.snap_m:.0f} m · hub {o_snap.hub_id}  \n"
-            f"Destination **{d_snap.district}** · snap {d_snap.snap_m:.0f} m · hub {d_snap.hub_id}  \n"
-            f"Archived street-model ETA · {f'{eta_min:.1f} min' if eta_min is not None else '—'}  \n"
-            f"Hub-matrix ETA · {f'{hub_eta_min:.1f} min' if hub_eta_min is not None else '—'}  \n"
-            f"OD source · `{st.session_state.get('od_source', '—')}`"
+            f"""
+<div class="ro-k">Trip ETA &middot; {clock_txt}</div>
+<div class="ro-hero">{hero}</div>
+<div class="ro-src">{hero_src}</div>
+{_readout_html(rows)}
+<div class="ro-note"><b>Real:</b> road graph (96k junctions), TD sensor speeds, districts.
+<b>Simulated:</b> riders, drivers, surge. Surge is the district EMA at the sim clock.</div>
+""",
+            unsafe_allow_html=True,
         )
+        with st.expander("Trip details", expanded=False):
+            st.markdown(
+                f"Pickup hub `{o_snap.hub_id}` &middot; drop-off hub `{d_snap.hub_id}`  \n"
+                f"Street-model ETA `{_fmt(eta_min, '.1f', ' min')}`  \n"
+                f"OD source `{st.session_state.get('od_source', '—')}`",
+                unsafe_allow_html=True,
+            )
 
-    # Map
-    try:
-        import branca.colormap as cm
-        import folium
-        from streamlit_folium import st_folium
-    except ImportError as e:
-        st.error(f"Map deps missing: {e}")
-        return
+    with map_col:
+        try:
+            import branca.colormap as cm
+            import folium
+            from streamlit_folium import st_folium
+        except ImportError as e:
+            st.error(f"Map deps missing: {e}")
+            return
 
-    tile = TILES[basemap]
-    m = folium.Map(location=[22.30, 114.18], zoom_start=12, tiles=None, control_scale=True)
-    folium.TileLayer(
-        tiles=tile["url"], attr=tile["attr"], name=basemap, max_zoom=19, control=False
-    ).add_to(m)
-
-    if surge_mode == "District choropleth" and GEOJSON.exists() and not district_surge.empty:
-        surge_map = {
-            str(r.district): float(r.smoothed_surge) for r in district_surge.itertuples(index=False)
-        }
-        geo = json.loads(GEOJSON.read_text())
-        for feat in geo["features"]:
-            dname = feat["properties"].get("dc_eng")
-            feat["properties"]["smoothed_surge"] = round(float(surge_map.get(dname, 1.0)), 3)
-        colormap = cm.LinearColormap(
-            ["#fff7ed", "#fdba74", "#ea580c", "#9a3412"], vmin=MAP_VMIN, vmax=MAP_VMAX
-        )
-
-        def style_fn(feature: dict) -> dict:
-            val = feature["properties"].get("smoothed_surge", 1.0)
-            return {
-                "fillColor": colormap(val),
-                "color": "#64748b",
-                "weight": 1.0,
-                "fillOpacity": 0.55,
-            }
-
-        folium.GeoJson(
-            geo,
-            style_function=style_fn,
-            name="District choropleth",
-            tooltip=folium.GeoJsonTooltip(
-                fields=["dc_eng", "smoothed_surge"], aliases=["district", "surge ×"]
-            ),
+        tile = TILES[basemap]
+        m = folium.Map(location=[22.30, 114.18], zoom_start=12, tiles=None, control_scale=True)
+        m.get_root().header.add_child(folium.Element(MAP_CSS))
+        folium.TileLayer(
+            tiles=tile["url"], attr=tile["attr"], name=basemap, max_zoom=19, control=False
         ).add_to(m)
-        _add_bottom_left_legend(
-            m,
-            title="District surge (1.0–2.0)",
-            vmin=MAP_VMIN,
-            vmax=MAP_VMAX,
-            colors=["#fff7ed", "#fdba74", "#ea580c", "#9a3412"],
-        )
-    elif surge_mode.startswith("Fine") and not grid_100.empty:
-        add_fine_grid_layer(m, grid_100, folium, cm)
 
-    if show_hubs:
-        for r in hubs.itertuples(index=False):
-            folium.CircleMarker(
-                [r.y, r.x],
-                radius=3,
-                color="#2563eb",
-                fill=True,
-                fill_opacity=0.75,
-                tooltip=f"Hub {r.hub_id}",
+        if surge_mode == "District choropleth" and GEOJSON.exists() and not district_surge.empty:
+            surge_map = {
+                str(r.district): float(r.smoothed_surge)
+                for r in district_surge.itertuples(index=False)
+            }
+            geo = json.loads(GEOJSON.read_text())
+            for feat in geo["features"]:
+                dname = feat["properties"].get("dc_eng")
+                feat["properties"]["smoothed_surge"] = round(float(surge_map.get(dname, 1.0)), 3)
+            colormap = cm.LinearColormap(theme.GOLD_RAMP, vmin=MAP_VMIN, vmax=MAP_VMAX)
+
+            def style_fn(feature: dict) -> dict:
+                val = feature["properties"].get("smoothed_surge", 1.0)
+                return {
+                    "fillColor": colormap(val),
+                    "color": theme.MUTED,
+                    "weight": 0.8,
+                    "fillOpacity": 0.55,
+                }
+
+            folium.GeoJson(
+                geo,
+                style_function=style_fn,
+                name="District choropleth",
+                tooltip=folium.GeoJsonTooltip(
+                    fields=["dc_eng", "smoothed_surge"], aliases=["district", "surge ×"]
+                ),
             ).add_to(m)
+            _add_scale_legend(
+                m,
+                title=f"District surge · {clock_txt}",
+                vmin=MAP_VMIN,
+                vmax=MAP_VMAX,
+                colors=theme.GOLD_RAMP,
+            )
+        elif surge_mode.startswith("Fine") and not grid_100.empty:
+            add_fine_grid_layer(m, grid_100, folium, cm)
 
-    if show_path and path_coords and len(path_coords) >= 2:
-        folium.PolyLine(path_coords, color="#2563eb", weight=5, opacity=0.95).add_to(m)
+        if show_hubs:
+            for r in hubs.itertuples(index=False):
+                folium.CircleMarker(
+                    [r.y, r.x],
+                    radius=3,
+                    color=theme.INK,
+                    weight=1,
+                    fill=True,
+                    fill_color=theme.PAPER,
+                    fill_opacity=1,
+                    tooltip=f"Hub {r.hub_id} · {r.district}",
+                ).add_to(m)
 
-    folium.CircleMarker(
-        [o_snap.lat, o_snap.lon],
-        radius=8,
-        color="#15803d",
-        fill=True,
-        fill_color="#22c55e",
-        fill_opacity=1,
-        tooltip="Pickup",
-    ).add_to(m)
-    folium.CircleMarker(
-        [d_snap.lat, d_snap.lon],
-        radius=8,
-        color="#b91c1c",
-        fill=True,
-        fill_color="#ef4444",
-        fill_opacity=1,
-        tooltip="Drop-off",
-    ).add_to(m)
+        if show_path and path_coords and len(path_coords) >= 2:
+            folium.PolyLine(path_coords, color=theme.PAPER, weight=8, opacity=1).add_to(m)
+            folium.PolyLine(path_coords, color=theme.NAVY, weight=4, opacity=1).add_to(m)
 
-    if zoom_mode == "Fit route" and path_coords:
-        lats = [c[0] for c in path_coords]
-        lons = [c[1] for c in path_coords]
-        m.fit_bounds([[min(lats), min(lons)], [max(lats), max(lons)]], padding=(32, 32))
-    elif zoom_mode == "Full HK":
-        m.fit_bounds(HK_BOUNDS)
-    else:
-        m.fit_bounds(URBAN_BOUNDS)
+        folium.CircleMarker(
+            [o_snap.lat, o_snap.lon],
+            radius=7,
+            color=theme.PAPER,
+            weight=2,
+            fill=True,
+            fill_color=theme.INK,
+            fill_opacity=1,
+            tooltip=f"Pickup · {o_snap.district}",
+        ).add_to(m)
+        folium.CircleMarker(
+            [d_snap.lat, d_snap.lon],
+            radius=7,
+            color=theme.INK,
+            weight=3,
+            fill=True,
+            fill_color=theme.PAPER,
+            fill_opacity=1,
+            tooltip=f"Drop-off · {d_snap.district}",
+        ).add_to(m)
 
-    map_state = st_folium(m, width=None, height=560, returned_objects=["last_clicked"])
+        if zoom_mode == "Fit route" and path_coords:
+            lats = [c[0] for c in path_coords]
+            lons = [c[1] for c in path_coords]
+            m.fit_bounds([[min(lats), min(lons)], [max(lats), max(lons)]], padding=(40, 40))
+        elif zoom_mode == "Full HK":
+            m.fit_bounds(HK_BOUNDS)
+        else:
+            m.fit_bounds(URBAN_BOUNDS)
+
+        map_state = st_folium(m, width=None, height=600, returned_objects=["last_clicked"])
+        st.caption(
+            "Filled dot = pickup, ring = drop-off. District colour = simulated surge "
+            "(fixed 1.0–2.0× scale). Fine grid = visual estimate only. Click to set "
+            f"{click_mode.lower()}."
+        )
     if map_state and map_state.get("last_clicked"):
         lc = map_state["last_clicked"]
         lat_c, lon_c = float(lc["lat"]), float(lc["lng"])
@@ -787,12 +707,6 @@ def main() -> None:
             }
             st.rerun()
 
-    st.caption(
-        "District overlay = simulated surge (fixed colour scale 1.0–2.0). "
-        "Fine grid = visual estimate only. Click map to set pickup/drop-off."
-    )
-
-    # Charts
     series = pd.DataFrame()
     if not history.empty:
         series = history.loc[history["district"] == o_snap.district].copy()
@@ -801,91 +715,99 @@ def main() -> None:
             series = series.sort_values("window_start")
 
     t1, t2, t3, t4, t5, t6, t7 = st.tabs(
-        [
-            "Demand & Supply",
-            "Trip Performance",
-            "District Analytics",
-            "Sensitivity",
-            "System",
-            "Experiments",
-            "Data & assumptions",
-        ]
+        ["Demand", "Routing", "Districts", "Calibration", "System", "Experiments", "Data"]
     )
     with t1:
         if series.empty:
-            st.info("No surge history — run `python -m pipelines.run_sim_surge_offline`.")
+            st.info("No surge history: run `make sim-offline`.")
         else:
-            c_a, c_b = st.columns(2, gap="large")
+            window_min = _window_minutes(series)
+            c_a, c_b = st.columns([7, 5], gap="large")
             with c_a:
-                chart_demand_surge_over_time(
-                    series, district=o_snap.district, current_time=str(clock), height=400
+                st.markdown(
+                    f'<div class="sec">Surge &middot; {o_snap.district}</div>',
+                    unsafe_allow_html=True,
                 )
-                st.caption(
-                    f"{o_snap.district} · raw ratio (log) + capped EMA surge. "
-                    "Vertical line = clock."
-                )
+                chart_surge_over_time(series, current_time=str(clock), height=300)
+                st.caption("Smoothed (EMA) surge per window. Vertical rule = sim clock.")
             with c_b:
-                chart_supply_vs_demand(series, district=o_snap.district, height=400)
-                st.caption(f"{o_snap.district} · idle drivers = 15-minute rolling mean.")
+                st.markdown(
+                    f'<div class="sec">Requests vs idle drivers &middot; {o_snap.district}</div>',
+                    unsafe_allow_html=True,
+                )
+                chart_supply_vs_demand(series, height=300)
+                st.caption(
+                    f"Per {window_min}-min window. Idle drivers as a "
+                    f"{3 * window_min}-min rolling mean."
+                )
         if not history.empty:
-            chart_district_heatmap(history, metric="smoothed_surge", height=480)
-            st.caption("Districts ordered by region (Island → Kowloon → NT).")
+            st.markdown(
+                '<div class="sec">Mean surge by district and hour</div>', unsafe_allow_html=True
+            )
+            chart_district_heatmap(history, metric="smoothed_surge", height=470)
+            st.caption("Districts ordered Island → Kowloon → New Territories.")
 
     with t2:
-        st.caption("Street ETA uses the 15-min historical speed slot nearest the clock.")
-        p1, p2 = st.columns(2)
-        p1.metric("Live / slot ETA", f"{eta_min:.1f} min" if eta_min else "—")
-        p2.metric("Free-flow ETA", f"{ff_min:.1f} min" if ff_min else "—")
+        st.markdown('<div class="sec">This trip</div>', unsafe_allow_html=True)
+        st.markdown(
+            _readout_html(
+                [
+                    ("Time-of-day ETA (speed slot)", _fmt(eta_min, ".1f", " min"), False),
+                    ("Free-flow ETA", _fmt(ff_min, ".1f", " min"), False),
+                    ("Hub-matrix ETA", _fmt(hub_eta_min, ".1f", " min"), False),
+                ]
+            ),
+            unsafe_allow_html=True,
+        )
         eta_df = load_eta_by_origin_district()
         if not eta_df.empty:
+            st.markdown(
+                '<div class="sec">Exact trip time by origin district</div>',
+                unsafe_allow_html=True,
+            )
             chart_eta_boxplots(eta_df, height=400)
-            st.caption("Exact Dijkstra minutes by origin district (hub-approx sample).")
+            st.caption("Exact Dijkstra minutes, hub-approximation sample (n=200).")
         if HUB_ETA_BINS.exists():
-            st.markdown("**Hub ETA error by trip-distance bin**")
+            st.markdown(
+                '<div class="sec">Hub ETA error by trip distance</div>', unsafe_allow_html=True
+            )
             st.dataframe(pd.read_csv(HUB_ETA_BINS), use_container_width=True, hide_index=True)
             st.caption(
-                "Last-mile hub correction was removed — it raised MAE (143 s → ~447 s); see README."
+                "A last-mile hub correction was tested and removed: it raised MAE 143 s → ~447 s."
             )
         if JTI_CSV.exists():
             jti = pd.read_csv(JTI_CSV)
             st.caption(
-                f"JTI check · MAE live={jti['abs_err_live'].mean():.2f} min · "
-                f"hub={jti['abs_err_hub'].mean():.2f} min · n={len(jti)}"
+                f"TD Journey Time Indicator check: MAE live {jti['abs_err_live'].mean():.2f} min, "
+                f"hub {jti['abs_err_hub'].mean():.2f} min, n={len(jti)}."
             )
 
     with t3:
         if not district_surge.empty:
             cols = [
                 c
-                for c in [
-                    "district",
-                    "smoothed_surge",
-                    "raw_ratio",
-                    "n_requests",
-                    "n_idle",
-                ]
+                for c in ["district", "smoothed_surge", "raw_ratio", "n_requests", "n_idle"]
                 if c in district_surge.columns
             ]
+            st.markdown(f'<div class="sec">Districts at {clock_txt}</div>', unsafe_allow_html=True)
             show = district_surge[cols].sort_values("smoothed_surge", ascending=False)
             st.dataframe(show, use_container_width=True, hide_index=True)
-            st.caption(f"Snapshot at {clock_txt} — surge and raw ratio side by side.")
         if REFRESH_LOG.exists():
-            st.markdown("**Hub-matrix refresh log**")
+            st.markdown('<div class="sec">Hub-matrix refresh log</div>', unsafe_allow_html=True)
             st.dataframe(pd.read_csv(REFRESH_LOG), use_container_width=True, hide_index=True)
 
     with t4:
         if SENSITIVITY.exists():
             sens = pd.read_csv(SENSITIVITY)
+            st.markdown(
+                '<div class="sec">Peak surge: fleet scale × demand scale</div>',
+                unsafe_allow_html=True,
+            )
             if "fleet_scale" in sens.columns:
-                chart_sensitivity_heatmap(sens, metric="peak_surge", height=300)
-                st.caption(
-                    "Peak surge — fleet_scale × demand_scale (evidence; not retuned for looks)."
-                )
-                st.dataframe(sens, use_container_width=True, hide_index=True)
-            else:
-                st.dataframe(sens.head(20), use_container_width=True, hide_index=True)
+                chart_sensitivity_heatmap(sens, metric="peak_surge", height=320)
+            st.dataframe(sens, use_container_width=True, hide_index=True)
         if CALIB_BEST.exists():
-            st.markdown("**Calibration best**")
+            st.markdown('<div class="sec">Selected calibration</div>', unsafe_allow_html=True)
             st.json(json.loads(CALIB_BEST.read_text()))
 
     with t5:
@@ -896,6 +818,14 @@ def main() -> None:
 
     with t7:
         render_data_assumptions_tab()
+
+
+def _window_minutes(series: pd.DataFrame) -> int:
+    """Surge window length in minutes, from the history's window bounds."""
+    if {"window_start", "window_end"}.issubset(series.columns) and len(series):
+        span = pd.to_datetime(series["window_end"]) - pd.to_datetime(series["window_start"])
+        return max(1, int(round(span.dt.total_seconds().median() / 60)))
+    return 5
 
 
 if __name__ == "__main__":

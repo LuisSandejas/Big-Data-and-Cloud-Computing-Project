@@ -1,9 +1,12 @@
 [theme]
 base = "light"
-primaryColor = "#2563eb"
-backgroundColor = "#f5f7fa"
-secondaryBackgroundColor = "#ffffff"
-textColor = "#15202b"
+# Controls in ink; gold is reserved for surge data (see app/theme.py).
+primaryColor = "#0d1520"
+backgroundColor = "#fafaf7"
+secondaryBackgroundColor = "#f1f0eb"
+textColor = "#0d1520"
+borderColor = "#d9d8d2"
+baseRadius = "none"
 font = "sans serif"
 
 [server]
