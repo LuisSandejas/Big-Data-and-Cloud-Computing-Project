@@ -92,10 +92,18 @@ scorer. Results: `results/streaming_e2e_check.csv`.
   checkpoint): 120/120 identical; the EMA continues from `ema_state.json`.
 - Before the EMA-order and EMA-state fixes, the same checks got 119/120
   smoothed values wrong.
-- Idle drivers are counted with `approx_count_distinct` in the stream and
-  exactly offline; they agree on this log but may differ at large counts.
+- Idle drivers are counted exactly in both paths (`collect_set` in the
+  stream; it used `approx_count_distinct` before).
 - Append mode only emits a window once the watermark (10 min) passes it, so
   the last windows of a replay need later events to be emitted.
+
+Full simulated day: after `run_phase0_sim_day.sh` has taken the Kafka path,
+`experiments.compare_stream_vs_offline` reruns the offline scorer with the same
+config and seed and compares every district-window with the stream output in
+`data/streaming/surge_out_phase0`. Results: `results/stream_vs_offline.csv`
+(not run yet). Request and idle counts must be identical and smoothed surge
+equal up to floating-point noise (`--tolerance`, default 1e-9). Windows after the stream's last emitted window (the final
+watermark span of the day) are reported separately, not as mismatches.
 
 ## Streaming performance
 

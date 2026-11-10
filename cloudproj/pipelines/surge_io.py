@@ -12,6 +12,7 @@ via allow_test_fixture=True (tests only).
 
 from __future__ import annotations
 
+from datetime import datetime, tzinfo
 from pathlib import Path
 
 import pandas as pd
@@ -22,6 +23,21 @@ SURGE_PARQUET = ROOT / "data/streaming/surge_out"
 SURGE_CSV = ROOT / "results/surge_python_demo.csv"
 SURGE_OFFLINE = ROOT / "results/surge_offline_demo.csv"
 TEST_FIXTURE = ROOT / "results/fixtures/surge_all18_seed_TEST_ONLY.csv"
+
+
+def as_utc(values: pd.Series, local_tz: tzinfo | None = None) -> pd.Series:
+    """Timestamps from surge outputs as UTC instants.
+
+    The stream's batch files hold naive timestamps (``window_start``,
+    ``last_produced_at``) because Spark returns datetimes in the local time zone
+    of the machine that ran it; those are read in ``local_tz`` (default: this
+    machine's zone). Values with an offset, such as ``published_at``, are
+    converted as they are.
+    """
+    ts = pd.to_datetime(values)
+    if ts.dt.tz is None:
+        ts = ts.dt.tz_localize(local_tz or datetime.now().astimezone().tzinfo)
+    return ts.dt.tz_convert("UTC")
 
 
 def _ensure_cols(df: pd.DataFrame) -> pd.DataFrame:
