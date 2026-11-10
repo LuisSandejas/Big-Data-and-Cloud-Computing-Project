@@ -1,16 +1,16 @@
 {
   "note": "exact hit",
-  "fleet_scale": 0.5,
-  "demand_scale": 0.6,
-  "window_seconds": 600,
+  "fleet_scale": 0.4,
+  "demand_scale": 0.3,
+  "window_seconds": 900,
   "prior_a": 0.0,
   "prior_b": 0.0,
   "metrics": {
-    "before_offpeak_mean_surge": 1.035869644882121,
-    "before_busy5_rush_share_ratio_ge1": 0.2033898305084746,
-    "before_share_windows_surge_gt_1_2": 0.05454545454545454,
-    "before_peak_surge": 1.8002507653251074,
-    "before_n_windows": 48
+    "before_offpeak_mean_surge": 1.0206131144974908,
+    "before_busy5_rush_share_ratio_ge1": 0.2708333333333333,
+    "before_share_windows_surge_gt_1_2": 0.05006031363088058,
+    "before_peak_surge": 1.7355520000000002,
+    "before_n_windows": 96
   },
-  "driver_util_ontrip_share": 0.6401666666666667
+  "driver_util_ontrip_share": 0.5808333333333333
 }

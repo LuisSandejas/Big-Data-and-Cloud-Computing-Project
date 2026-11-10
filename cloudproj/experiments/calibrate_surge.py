@@ -156,11 +156,19 @@ def utilisation_at_peak(requests: list, idles: list, cfg: dict) -> tuple[float, 
     return float(max(0.0, min(1.0, util))), peak_start.isoformat()
 
 
-def run_grid(base: dict, *, duration_hours: float, prior_a: float, prior_b: float) -> pd.DataFrame:
+def run_grid(
+    base: dict,
+    *,
+    duration_hours: float,
+    prior_a: float,
+    prior_b: float,
+    fleet_scales: list[float] | None = None,
+    demand_scales: list[float] | None = None,
+) -> pd.DataFrame:
     """Run the offline sim over the fleet x demand scale grid; one row per cell."""
     rows = []
-    for fs in FLEET_SCALES:
-        for ds in DEMAND_SCALES:
+    for fs in fleet_scales or FLEET_SCALES:
+        for ds in demand_scales or DEMAND_SCALES:
             cfg = copy.deepcopy(base)
             cfg["simulation"]["fleet_scale"] = fs
             cfg["simulation"]["demand_scale"] = ds
@@ -234,10 +242,17 @@ def main() -> None:
     ap.add_argument("--duration-hours", type=float, default=12.0)
     ap.add_argument("--prior-a", type=float, default=0.0)
     ap.add_argument("--prior-b", type=float, default=0.0)
+    ap.add_argument("--fleet-scales", type=float, nargs="+", default=FLEET_SCALES)
+    ap.add_argument("--demand-scales", type=float, nargs="+", default=DEMAND_SCALES)
     ap.add_argument(
         "--try-prior-if-noisy",
         action="store_true",
         help="If no grid point hits targets, retry best candidate with a=1,b=1",
+    )
+    ap.add_argument(
+        "--fresh",
+        action="store_true",
+        help="rewrite the results CSV from this run instead of appending",
     )
     args = ap.parse_args()
     base = load_config(args.config)
@@ -246,13 +261,22 @@ def main() -> None:
         duration_hours=args.duration_hours,
         prior_a=args.prior_a,
         prior_b=args.prior_b,
+        fleet_scales=args.fleet_scales,
+        demand_scales=args.demand_scales,
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)
 
     hits = pdf.loc[pdf["hit_target"] == True]  # noqa: E712
     if hits.empty and args.try_prior_if_noisy:
         print("No hit without prior — retrying with a=1,b=1 on full grid…", flush=True)
-        pdf2 = run_grid(base, duration_hours=args.duration_hours, prior_a=1.0, prior_b=1.0)
+        pdf2 = run_grid(
+            base,
+            duration_hours=args.duration_hours,
+            prior_a=1.0,
+            prior_b=1.0,
+            fleet_scales=args.fleet_scales,
+            demand_scales=args.demand_scales,
+        )
         pdf = pd.concat([pdf, pdf2], ignore_index=True)
         hits = pdf.loc[
             (pdf.get("hit_target_after_prior") == True) | (pdf["hit_target"] == True)  # noqa: E712
@@ -287,6 +311,8 @@ def main() -> None:
         "driver_util_ontrip_share": float(best.get("driver_util_ontrip_share") or 0),
     }
     OUT_BEST.write_text(json.dumps(best_out, indent=2, default=str))
+    if args.fresh and OUT.exists():
+        OUT.unlink()  # rewrite from this run; previous rows stay in git history
     for row in pdf.to_dict(orient="records"):
         append_csv_row(OUT, row)
     print(f"appended {OUT} rows={len(pdf)} best → {OUT_BEST}", flush=True)

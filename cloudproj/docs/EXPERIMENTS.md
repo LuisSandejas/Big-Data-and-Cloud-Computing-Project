@@ -32,6 +32,38 @@ legacy naive/frontier modes on the older Island + Kowloon graph (BF reached
 21,176 nodes). The current graph is full Hong Kong, so rerun
 `experiments.run_bf_eval` / `experiments.run_bf_batch_eval` before quoting them.
 
+## Demand calibration and surge calibration
+
+- Hourly demand: `make demand-profile` on 511 archived rawSpeedVol snapshots
+  (2026-10-28 to 11-03). Weekday mean volume per active lane, 24-36 periods per
+  hour. Peaks at 08:00 (1.63x the daily mean) and 17:00 (1.60x), 1.2-1.35x
+  through midday, 0.18x at 03:00. The previous hand-tuned curve dipped to ~0.65
+  at midday and peaked at 2.6x its mean. Limitation: road traffic on strategic
+  roads is a proxy for ride demand.
+- Surge calibration (`experiments.calibrate_surge --duration-hours 24 --fresh`):
+  126 cells, two exact hits, both with 15-min windows; the first is used
+  (fleet 0.4, demand 0.3). Off-peak mean surge 1.02; busiest-5 districts at
+  rush: requests/idle >= 1 in 27% of windows; 5.0% of windows above 1.2x (lower
+  edge of the 5-15% target); peak on-trip utilisation 58%.
+- EMA (`surge_ema_param_grid.csv`, scored from raw events): alpha 0.4 cuts
+  step oscillation ~3x at 5, 10 and 15-min windows.
+
+## Simulator performance
+
+`experiments.sim_workload_bench`: 0.39-1.02 M events/s offline for fleets of
+80-4,000 taxis (`results/sim_workload_bench.csv`). A simulated day runs in
+~1.6 s (was ~6 s before vectorised matching; same output).
+
+## JTI validation: known weakness
+
+`experiments.jti_compare` snaps each JTI location to the nearest hub (up to
+3.5 km away) and routes hub to hub, so most of the error is hub snapping. The
+anchor coordinates in `data/static/jti_anchors.csv` are hand-placed; official
+JTI board coordinates are not in the repo (the old `data/static/jti_locations.json`
+was an HTTP 403 error page; now `results/archive/jti_locations_http403_error_page.html`). The TD archive keeps ~1,000 JTI versions per day, so a
+node-snapped, time-of-day comparison is possible once official coordinates
+are available.
+
 ## Validation
 
 Coverage limits are noted per result.
@@ -39,7 +71,9 @@ Coverage limits are noted per result.
 - JTI comparison: `results/jti_metrics_summary.csv` (27 pairs, one daypart;
   correlation near zero)
 - Detector leave-one-out: `results/live_speed_loo_summary.csv`
-- Hub approximation: `results/hub_approx_error.csv` (n=200)
+- Hub approximation: `results/hub_approx_error.csv` (n=200; MAE 163.6 s). The earlier
+  152.4 s was computed against an older hub matrix (`hub_matrix_nx.parquet`, up to
+  1,190 s different per pair); the current number uses the matrix the simulator uses.
 - Fleet/demand sensitivity: `results/surge_sensitivity.csv`
 - Window/k/EMA grid: `results/surge_ema_param_grid.csv`
 - EMA ablation: `results/surge_ema_ablation.csv`

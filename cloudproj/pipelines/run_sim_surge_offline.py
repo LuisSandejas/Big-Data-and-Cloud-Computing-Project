@@ -25,6 +25,7 @@ from pipelines.config import load_config
 from pipelines.experiment_log import append_experiment_row
 from pipelines.simulator import (
     assign_idle_drivers,
+    count_zone_blocked,
     emit_request,
     expected_requests,
     load_sim_inputs,
@@ -32,7 +33,6 @@ from pipelines.simulator import (
     update_drivers,
 )
 from pipelines.surge_stream import compute_surge, ema
-from pipelines.taxi_zones import can_serve
 
 
 class _DummyProducer:
@@ -94,15 +94,7 @@ def run_sim_collect(cfg: dict, *, max_speed: bool = True) -> tuple[list, list, d
 
         update_drivers(state, sim_t)
         before_open = len(open_requests)
-        idle_now = [d for d in state.drivers if d.state == "idle"]
-        for req in list(open_requests):
-            eligible = [
-                d
-                for d in idle_now
-                if can_serve(d.taxi_class, req["origin_district"], req.get("dest_district"))
-            ]
-            if idle_now and not eligible:
-                n_zone_blocked += 1
+        n_zone_blocked += count_zone_blocked(open_requests, state.drivers)
         assign_idle_drivers(state, open_requests, sim_t)
         n_matched += max(0, before_open - len(open_requests))
 

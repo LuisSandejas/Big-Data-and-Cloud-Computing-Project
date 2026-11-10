@@ -17,6 +17,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 from confluent_kafka import Producer
 from confluent_kafka.admin import AdminClient, NewTopic
@@ -54,6 +55,10 @@ _FALLBACK_HOURLY = {
     22: 0.45,
     23: 0.25,
 }
+
+
+# Resamples of a drop-off node that equals the pickup node (zero-length trip).
+MAX_DROPOFF_RESAMPLES = 10
 
 
 def load_hourly_profile(path: str | Path | None = None) -> dict[int, float]:
@@ -104,15 +109,15 @@ def build_neighbour_map(districts: list[str], geojson_path: Path | None) -> dict
             gdf = gpd.read_file(geojson_path)[["dc_eng", "geometry"]].copy()
             gdf["dc_eng"] = gdf["dc_eng"].astype(str)
             gdf = gdf[gdf["dc_eng"].isin(districts)]
-            for i, a in gdf.iterrows():
-                for j, b in gdf.iterrows():
-                    if i >= j:
-                        continue
-                    if a.geometry.touches(b.geometry) or a.geometry.intersects(
-                        b.geometry.buffer(1e-9)
-                    ):
-                        neighbours[a.dc_eng].append(b.dc_eng)
-                        neighbours[b.dc_eng].append(a.dc_eng)
+            names = gdf["dc_eng"].tolist()
+            geoms = gdf.geometry.tolist()
+            # Buffer each polygon once (was once per pair; buffering dominated setup).
+            buffered = [g.buffer(1e-9) for g in geoms]
+            for i in range(len(geoms)):
+                for j in range(i + 1, len(geoms)):
+                    if geoms[i].touches(geoms[j]) or geoms[i].intersects(buffered[j]):
+                        neighbours[names[i]].append(names[j])
+                        neighbours[names[j]].append(names[i])
         except Exception as e:
             print(f"neighbour geo fallback ({e})", flush=True)
     for d in districts:
@@ -170,6 +175,9 @@ class SimState:
     request_seq: int = 0
     # Hour -> demand weight; read once on the first tick (see expected_requests).
     hourly_profile: dict[int, float] | None = None
+    # Dense hub-to-hub travel table for vectorised matching (built on first use).
+    hub_pos: dict[int, int] | None = None
+    travel_table: np.ndarray | None = None
 
 
 def load_sim_inputs(cfg: dict) -> SimState:
@@ -336,8 +344,10 @@ def emit_request(state: SimState, producer: Producer, topic: str, sim_t: datetim
     if state.coordinate_mode and state.node_index is not None:
         o = state.node_index.sample_in_district(origin_d, state.rng)
         d = state.node_index.sample_in_district(dest_d, state.rng)
-        # Avoid identical pickup/dropoff nodes.
-        if o.node_id == d.node_id:
+        # Avoid identical pickup/drop-off nodes (bounded retries; was a single retry).
+        for _ in range(MAX_DROPOFF_RESAMPLES):
+            if o.node_id != d.node_id:
+                break
             d = state.node_index.sample_in_district(dest_d, state.rng)
         origin_hub, dest_hub = o.hub_id, d.hub_id
         payload = {
@@ -393,22 +403,38 @@ def assign_idle_drivers(
     open_requests: list[dict],
     sim_t: datetime,
 ) -> None:
-    """Match zone-eligible idle drivers by shortest hub travel time to pickup."""
+    """Match zone-eligible idle drivers by shortest hub travel time to pickup.
+
+    Requests are served in order; each takes the eligible idle driver with the
+    smallest hub travel time to the pickup, ties going to the driver listed
+    first (as ``min`` over the driver list would). Vectorised with numpy.
+    """
     idle = [d for d in state.drivers if d.state == "idle"]
+    if not idle:
+        return
     still_open: list[dict] = []
+    classes = sorted({d.taxi_class for d in idle})
+    cls_code = np.array([classes.index(d.taxi_class) for d in idle])
+    pos, table = _travel_table(state)
+    idle_rows = np.array([pos.get(int(d.hub), -1) for d in idle])
+    taken = np.zeros(len(idle), dtype=bool)
     for req in open_requests:
         origin_d = req["origin_district"]
         dest_d = req.get("dest_district")
-        candidates = [d for d in idle if can_serve(d.taxi_class, origin_d, dest_d)]
-        if not candidates:
+        ok_codes = [i for i, c in enumerate(classes) if can_serve(c, origin_d, dest_d)]
+        eligible = ~taken & np.isin(cls_code, ok_codes)
+        if not eligible.any():
             still_open.append(req)
             continue
         pickup_hub = int(req["origin_hub"])
-        driver = min(
-            candidates,
-            key=lambda d: travel_seconds(state, d.hub, pickup_hub),
-        )
-        idle.remove(driver)
+        col = pos.get(pickup_hub)
+        if col is not None and (idle_rows >= 0).all():
+            cost = table[idle_rows, col]
+        else:  # hub outside the matrix: same per-driver lookup as travel_seconds
+            cost = np.array([travel_seconds(state, d.hub, pickup_hub) for d in idle])
+        k = int(np.argmin(np.where(eligible, cost, np.inf)))
+        taken[k] = True
+        driver = idle[k]
         pickup_s = travel_seconds(state, driver.hub, pickup_hub)
         trip_s = travel_seconds(state, pickup_hub, int(req["dest_hub"]))
         driver.state = "to_pickup"
@@ -426,6 +452,35 @@ def assign_idle_drivers(
         driver.trip_seconds = trip_s
         driver.matched_request = req.get("request_id")
     open_requests[:] = still_open
+
+
+def _travel_table(state: SimState) -> tuple[dict[int, int], np.ndarray]:
+    """Dense ``travel_seconds`` table over all known hubs, built once per run."""
+    if state.travel_table is None or state.hub_pos is None:
+        hubs = sorted(
+            set(state.hub_district) | {a for a, _ in state.travel} | {b for _, b in state.travel}
+        )
+        pos = {h: i for i, h in enumerate(hubs)}
+        table = np.full((len(hubs), len(hubs)), 900.0)
+        for (a, b), sec in state.travel.items():
+            table[pos[a], pos[b]] = float(sec)
+        np.fill_diagonal(table, 60.0)  # travel_seconds: same hub -> 60 s
+        state.hub_pos, state.travel_table = pos, table
+    return state.hub_pos, state.travel_table
+
+
+def count_zone_blocked(open_requests: list[dict], drivers: list[Driver]) -> int:
+    """Open requests that no idle driver's taxi class may serve (0 if none idle)."""
+    idle_classes = {d.taxi_class for d in drivers if d.state == "idle"}
+    if not idle_classes:
+        return 0
+    return sum(
+        1
+        for req in open_requests
+        if not any(
+            can_serve(c, req["origin_district"], req.get("dest_district")) for c in idle_classes
+        )
+    )
 
 
 def update_drivers(state: SimState, sim_t: datetime) -> None:
@@ -564,15 +619,7 @@ def run(cfg_path: str = "config.yaml") -> None:
         # 2) Advance driver agents; match idle drivers to requests.
         update_drivers(state, sim_t)
         before_open = len(open_requests)
-        idle_now = [d for d in state.drivers if d.state == "idle"]
-        for req in list(open_requests):
-            eligible = [
-                d
-                for d in idle_now
-                if can_serve(d.taxi_class, req["origin_district"], req.get("dest_district"))
-            ]
-            if idle_now and not eligible:
-                n_zone_blocked += 1
+        n_zone_blocked += count_zone_blocked(open_requests, state.drivers)
         assign_idle_drivers(state, open_requests, sim_t)
         n_matched += max(0, before_open - len(open_requests))
 

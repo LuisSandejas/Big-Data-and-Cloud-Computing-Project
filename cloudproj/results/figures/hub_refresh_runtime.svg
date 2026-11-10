@@ -1,13 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="220">
-<text x="12" y="24" font-family="Helvetica" font-size="14">Hub-matrix refresh runtime (NX)</text>
-<text x="8" y="54" font-family="Helvetica" font-size="11">freeflow_static</text>
-<rect x="200" y="40" width="464.5" height="18" fill="#e85d04"/>
-<text x="670.5" y="54" font-family="Helvetica" font-size="11">5.644</text>
-<text x="8" y="82" font-family="Helvetica" font-size="11">live_default</text>
-<rect x="200" y="68" width="480.0" height="18" fill="#e85d04"/>
-<text x="686.0" y="82" font-family="Helvetica" font-size="11">5.832</text>
-<text x="8" y="110" font-family="Helvetica" font-size="11">live_165950</text>
-<rect x="200" y="96" width="466.7" height="18" fill="#e85d04"/>
-<text x="672.7" y="110" font-family="Helvetica" font-size="11">5.671</text>
-<text x="200" y="208" font-family="Helvetica" font-size="11">wall seconds</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="150" viewBox="0 0 760 150" font-family="Geist, ui-sans-serif, system-ui, sans-serif">
+<rect width="760" height="150" fill="#fafaf7"/>
+<text x="16" y="26" font-size="14" font-weight="600" fill="#0d1520">Hub-matrix refresh runtime (spark_bf_frontier_v2_chunked)</text>
+<line x1="16" y1="36" x2="744" y2="36" stroke="#0d1520" stroke-width="1"/>
+<line x1="210.0" y1="46" x2="210.0" y2="110" stroke="#d9d8d2"/>
+<text x="210.0" y="124" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">0</text>
+<line x1="370.0" y1="46" x2="370.0" y2="110" stroke="#d9d8d2"/>
+<text x="370.0" y="124" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1,000</text>
+<line x1="530.0" y1="46" x2="530.0" y2="110" stroke="#d9d8d2"/>
+<text x="530.0" y="124" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">2,000</text>
+<line x1="690.0" y1="46" x2="690.0" y2="110" stroke="#d9d8d2"/>
+<text x="690.0" y="124" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">3,000</text>
+<text x="200" y="65" text-anchor="end" font-size="11" fill="#0d1520">freeflow_static</text>
+<rect x="210" y="55" width="324.9" height="14" fill="#1d4f91"/>
+<text x="540.9" y="66" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">2,031</text>
+<text x="200" y="91" text-anchor="end" font-size="11" fill="#0d1520">live_default_corrected</text>
+<rect x="210" y="81" width="331.3" height="14" fill="#1d4f91"/>
+<text x="547.3" y="92" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">2,070</text>
+<line x1="210" y1="46" x2="210" y2="110" stroke="#0d1520"/>
+<text x="210" y="142" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#7a7f87">wall seconds</text>
 </svg>

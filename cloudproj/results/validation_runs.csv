@@ -1,0 +1,3 @@
+run_id,timestamp_utc,git_commit,workers,instance_type,batch_size,graph_nodes,graph_edges,seed,wall_seconds,jti_status,jti_dayparts,loo_n,surge_rows,hub_pairs,hub_mae_seconds
+7ced5e9db89c4d3bb60921e2a72d3466,2026-11-09T10:22:18.003375+00:00,1dc7863,1,local-arm64,200,96243,176150,4651,15.24623387499014,done,1,573,54,200,163.5830973188218
+094f68c7357540fdb420da6f7be2906c,2026-11-09T10:24:16.164798+00:00,1dc7863,1,local-arm64,200,96243,176150,4651,17.05954533300246,done,1,573,54,200,163.5830973188218

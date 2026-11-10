@@ -1,58 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="584">
-<text x="12" y="24" font-family="Helvetica" font-size="14">Simulated district surge peaks (SYNTHETIC)</text>
-<text x="8" y="54" font-family="Helvetica" font-size="11">Islands</text>
-<rect x="200" y="40" width="222.5" height="18" fill="#e85d04"/>
-<text x="428.5" y="54" font-family="Helvetica" font-size="11">1.000</text>
-<text x="8" y="82" font-family="Helvetica" font-size="11">Southern</text>
-<rect x="200" y="68" width="222.5" height="18" fill="#e85d04"/>
-<text x="428.5" y="82" font-family="Helvetica" font-size="11">1.000</text>
-<text x="8" y="110" font-family="Helvetica" font-size="11">Tsuen Wan</text>
-<rect x="200" y="96" width="222.5" height="18" fill="#e85d04"/>
-<text x="428.5" y="110" font-family="Helvetica" font-size="11">1.000</text>
-<text x="8" y="138" font-family="Helvetica" font-size="11">Wan Chai</text>
-<rect x="200" y="124" width="244.7" height="18" fill="#e85d04"/>
-<text x="450.7" y="138" font-family="Helvetica" font-size="11">1.100</text>
-<text x="8" y="166" font-family="Helvetica" font-size="11">Eastern</text>
-<rect x="200" y="152" width="258.1" height="18" fill="#e85d04"/>
-<text x="464.1" y="166" font-family="Helvetica" font-size="11">1.160</text>
-<text x="8" y="194" font-family="Helvetica" font-size="11">Sha Tin</text>
-<rect x="200" y="180" width="267.0" height="18" fill="#e85d04"/>
-<text x="473.0" y="194" font-family="Helvetica" font-size="11">1.200</text>
-<text x="8" y="222" font-family="Helvetica" font-size="11">Wong Tai Sin</text>
-<rect x="200" y="208" width="267.0" height="18" fill="#e85d04"/>
-<text x="473.0" y="222" font-family="Helvetica" font-size="11">1.200</text>
-<text x="8" y="250" font-family="Helvetica" font-size="11">Sai Kung</text>
-<rect x="200" y="236" width="267.0" height="18" fill="#e85d04"/>
-<text x="473.0" y="250" font-family="Helvetica" font-size="11">1.200</text>
-<text x="8" y="278" font-family="Helvetica" font-size="11">Tuen Mun</text>
-<rect x="200" y="264" width="293.7" height="18" fill="#e85d04"/>
-<text x="499.7" y="278" font-family="Helvetica" font-size="11">1.320</text>
-<text x="8" y="306" font-family="Helvetica" font-size="11">North</text>
-<rect x="200" y="292" width="293.7" height="18" fill="#e85d04"/>
-<text x="499.7" y="306" font-family="Helvetica" font-size="11">1.320</text>
-<text x="8" y="334" font-family="Helvetica" font-size="11">Tai Po</text>
-<rect x="200" y="320" width="303.3" height="18" fill="#e85d04"/>
-<text x="509.3" y="334" font-family="Helvetica" font-size="11">1.363</text>
-<text x="8" y="362" font-family="Helvetica" font-size="11">Kwai Tsing</text>
-<rect x="200" y="348" width="307.3" height="18" fill="#e85d04"/>
-<text x="513.3" y="362" font-family="Helvetica" font-size="11">1.381</text>
-<text x="8" y="390" font-family="Helvetica" font-size="11">Kowloon City</text>
-<rect x="200" y="376" width="338.8" height="18" fill="#e85d04"/>
-<text x="544.8" y="390" font-family="Helvetica" font-size="11">1.523</text>
-<text x="8" y="418" font-family="Helvetica" font-size="11">Kwun Tong</text>
-<rect x="200" y="404" width="340.7" height="18" fill="#e85d04"/>
-<text x="546.7" y="418" font-family="Helvetica" font-size="11">1.532</text>
-<text x="8" y="446" font-family="Helvetica" font-size="11">Sham Shui Po</text>
-<rect x="200" y="432" width="356.0" height="18" fill="#e85d04"/>
-<text x="562.0" y="446" font-family="Helvetica" font-size="11">1.600</text>
-<text x="8" y="474" font-family="Helvetica" font-size="11">Yuen Long</text>
-<rect x="200" y="460" width="363.8" height="18" fill="#e85d04"/>
-<text x="569.8" y="474" font-family="Helvetica" font-size="11">1.635</text>
-<text x="8" y="502" font-family="Helvetica" font-size="11">Central and Western</text>
-<rect x="200" y="488" width="393.7" height="18" fill="#e85d04"/>
-<text x="599.7" y="502" font-family="Helvetica" font-size="11">1.770</text>
-<text x="8" y="530" font-family="Helvetica" font-size="11">Yau Tsim Mong</text>
-<rect x="200" y="516" width="480.0" height="18" fill="#e85d04"/>
-<text x="686.0" y="530" font-family="Helvetica" font-size="11">2.158</text>
-<text x="200" y="572" font-family="Helvetica" font-size="11">peak smoothed_surge</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="566" viewBox="0 0 760 566" font-family="Geist, ui-sans-serif, system-ui, sans-serif">
+<rect width="760" height="566" fill="#fafaf7"/>
+<text x="16" y="26" font-size="14" font-weight="600" fill="#0d1520">Peak smoothed surge by district (simulated)</text>
+<line x1="16" y1="36" x2="744" y2="36" stroke="#0d1520" stroke-width="1"/>
+<line x1="210.0" y1="46" x2="210.0" y2="526" stroke="#d9d8d2"/>
+<text x="210.0" y="540" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">0</text>
+<line x1="330.0" y1="46" x2="330.0" y2="526" stroke="#d9d8d2"/>
+<text x="330.0" y="540" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">0.5</text>
+<line x1="450.0" y1="46" x2="450.0" y2="526" stroke="#d9d8d2"/>
+<text x="450.0" y="540" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1</text>
+<line x1="570.0" y1="46" x2="570.0" y2="526" stroke="#d9d8d2"/>
+<text x="570.0" y="540" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.5</text>
+<line x1="690.0" y1="46" x2="690.0" y2="526" stroke="#d9d8d2"/>
+<text x="690.0" y="540" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">2</text>
+<text x="200" y="65" text-anchor="end" font-size="11" fill="#0d1520">Tsuen Wan</text>
+<rect x="210" y="55" width="240.0" height="14" fill="#a87a1f"/>
+<text x="456.0" y="66" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.00</text>
+<text x="200" y="91" text-anchor="end" font-size="11" fill="#0d1520">Southern</text>
+<rect x="210" y="81" width="240.0" height="14" fill="#a87a1f"/>
+<text x="456.0" y="92" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.00</text>
+<text x="200" y="117" text-anchor="end" font-size="11" fill="#0d1520">Wan Chai</text>
+<rect x="210" y="107" width="272.0" height="14" fill="#a87a1f"/>
+<text x="488.0" y="118" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.13</text>
+<text x="200" y="143" text-anchor="end" font-size="11" fill="#0d1520">Tai Po</text>
+<rect x="210" y="133" width="288.0" height="14" fill="#a87a1f"/>
+<text x="504.0" y="144" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.20</text>
+<text x="200" y="169" text-anchor="end" font-size="11" fill="#0d1520">Wong Tai Sin</text>
+<rect x="210" y="159" width="288.0" height="14" fill="#a87a1f"/>
+<text x="504.0" y="170" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.20</text>
+<text x="200" y="195" text-anchor="end" font-size="11" fill="#0d1520">Kowloon City</text>
+<rect x="210" y="185" width="288.3" height="14" fill="#a87a1f"/>
+<text x="504.3" y="196" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.20</text>
+<text x="200" y="221" text-anchor="end" font-size="11" fill="#0d1520">Islands</text>
+<rect x="210" y="211" width="305.3" height="14" fill="#a87a1f"/>
+<text x="521.3" y="222" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.27</text>
+<text x="200" y="247" text-anchor="end" font-size="11" fill="#0d1520">Eastern</text>
+<rect x="210" y="237" width="318.0" height="14" fill="#a87a1f"/>
+<text x="534.0" y="248" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.33</text>
+<text x="200" y="273" text-anchor="end" font-size="11" fill="#0d1520">Sha Tin</text>
+<rect x="210" y="263" width="337.6" height="14" fill="#a87a1f"/>
+<text x="553.6" y="274" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.41</text>
+<text x="200" y="299" text-anchor="end" font-size="11" fill="#0d1520">Kwun Tong</text>
+<rect x="210" y="289" width="345.6" height="14" fill="#a87a1f"/>
+<text x="561.6" y="300" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.44</text>
+<text x="200" y="325" text-anchor="end" font-size="11" fill="#0d1520">Tuen Mun</text>
+<rect x="210" y="315" width="346.4" height="14" fill="#a87a1f"/>
+<text x="562.4" y="326" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.44</text>
+<text x="200" y="351" text-anchor="end" font-size="11" fill="#0d1520">Yau Tsim Mong</text>
+<rect x="210" y="341" width="350.4" height="14" fill="#a87a1f"/>
+<text x="566.4" y="352" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.46</text>
+<text x="200" y="377" text-anchor="end" font-size="11" fill="#0d1520">Sai Kung</text>
+<rect x="210" y="367" width="374.3" height="14" fill="#a87a1f"/>
+<text x="590.3" y="378" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.56</text>
+<text x="200" y="403" text-anchor="end" font-size="11" fill="#0d1520">Kwai Tsing</text>
+<rect x="210" y="393" width="379.3" height="14" fill="#a87a1f"/>
+<text x="595.3" y="404" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.58</text>
+<text x="200" y="429" text-anchor="end" font-size="11" fill="#0d1520">North</text>
+<rect x="210" y="419" width="382.1" height="14" fill="#a87a1f"/>
+<text x="598.1" y="430" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.59</text>
+<text x="200" y="455" text-anchor="end" font-size="11" fill="#0d1520">Central and Western</text>
+<rect x="210" y="445" width="382.7" height="14" fill="#a87a1f"/>
+<text x="598.7" y="456" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.59</text>
+<text x="200" y="481" text-anchor="end" font-size="11" fill="#0d1520">Yuen Long</text>
+<rect x="210" y="471" width="402.7" height="14" fill="#a87a1f"/>
+<text x="618.7" y="482" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.68</text>
+<text x="200" y="507" text-anchor="end" font-size="11" fill="#0d1520">Sham Shui Po</text>
+<rect x="210" y="497" width="416.5" height="14" fill="#a87a1f"/>
+<text x="632.5" y="508" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.74</text>
+<line x1="210" y1="46" x2="210" y2="526" stroke="#0d1520"/>
+<text x="210" y="558" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#7a7f87">peak smoothed surge (x)</text>
 </svg>

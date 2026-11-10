@@ -130,6 +130,9 @@ def edges_from_parquet(
             F.col("v").alias("dst"),
             F.col(weight_col).cast("double").alias("w"),
         )
+    # Same rule as the NetworkX loaders (refresh_nx, geo_snap.load_route_graph):
+    # drop arcs whose weight is missing, NaN or not positive.
+    base = base.where(F.col("w").isNotNull() & ~F.isnan("w") & (F.col("w") > 0))
     # Collapse parallel arcs to the cheapest travel time (matches NetworkX min-weight).
     return base.groupBy("src", "dst").agg(F.min("w").alias("w"))
 

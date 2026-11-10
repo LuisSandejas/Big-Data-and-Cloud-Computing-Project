@@ -1,0 +1,168 @@
+{
+  "produced_at_utc": "2026-11-09T10:19:38.187171+00:00",
+  "method": "mean valid-lane volume per 30 s period, by hour of day, over weekday days; weight = hour mean / 24-hour mean",
+  "source": "detector_volume_weekday",
+  "day_type": "weekday",
+  "n_snapshot_files": 511,
+  "n_periods_all_days": 1022,
+  "days_in_archive": [
+    "2026-10-27",
+    "2026-10-28",
+    "2026-10-29",
+    "2026-10-30",
+    "2026-10-31",
+    "2026-11-01",
+    "2026-11-02",
+    "2026-11-03"
+  ],
+  "min_periods_per_hour": 4,
+  "coverage": [
+    {
+      "hour": 0,
+      "n_periods": 26,
+      "n_days": 5,
+      "vol_per_lane": 1.6372
+    },
+    {
+      "hour": 1,
+      "n_periods": 30,
+      "n_days": 5,
+      "vol_per_lane": 1.1364
+    },
+    {
+      "hour": 2,
+      "n_periods": 32,
+      "n_days": 5,
+      "vol_per_lane": 0.8474
+    },
+    {
+      "hour": 3,
+      "n_periods": 26,
+      "n_days": 5,
+      "vol_per_lane": 0.7085
+    },
+    {
+      "hour": 4,
+      "n_periods": 28,
+      "n_days": 5,
+      "vol_per_lane": 0.7726
+    },
+    {
+      "hour": 5,
+      "n_periods": 32,
+      "n_days": 5,
+      "vol_per_lane": 1.2155
+    },
+    {
+      "hour": 6,
+      "n_periods": 26,
+      "n_days": 5,
+      "vol_per_lane": 2.7928
+    },
+    {
+      "hour": 7,
+      "n_periods": 32,
+      "n_days": 5,
+      "vol_per_lane": 6.2567
+    },
+    {
+      "hour": 8,
+      "n_periods": 26,
+      "n_days": 5,
+      "vol_per_lane": 6.5102
+    },
+    {
+      "hour": 9,
+      "n_periods": 28,
+      "n_days": 5,
+      "vol_per_lane": 5.6966
+    },
+    {
+      "hour": 10,
+      "n_periods": 36,
+      "n_days": 5,
+      "vol_per_lane": 5.2273
+    },
+    {
+      "hour": 11,
+      "n_periods": 28,
+      "n_days": 5,
+      "vol_per_lane": 5.048
+    },
+    {
+      "hour": 12,
+      "n_periods": 24,
+      "n_days": 5,
+      "vol_per_lane": 4.8517
+    },
+    {
+      "hour": 13,
+      "n_periods": 28,
+      "n_days": 5,
+      "vol_per_lane": 4.9492
+    },
+    {
+      "hour": 14,
+      "n_periods": 36,
+      "n_days": 5,
+      "vol_per_lane": 5.1956
+    },
+    {
+      "hour": 15,
+      "n_periods": 26,
+      "n_days": 5,
+      "vol_per_lane": 5.375
+    },
+    {
+      "hour": 16,
+      "n_periods": 32,
+      "n_days": 5,
+      "vol_per_lane": 5.711
+    },
+    {
+      "hour": 17,
+      "n_periods": 28,
+      "n_days": 5,
+      "vol_per_lane": 6.4037
+    },
+    {
+      "hour": 18,
+      "n_periods": 32,
+      "n_days": 5,
+      "vol_per_lane": 6.3513
+    },
+    {
+      "hour": 19,
+      "n_periods": 36,
+      "n_days": 5,
+      "vol_per_lane": 5.1548
+    },
+    {
+      "hour": 20,
+      "n_periods": 30,
+      "n_days": 5,
+      "vol_per_lane": 4.0423
+    },
+    {
+      "hour": 21,
+      "n_periods": 26,
+      "n_days": 5,
+      "vol_per_lane": 3.9492
+    },
+    {
+      "hour": 22,
+      "n_periods": 30,
+      "n_days": 5,
+      "vol_per_lane": 3.4615
+    },
+    {
+      "hour": 23,
+      "n_periods": 34,
+      "n_days": 6,
+      "vol_per_lane": 2.6516
+    }
+  ],
+  "peak_hour": 8,
+  "peak_to_mean": 1.628,
+  "note": "General road traffic on strategic roads is a proxy for ride demand, not taxi trips."
+}

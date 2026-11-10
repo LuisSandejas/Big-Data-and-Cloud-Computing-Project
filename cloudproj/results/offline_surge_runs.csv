@@ -1,0 +1,2 @@
+run_id,timestamp_utc,git_commit,workers,instance_type,batch_size,graph_nodes,graph_edges,seed,n_requests,n_driver_ticks,n_idle_events,n_matched_approx,n_zone_blocked_ticks,open_left,wall_seconds,sim_start,sim_end,label,n_rows,n_districts,window_seconds,paced
+dfa3892664a94d739cc2d60ae97d26b8,2026-11-09T10:21:49.434060+00:00,1dc7863,1,local-arm64,900,,,4651,868,115200,58194,868,0,0,0.08800916699692607,2026-11-03T00:00:00+08:00,2026-11-04T00:00:00+08:00,SYNTHETIC,1658,18,900,False

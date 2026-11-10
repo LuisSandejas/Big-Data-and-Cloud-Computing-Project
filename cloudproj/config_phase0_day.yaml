@@ -12,8 +12,8 @@ simulation:
   acceleration: 480
   tick_seconds: 60
   fleet_size: 200
-  fleet_scale: 0.5
-  demand_scale: 0.6
+  fleet_scale: 0.4
+  demand_scale: 0.3
   # Sensitivity grid uses a short evening window unless --full-day.
   sensitivity_duration_hours: 3
   sensitivity_start_time: "2026-11-03T17:00:00+08:00"
@@ -27,8 +27,8 @@ simulation:
     blue: 0.05
 
 surge:
-  window_seconds: 600
-  watermark_seconds: 1200
+  window_seconds: 900
+  watermark_seconds: 1800
   trigger_seconds: 10
   k: 0.5
   cap: 3.0

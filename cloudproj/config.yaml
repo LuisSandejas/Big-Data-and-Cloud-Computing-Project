@@ -15,10 +15,11 @@ simulation:
   tick_seconds: 60
   fleet_size: 200
   # Multiplier on fleet_size (sensitivity / dashboard calibration).
-  # From results/surge_calibration_best.json (exact hit on documented targets).
-  fleet_scale: 0.5
+  # From results/surge_calibration_best.json (exact hit on documented targets,
+  # full-day calibration with the detector-calibrated demand profile).
+  fleet_scale: 0.4
   # Scales expected requests per simulated minute.
-  demand_scale: 0.6
+  demand_scale: 0.3
   # Mean baseline requests per simulated minute at off-peak (before profile).
   base_requests_per_minute: 2.0
   random_seed: 4651
@@ -35,9 +36,10 @@ simulation:
     blue: 0.05
 
 surge:
-  # 10-min windows from calibration hit (see surge_calibration_best.json).
-  window_seconds: 600
-  watermark_seconds: 1200
+  # 15-min windows from the calibration hit (see surge_calibration_best.json);
+  # watermark kept at 2x the window.
+  window_seconds: 900
+  watermark_seconds: 1800
   trigger_seconds: 10
   k: 0.5
   cap: 3.0
@@ -62,8 +64,9 @@ surge_calibration:
     Off-peak surge ≈ 1.0; in the 5 busiest districts at rush hour,
     raw ratio ≥ 1 in 15–30% of windows; share of all windows above 1.2×
     between 5% and 15%. Report driver on-trip utilisation at peak.
-    fleet_scale/demand_scale searched on a fine grid around 0.5–1.0;
-    windows 5/10/15 min.
+    Current point: full simulated day, fleet_scale 0.3-0.8 x demand_scale
+    0.25-0.6 x windows 5/10/15 min (results/surge_calibration.csv);
+    first exact hit is taken.
 
 paths:
   hubs: "data/graph/hubs.parquet"

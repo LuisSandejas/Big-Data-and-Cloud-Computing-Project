@@ -61,48 +61,52 @@ class NodeIndex:
                 str(c): g.index.to_numpy()
                 for c, g in self.df.dropna(subset=["cell_id"]).groupby("cell_id")
             }
-        self.node_to_row = {int(r.node_id): i for i, r in self.df.iterrows()}
+        # Plain arrays for per-row lookups: building a pandas row (df.iloc[i]) per
+        # snap or sample dominated simulator setup and per-request cost.
+        self._node_id = self.df["node_id"].to_numpy()
+        self._x = self.df["x"].to_numpy(dtype=float)
+        self._y = self.df["y"].to_numpy(dtype=float)
+        self._district = self.df["district"].astype(str).to_numpy()
+        self._hub_id = self.df["hub_id"].to_numpy()
+        self._cell = [None if pd.isna(c) else str(c) for c in self.df["cell_id"]]
+        self.node_to_row = dict(zip(self._node_id.tolist(), range(len(self.df))))
 
-    def _row_to_snap(self, row: pd.Series, snap_m: float = 0.0) -> SnapResult:
-        cell = row["cell_id"]
+    def _snap_at(self, i: int, snap_m: float = 0.0) -> SnapResult:
         return SnapResult(
-            node_id=int(row.node_id),
-            lon=float(row.x),
-            lat=float(row.y),
-            district=str(row.district),
-            hub_id=int(row.hub_id),
+            node_id=int(self._node_id[i]),
+            lon=float(self._x[i]),
+            lat=float(self._y[i]),
+            district=str(self._district[i]),
+            hub_id=int(self._hub_id[i]),
             snap_m=float(snap_m),
-            cell_id=None if pd.isna(cell) else str(cell),
+            cell_id=self._cell[i],
         )
 
     def snap(self, lon: float, lat: float) -> SnapResult:
         """Nearest graph node to ``(lon, lat)``; ``snap_m`` is an approximate distance."""
         dist_deg, idx = self.tree.query([lon, lat], k=1)
-        row = self.df.iloc[int(idx)]
-        return self._row_to_snap(row, snap_m=float(dist_deg) * 111_000.0)
+        return self._snap_at(int(idx), snap_m=float(dist_deg) * 111_000.0)
 
     def sample_in_district(self, district: str, rng: random.Random) -> SnapResult:
         """Random graph node in ``district``; raises ``KeyError`` if it has none."""
         idxs = self.by_district.get(district)
         if idxs is None or len(idxs) == 0:
             raise KeyError(f"no nodes in district {district}")
-        i = int(rng.choice(idxs))
-        return self._row_to_snap(self.df.iloc[i])
+        return self._snap_at(int(rng.choice(idxs)))
 
     def sample_in_cell(self, cell_id: str, rng: random.Random) -> SnapResult:
         """Random graph node in grid cell ``cell_id``; raises ``KeyError`` if empty."""
         idxs = self.by_cell.get(str(cell_id))
         if idxs is None or len(idxs) == 0:
             raise KeyError(f"no nodes in cell {cell_id}")
-        i = int(rng.choice(idxs))
-        return self._row_to_snap(self.df.iloc[i])
+        return self._snap_at(int(rng.choice(idxs)))
 
     def lookup_node(self, node_id: int) -> SnapResult | None:
         """Snap result for ``node_id``, or ``None`` if it is not indexed."""
         i = self.node_to_row.get(int(node_id))
         if i is None:
             return None
-        return self._row_to_snap(self.df.iloc[i])
+        return self._snap_at(i)
 
 
 def load_route_graph(*, live: bool = True, edges_path: Path | str | None = None) -> nx.DiGraph:
