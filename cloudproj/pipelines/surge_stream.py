@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Iterable, Mapping
 
-from pipelines.config import load_config
+from pipelines.config import DEFAULT_SPARK_MASTER, kafka_partitions, load_config, spark_master
 from pipelines.spark_env import prepare_spark_env
 
 if TYPE_CHECKING:
@@ -132,8 +132,8 @@ def ema_state_path(checkpoint: str) -> Path:
     return Path(checkpoint) / "ema_state.json"
 
 
-def build_spark(app_name: str = "hk-surge") -> SparkSession:
-    """Local SparkSession with the Kafka connector, bound to loopback."""
+def build_spark(app_name: str = "hk-surge", master: str = DEFAULT_SPARK_MASTER) -> SparkSession:
+    """SparkSession on ``master`` with the Kafka connector, bound to loopback."""
     import os
 
     from pyspark.sql import SparkSession
@@ -145,7 +145,7 @@ def build_spark(app_name: str = "hk-surge") -> SparkSession:
     kafka_pkg = "org.apache.spark:spark-sql-kafka-0-10_2.13:4.0.5"
     return (
         SparkSession.builder.appName(app_name)
-        .master("local[2]")
+        .master(master)
         .config("spark.driver.host", "127.0.0.1")
         .config("spark.driver.bindAddress", "127.0.0.1")
         .config("spark.jars.packages", kafka_pkg)
@@ -190,7 +190,8 @@ def run_stream(
     alpha = float(scfg.get("ema_alpha", 0.4))
     trigger_s = int(scfg.get("trigger_seconds", 10))
 
-    spark = build_spark()
+    master = spark_master(cfg)
+    spark = build_spark(master=master)
     spark.sparkContext.setLogLevel("WARN")
 
     req_schema = StructType(
@@ -384,7 +385,7 @@ def run_stream(
     monitor_thread.start()
 
     print(
-        f"Surge stream started window={window_s}s trigger={trigger_s}s "
+        f"Surge stream started master={master} window={window_s}s trigger={trigger_s}s "
         f"k={k} cap={cap} alpha={alpha} → topic={topic_out}",
         flush=True,
     )
@@ -500,7 +501,7 @@ def main() -> None:
         admin = AdminClient({"bootstrap.servers": bootstrap})
         existing = set(admin.list_topics(timeout=10).topics.keys())
         if topic not in existing:
-            admin.create_topics([NewTopic(topic, 1, 1)])[topic].result()
+            admin.create_topics([NewTopic(topic, kafka_partitions(cfg), 1)])[topic].result()
             print(f"created topic {topic}", flush=True)
     except Exception as e:
         print(f"topic ensure: {e}", flush=True)

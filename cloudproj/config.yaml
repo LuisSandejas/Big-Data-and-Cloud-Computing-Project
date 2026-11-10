@@ -3,6 +3,8 @@ kafka:
   topic_requests: "ride-requests"
   topic_drivers: "driver-locations"
   topic_surge: "surge-prices"
+  # Partitions for topics created by this run (an existing topic keeps its count).
+  partitions: 1
 
 simulation:
   # Simulated clock start (event_time uses this, not wall clock).
@@ -41,6 +43,8 @@ surge:
   window_seconds: 900
   watermark_seconds: 1800
   trigger_seconds: 10
+  # Spark master for the surge stream; local[N] uses N cores.
+  spark_master: "local[2]"
   k: 0.5
   cap: 3.0
   ema_alpha: 0.4

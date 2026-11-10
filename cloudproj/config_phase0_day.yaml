@@ -5,6 +5,8 @@ kafka:
   topic_requests: "ride-requests-phase0"
   topic_drivers: "driver-locations-phase0"
   topic_surge: "surge-prices-phase0"
+  # Partitions for topics created by this run (an existing topic keeps its count).
+  partitions: 1
 
 simulation:
   start_time: "2026-11-03T00:00:00+08:00"
@@ -30,6 +32,8 @@ surge:
   window_seconds: 900
   watermark_seconds: 1800
   trigger_seconds: 10
+  # Spark master for the surge stream; local[N] uses N cores.
+  spark_master: "local[2]"
   k: 0.5
   cap: 3.0
   ema_alpha: 0.4

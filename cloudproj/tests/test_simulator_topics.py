@@ -116,7 +116,7 @@ def test_run_resets_topics_only_when_asked(
     }
     monkeypatch.setattr(simulator, "load_config", lambda _path: cfg)
     monkeypatch.setattr(simulator, "reset_topics", lambda _b, t: calls.append(("reset", t)))
-    monkeypatch.setattr(simulator, "ensure_topics", lambda _b, t: calls.append(("ensure", t)))
+    monkeypatch.setattr(simulator, "ensure_topics", lambda _b, t, **_k: calls.append(("ensure", t)))
 
     def stop(_cfg: dict) -> None:
         raise _StopAfterTopics
