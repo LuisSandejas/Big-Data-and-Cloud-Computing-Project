@@ -59,8 +59,8 @@ legacy naive/frontier modes on the older Island + Kowloon graph (BF reached
 `experiments.jti_compare` snaps each JTI location to the nearest hub (up to
 3.5 km away) and routes hub to hub, so most of the error is hub snapping. The
 anchor coordinates in `data/static/jti_anchors.csv` are hand-placed; official
-JTI board coordinates are not in the repo (`data/static/jti_locations.json` is
-an HTTP 403 error page). The TD archive keeps ~1,000 JTI versions per day, so a
+JTI board coordinates are not in the repo (the old `data/static/jti_locations.json`
+was an HTTP 403 error page; now `results/archive/jti_locations_http403_error_page.html`). The TD archive keeps ~1,000 JTI versions per day, so a
 node-snapped, time-of-day comparison is possible once official coordinates
 are available.
 
