@@ -271,3 +271,47 @@ def test_run_one_orchestrates_stream_and_simulator(
     assert row["latency_p50_s"] == pytest.approx(3.0)
     topics = [f"grid-{row['run_id']}-{t}" for t in ("requests", "drivers", "surge")]
     assert calls == [("ensure", topics, 2), ("reset", topics)]
+
+
+def test_cpu_seconds_reads_linux_and_macos_ps_times() -> None:
+    from experiments.run_streaming_grid import cpu_seconds
+
+    assert cpu_seconds("00:01:05") == 65.0
+    assert cpu_seconds("1-00:00:02") == 86402.0
+    assert cpu_seconds("0:01.50") == pytest.approx(1.5)
+    assert cpu_seconds("1:02:03.25") == pytest.approx(3723.25)
+
+
+def test_tree_usage_adds_up_a_process_and_its_descendants() -> None:
+    from experiments.run_streaming_grid import tree_usage
+
+    ps = """
+      1     0 00:10:00  4000
+    100     1 00:00:10  51200
+    101   100 00:01:00 1048576
+    102   101 00:00:05  1024
+    200     1 00:05:00  9999
+    bad lines are ignored
+    """
+    cpu, rss_mb = tree_usage(ps, 100)
+    assert cpu == 75.0
+    assert rss_mb == pytest.approx((51200 + 1048576 + 1024) / 1024)
+    assert tree_usage(ps, 999) is None
+
+
+def test_resource_sampler_measures_a_busy_process(tmp_path) -> None:
+    import subprocess
+    import time
+
+    from experiments.run_streaming_grid import ResourceSampler
+
+    busy = subprocess.Popen([sys.executable, "-c", "while True: pass"])
+    try:
+        sampler = ResourceSampler(busy.pid, interval_s=1.0).start()
+        time.sleep(4.5)
+        usage = sampler.stop()
+    finally:
+        busy.kill()
+        busy.wait()
+    assert usage["cpu_pct_mean"] > 30  # one spinning core, measured over ~1 s windows
+    assert usage["rss_mb_max"] > 0

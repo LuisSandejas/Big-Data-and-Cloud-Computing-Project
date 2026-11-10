@@ -17,7 +17,12 @@ partitions and Spark master, one run:
   snapshots, and whether p95 batch duration fits in the trigger interval;
 - end-to-end latency ``published_at - last_produced_at`` per district-window
   (p50/p95). A window is only emitted once the watermark passes it, so the
-  latency includes about ``watermark_seconds / acceleration`` of waiting.
+  latency includes about ``watermark_seconds / acceleration`` of waiting;
+- CPU (100% = one core) and resident memory of the stream (Python driver and
+  Spark JVM), sampled with ``ps`` while the simulator runs.
+
+``--repeats N`` runs every setting N times (rows carry ``repeat``), so results
+can be reported as mean and spread.
 
 Appends one SYNTHETIC row per run to ``results/streaming_grid.csv``. Logs,
 checkpoints and per-batch output stay in a temporary work directory.
@@ -41,6 +46,7 @@ import tempfile
 import threading
 import time
 import uuid
+from collections import defaultdict
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -234,6 +240,103 @@ class LoggedProcess:
         return self.proc.wait()
 
 
+PS_CMD = ["ps", "-A", "-o", "pid=,ppid=,time=,rss="]
+
+
+def cpu_seconds(text: str) -> float:
+    """``ps`` CPU time (``[dd-]hh:mm:ss`` on Linux, ``m:ss.ss`` on macOS) in seconds."""
+    days, _, rest = text.strip().rpartition("-")
+    total = 0.0
+    for part in rest.split(":"):
+        total = total * 60 + float(part)
+    return total + (int(days) * 86400 if days else 0)
+
+
+def tree_usage(ps_text: str, root: int) -> tuple[float, float] | None:
+    """Total CPU seconds and resident MB of ``root`` and its descendants.
+
+    ``ps_text`` is the output of ``ps -A -o pid=,ppid=,time=,rss=`` (rss in KB).
+    Returns None when ``root`` is no longer running.
+    """
+    procs: dict[int, tuple[float, float]] = {}
+    children: dict[int, list[int]] = defaultdict(list)
+    for line in ps_text.splitlines():
+        parts = line.split()
+        if len(parts) < 4:
+            continue
+        try:
+            pid, ppid = int(parts[0]), int(parts[1])
+            procs[pid] = (cpu_seconds(parts[2]), float(parts[3]))
+        except ValueError:
+            continue
+        children[ppid].append(pid)
+    if root not in procs:
+        return None
+    cpu = rss_kb = 0.0
+    stack, seen = [root], set()
+    while stack:
+        pid = stack.pop()
+        if pid in seen or pid not in procs:
+            continue
+        seen.add(pid)
+        cpu += procs[pid][0]
+        rss_kb += procs[pid][1]
+        stack.extend(children.get(pid, []))
+    return cpu, rss_kb / 1024.0
+
+
+class ResourceSampler:
+    """CPU % (100 = one core) and memory of a process tree, sampled with ``ps``.
+
+    CPU % comes from the change in total CPU time between samples, so it is the
+    real average over each interval on both macOS and Linux.
+    """
+
+    def __init__(self, root_pid: int, interval_s: float = 2.0) -> None:
+        self.root_pid = root_pid
+        self.interval_s = interval_s
+        self.cpu_pct: list[float] = []
+        self.rss_mb: list[float] = []
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+
+    def start(self) -> ResourceSampler:
+        self._thread.start()
+        return self
+
+    def _sample(self) -> tuple[float, float] | None:
+        try:
+            out = subprocess.run(PS_CMD, capture_output=True, text=True, timeout=10).stdout
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return tree_usage(out, self.root_pid)
+
+    def _run(self) -> None:
+        prev = self._sample()
+        prev_t = time.perf_counter()
+        while not self._stop.wait(self.interval_s):
+            cur = self._sample()
+            now = time.perf_counter()
+            if cur is None:
+                break
+            self.rss_mb.append(cur[1])
+            if prev is not None and now > prev_t:
+                self.cpu_pct.append(max(0.0, (cur[0] - prev[0]) / (now - prev_t) * 100.0))
+            prev, prev_t = cur, now
+
+    def stop(self) -> dict[str, float | None]:
+        """Stop sampling and summarise (None when nothing was sampled)."""
+        self._stop.set()
+        self._thread.join(timeout=self.interval_s + 15)
+        return {
+            "cpu_pct_mean": round(sum(self.cpu_pct) / len(self.cpu_pct), 1)
+            if self.cpu_pct
+            else None,
+            "cpu_pct_max": round(max(self.cpu_pct), 1) if self.cpu_pct else None,
+            "rss_mb_max": round(max(self.rss_mb), 1) if self.rss_mb else None,
+        }
+
+
 def read_outputs(out_dir: Path) -> pd.DataFrame:
     """The stream's batch files; one cut short by stopping the stream is skipped."""
     frames = []
@@ -303,7 +406,9 @@ def run_one(
         simulator = LoggedProcess(
             sim_cmd, cwd=CLOUDPROJ, log=work / "simulator.log", markers=[SIM_PRODUCING, SIM_DONE]
         )
+        sampler = ResourceSampler(stream.proc.pid).start()
         finished = simulator.wait_for(SIM_DONE, target_wall_s * 10 + 600)
+        row.update(sampler.stop())
         sim_rc = simulator.finish(timeout=30) if finished else simulator.stop()
         if not finished or sim_rc != 0:
             row["status"] = f"simulator_failed(rc={sim_rc})"
@@ -330,7 +435,13 @@ def run_one(
     progress = pd.read_csv(progress_csv) if progress_csv.exists() else pd.DataFrame()
     row.update(summarise_progress(progress, trigger_s))
     row.update(summarise_latency(read_outputs(work / "out")))
-    shown = ("status", "sim_speed_ratio", "processed_rows_per_s_mean", "batch_ms_p95")
+    shown = (
+        "status",
+        "sim_speed_ratio",
+        "processed_rows_per_s_mean",
+        "batch_ms_p95",
+        "cpu_pct_mean",
+    )
     print({k: row.get(k) for k in (*shown, "latency_p50_s", "latency_p95_s")}, flush=True)
     return row
 
@@ -344,6 +455,7 @@ def main() -> None:
     ap.add_argument("--partitions", type=int, nargs="+", help="Kafka partitions per topic")
     ap.add_argument("--spark-master", nargs="+", help='Spark masters, e.g. "local[2]"')
     ap.add_argument("--wall-minutes", type=float, default=3.0, help="Wall time per run")
+    ap.add_argument("--repeats", type=int, default=1, help="Runs per setting (default 1)")
     ap.add_argument("--start-time", help="Simulated start (default: the config's)")
     ap.add_argument("--startup-timeout", type=float, default=300.0)
     ap.add_argument("--drain-seconds", type=float, help="Default: max(30, 3 x trigger)")
@@ -362,14 +474,17 @@ def main() -> None:
     )
     work_root = (args.workdir or Path(tempfile.mkdtemp(prefix="streaming-grid-"))).resolve()
     work_root.mkdir(parents=True, exist_ok=True)
-    est = len(settings) * (args.wall_minutes + 1.5)
+    runs = [(s, r) for r in range(1, args.repeats + 1) for s in settings]
+    est = len(runs) * (args.wall_minutes + 1.5)
     print(
-        f"{len(settings)} run(s), about {est:.0f} min; work dir {work_root}; "
+        f"{len(runs)} run(s), about {est:.0f} min; work dir {work_root}; "
         f"results → {args.out} (finish ≈ {datetime.now() + timedelta(minutes=est):%H:%M})",
         flush=True,
     )
 
-    for setting in settings:
+    # Repeat the whole grid rather than each setting back to back, so slow drift
+    # on the machine (heat, background load) spreads over all settings.
+    for setting, repeat in runs:
         row = run_one(
             base,
             setting,
@@ -388,10 +503,11 @@ def main() -> None:
                 "config": args.config,
                 "window_seconds": base.get("surge", {}).get("window_seconds"),
                 "watermark_seconds": base.get("surge", {}).get("watermark_seconds"),
+                "repeat": repeat,
                 **row,
             },
         )
-    print(f"appended {len(settings)} row(s) to {args.out}", flush=True)
+    print(f"appended {len(runs)} row(s) to {args.out}", flush=True)
 
 
 if __name__ == "__main__":

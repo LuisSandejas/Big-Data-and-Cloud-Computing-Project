@@ -128,7 +128,14 @@ time (`--wall-minutes`). One row per run goes to `results/streaming_grid.csv`
   `keeps_up` means p95 batch duration fits in the trigger interval;
 - p50/p95 latency `published_at - last_produced_at` per district-window. A
   window is only emitted after the watermark passes it, so latency includes
-  about `watermark_seconds / acceleration` of waiting plus up to two triggers.
+  about `watermark_seconds / acceleration` of waiting plus about 1.5 triggers;
+- CPU (100% = one core) and peak resident memory of the stream (Python driver
+  and Spark JVM), sampled with `ps` every 2 s while the simulator runs.
+
+`--repeats N` runs the whole grid N times (rows carry `repeat`). Figures:
+`make_plots` writes `streaming_latency_vs_trigger.svg`,
+`streaming_latency_vs_load.svg` (median over repeats with min-max range and the
+model `watermark / acceleration + 1.5 x trigger`) and `streaming_batch_time.svg`.
 
 Spark stores `last_produced_at` as a naive local time; it is read with
 `surge_io.as_utc` (`report_streaming_latency` read it as UTC before, which put
