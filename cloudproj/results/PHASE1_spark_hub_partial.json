@@ -1,0 +1,7 @@
+{
+  "phase": 1,
+  "status": "done",
+  "wall_seconds": 2780.67984225,
+  "total_rounds": 3805,
+  "out": "data/graph/hub_matrix_spark_fault_clean.parquet"
+}

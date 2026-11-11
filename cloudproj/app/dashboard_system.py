@@ -309,9 +309,8 @@ def render_experiments_tab() -> None:
             y_title="Efficiency",
         )
         st.caption(
-            "Local Spark cores; median with min/max whiskers. MEASURED ON THE OLDER "
-            "Island + Kowloon graph (BF reached 21,176 nodes): rerun on the full-HK "
-            "graph before quoting."
+            "Local Spark cores on the full Hong Kong graph (96,243 nodes, 176,150 edges); "
+            "median with min/max whiskers. Single-source naive and frontier."
         )
 
     ablation = _read("surge_ema_ablation.csv")
@@ -358,8 +357,8 @@ def render_experiments_tab() -> None:
             y_title="Seconds / source",
         )
         st.caption(
-            "Spark modes against measured NetworkX; median/min/max. Older Island + Kowloon "
-            "graph: rerun pending."
+            "Spark frontier_v2 against measured NetworkX on the full Hong Kong graph; "
+            "median/min/max. Batches 1, 10 and 100 at 1 and 4 cores."
         )
 
     stream = _read("streaming_perf.csv")
