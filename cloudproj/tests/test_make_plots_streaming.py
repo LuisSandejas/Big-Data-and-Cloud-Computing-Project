@@ -1,6 +1,8 @@
-"""Streaming load-test figures in ``experiments.make_plots``."""
+"""Streaming figures in ``experiments.make_plots`` (load test and recovery)."""
 
 from __future__ import annotations
+
+import json
 
 import pandas as pd
 import pytest
@@ -74,4 +76,22 @@ def test_streaming_latency_figures_are_written(results) -> None:
 
 def test_streaming_figures_are_skipped_without_results(results) -> None:
     plots.plot_streaming_latency()
+    plots.plot_streaming_recovery()
     assert list((results / "figures").iterdir()) == []
+
+
+def test_recovery_timeline_marks_the_crash_and_leaves_the_outage_blank(results) -> None:
+    t = [10, 20, 30, 40, 85, 95, 105]
+    pd.DataFrame(
+        {"t_s": t, "latency_p50_s": [17, 17, 17, 17, 55, 24, 17], "latency_max_s": [20] * 7}
+    ).to_csv(results / "fault_recovery.csv", index=False)
+    (results / "fault_recovery.meta.json").write_text(
+        json.dumps({"kill_t_s": 45.0, "restart_t_s": 75.0, "downtime_s": 30})
+    )
+
+    plots.plot_streaming_recovery()
+
+    svg = (results / "figures" / "streaming_recovery_timeline.svg").read_text()
+    assert "(30 s down)" in svg
+    assert ">crash<" in svg and ">restart<" in svg
+    assert svg.count("<polyline") == 4  # two lines, each broken at the outage

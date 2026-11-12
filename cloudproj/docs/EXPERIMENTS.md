@@ -155,8 +155,23 @@ enables measured wall-time cost rows.
 ## Fault tolerance
 
 Procedure in `docs/FAULT_TOLERANCE.md`. Streaming restart from checkpoint is
-covered by `streaming_e2e_check --mode restart` (correctness only, no timing).
-Executor-kill and recovery-time experiments are not run yet.
+covered by `streaming_e2e_check --mode restart` (correctness on a fixed log).
+
+Streaming crash recovery: `experiments.streaming_recovery` runs the simulator
+live, kills the stream and its Spark JVM with SIGKILL after `--kill-after`
+seconds while the simulator keeps producing, and restarts from the same
+checkpoint after each `--downtime` (default 0, 30, 60 s), plus a control trial
+without a crash and one trial killed while a batch is in flight
+(`--mid-batch-downtime`, default 30 s), which Spark replays after the restart.
+Per trial (`results/streaming_recovery.csv`): Spark restart time, outage
+(longest time without a new surge publish), the backlog batch after the restart
+(rows and duration, from the checkpoint's offset log), time until latency is
+back to normal, the output checked against the offline scorer, and duplicate
+surge messages (`foreachBatch` is at-least-once). Summary rows go to `results/fault_tolerance_log.csv`; the latest
+crash trial's per-batch latency to `results/fault_recovery.csv` (dashboard
+System tab and `streaming_recovery_timeline.svg`). Not run yet.
+
+The hub-matrix executor-kill experiment is not run yet.
 
 ## Closed-loop pricing (optional)
 

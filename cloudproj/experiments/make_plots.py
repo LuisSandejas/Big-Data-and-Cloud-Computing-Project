@@ -7,6 +7,7 @@ one-hue gold ramp for magnitude, solid hairline grid, one axis per chart.
 
 from __future__ import annotations
 
+import json
 import math
 from html import escape
 from pathlib import Path
@@ -536,6 +537,93 @@ def plot_streaming_latency() -> None:
     )
 
 
+def plot_streaming_recovery() -> None:
+    """Per-batch latency across a stream crash and restart (fault_recovery.csv)."""
+    p = RESULTS / "fault_recovery.csv"
+    if not p.exists():
+        return
+    df = pd.read_csv(p)
+    if df.empty or not {"t_s", "latency_p50_s"} <= set(df.columns):
+        return
+    meta_p = p.with_suffix(".meta.json")
+    meta = json.loads(meta_p.read_text()) if meta_p.exists() else {}
+    w, h = 720, 360
+    left, right, top, bottom = 64, 24, 76, 56
+    t_hi = max(df["t_s"].max(), meta.get("restart_t_s") or 0) * 1.02
+    ticks_y = _nice_ticks(float(df[["latency_p50_s", "latency_max_s"]].max().max()) * 1.05)
+    ticks_x = _nice_ticks(t_hi, 6)
+    x_hi, y_hi = ticks_x[-1], ticks_y[-1]
+
+    def sx(v: float) -> float:
+        return left + (w - left - right) * (v / x_hi if x_hi else 0)
+
+    def sy(v: float) -> float:
+        return h - bottom - (h - top - bottom) * (v / y_hi if y_hi else 0)
+
+    title = "Surge latency through a stream crash"
+    if isinstance(meta.get("downtime_s"), (int, float)):
+        title += f" ({meta['downtime_s']:g} s down)"
+    parts = _svg_open(w, h, title)
+    for k, (name, col) in enumerate((("batch median", NAVY), ("batch max", GOLD))):
+        lx = 16 + k * 150
+        parts.append(f'<circle cx="{lx + 5}" cy="55" r="4.5" fill="{col}"/>')
+        parts.append(
+            f'<text x="{lx + 15}" y="59" font-size="11" fill="{INK_2}">{escape(name)}</text>'
+        )
+    for t in ticks_y:
+        parts.append(
+            f'<line x1="{left}" y1="{sy(t):.1f}" x2="{w - right}" y2="{sy(t):.1f}" stroke="{RULE}"/>'
+        )
+        parts.append(
+            f'<text x="{left - 8}" y="{sy(t) + 3:.1f}" text-anchor="end" font-family="{MONO}" '
+            f'font-size="10" fill="{INK_2}">{_tick(t)}</text>'
+        )
+    for t in ticks_x:
+        parts.append(
+            f'<text x="{sx(t):.1f}" y="{h - bottom + 16}" text-anchor="middle" font-family="{MONO}" '
+            f'font-size="10" fill="{INK_2}">{_tick(t)}</text>'
+        )
+    for key, label in (("kill_t_s", "crash"), ("restart_t_s", "restart")):
+        v = meta.get(key)
+        if isinstance(v, (int, float)):
+            parts.append(
+                f'<line x1="{sx(v):.1f}" y1="{top - 4}" x2="{sx(v):.1f}" y2="{h - bottom}" '
+                f'stroke="{INK}" stroke-dasharray="3 3"/>'
+            )
+            parts.append(
+                f'<text x="{sx(v) + 4:.1f}" y="{top + 8}" font-family="{MONO}" font-size="10" '
+                f'fill="{INK}">{label}</text>'
+            )
+    parts.append(
+        f'<line x1="{left}" y1="{h - bottom}" x2="{w - right}" y2="{h - bottom}" stroke="{INK}"/>'
+    )
+    # Break the lines where no batch was published (the outage), so the gap shows.
+    df = df.sort_values("t_s").reset_index(drop=True)
+    gaps = df["t_s"].diff()
+    normal_gap = gaps.median() if gaps.notna().any() else 0.0
+    segment = (gaps > 2.5 * normal_gap).cumsum() if normal_gap else pd.Series(0, index=df.index)
+    for col, colour in (("latency_max_s", GOLD), ("latency_p50_s", NAVY)):
+        if col not in df:
+            continue
+        for _, part in df.groupby(segment):
+            pts = " ".join(f"{sx(a):.1f},{sy(b):.1f}" for a, b in zip(part["t_s"], part[col]))
+            parts.append(
+                f'<polyline points="{pts}" fill="none" stroke="{colour}" stroke-width="1.5"/>'
+            )
+        for a, b in zip(df["t_s"], df[col]):
+            parts.append(f'<circle cx="{sx(a):.1f}" cy="{sy(b):.1f}" r="2.5" fill="{colour}"/>')
+    parts.append(
+        f'<text x="{(left + w - right) / 2}" y="{h - 14}" text-anchor="middle" font-family="{MONO}" '
+        f'font-size="10" fill="{MUTED}">seconds since the simulator started producing (SYNTHETIC)</text>'
+    )
+    yc = (top + h - bottom) / 2
+    parts.append(
+        f'<text x="18" y="{yc}" text-anchor="middle" font-family="{MONO}" font-size="10" '
+        f'fill="{MUTED}" transform="rotate(-90 18 {yc})">latency (s)</text>'
+    )
+    _write(parts, FIG / "streaming_recovery_timeline.svg")
+
+
 def main() -> None:
     """CLI entry point: ``python -m experiments.make_plots`` (see module docstring)."""
     plot_surge_districts()
@@ -545,6 +633,7 @@ def main() -> None:
     plot_refresh()
     plot_streaming()
     plot_streaming_latency()
+    plot_streaming_recovery()
     plot_surge_curves_csv()
     plot_fleet_demand_sensitivity()
     print(f"figures in {FIG}", flush=True)

@@ -315,3 +315,34 @@ def test_resource_sampler_measures_a_busy_process(tmp_path) -> None:
         busy.wait()
     assert usage["cpu_pct_mean"] > 30  # one spinning core, measured over ~1 s windows
     assert usage["rss_mb_max"] > 0
+
+
+def test_kill_takes_down_the_process_and_its_children(tmp_path) -> None:
+    import os
+    import time
+
+    script = (
+        "import subprocess, sys, time; "
+        "c = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)']); "
+        "print(c.pid, flush=True); print('Surge stream started', flush=True); time.sleep(60)"
+    )
+    proc = LoggedProcess(
+        [sys.executable, "-c", script],
+        cwd=tmp_path,
+        log=tmp_path / "child.log",
+        markers=["Surge stream started"],
+        own_group=True,
+    )
+    assert proc.wait_for("Surge stream started", timeout=30)
+    child = int((tmp_path / "child.log").read_text().split()[0])
+
+    assert proc.kill() == -9
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        try:
+            os.kill(child, 0)
+        except ProcessLookupError:
+            break
+        time.sleep(0.2)
+    else:
+        pytest.fail("the child process survived the kill")
