@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360" font-family="Geist, ui-sans-serif, system-ui, sans-serif">
+<rect width="720" height="360" fill="#fafaf7"/>
+<text x="16" y="26" font-size="14" font-weight="600" fill="#0d1520">Surge latency through a stream crash (30 s down)</text>
+<line x1="16" y1="36" x2="704" y2="36" stroke="#0d1520" stroke-width="1"/>
+<circle cx="21" cy="55" r="4.5" fill="#1d4f91"/>
+<text x="31" y="59" font-size="11" fill="#4a4f57">batch median</text>
+<circle cx="171" cy="55" r="4.5" fill="#a87a1f"/>
+<text x="181" y="59" font-size="11" fill="#4a4f57">batch max</text>
+<line x1="64" y1="304.0" x2="696" y2="304.0" stroke="#d9d8d2"/>
+<text x="56" y="307.0" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">0</text>
+<line x1="64" y1="247.0" x2="696" y2="247.0" stroke="#d9d8d2"/>
+<text x="56" y="250.0" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">20</text>
+<line x1="64" y1="190.0" x2="696" y2="190.0" stroke="#d9d8d2"/>
+<text x="56" y="193.0" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">40</text>
+<line x1="64" y1="133.0" x2="696" y2="133.0" stroke="#d9d8d2"/>
+<text x="56" y="136.0" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">60</text>
+<line x1="64" y1="76.0" x2="696" y2="76.0" stroke="#d9d8d2"/>
+<text x="56" y="79.0" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">80</text>
+<text x="64.0" y="320" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">0</text>
+<text x="169.3" y="320" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">50</text>
+<text x="274.7" y="320" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">100</text>
+<text x="380.0" y="320" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">150</text>
+<text x="485.3" y="320" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">200</text>
+<text x="590.7" y="320" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">250</text>
+<text x="696.0" y="320" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">300</text>
+<line x1="206.5" y1="72" x2="206.5" y2="304" stroke="#0d1520" stroke-dasharray="3 3"/>
+<text x="210.5" y="84" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#0d1520">crash</text>
+<line x1="269.8" y1="72" x2="269.8" y2="304" stroke="#0d1520" stroke-dasharray="3 3"/>
+<text x="273.8" y="84" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#0d1520">restart</text>
+<line x1="64" y1="304" x2="696" y2="304" stroke="#0d1520"/>
+<polyline points="102.9,252.2 123.0,238.5 144.0,238.1 165.0,239.3 186.1,241.6" fill="none" stroke="#a87a1f" stroke-width="1.5"/>
+<polyline points="281.9,138.5 292.2,154.2 313.5,152.8 333.6,241.5 354.6,241.7 375.9,239.6 396.8,241.2 417.9,240.5 438.8,239.5 459.9,241.7 481.6,240.5 502.0,239.4 523.0,240.7 544.2,239.8 565.3,239.6 586.3,240.7 608.5,239.2 628.2,240.8" fill="none" stroke="#a87a1f" stroke-width="1.5"/>
+<circle cx="102.9" cy="252.2" r="2.5" fill="#a87a1f"/>
+<circle cx="123.0" cy="238.5" r="2.5" fill="#a87a1f"/>
+<circle cx="144.0" cy="238.1" r="2.5" fill="#a87a1f"/>
+<circle cx="165.0" cy="239.3" r="2.5" fill="#a87a1f"/>
+<circle cx="186.1" cy="241.6" r="2.5" fill="#a87a1f"/>
+<circle cx="281.9" cy="138.5" r="2.5" fill="#a87a1f"/>
+<circle cx="292.2" cy="154.2" r="2.5" fill="#a87a1f"/>
+<circle cx="313.5" cy="152.8" r="2.5" fill="#a87a1f"/>
+<circle cx="333.6" cy="241.5" r="2.5" fill="#a87a1f"/>
+<circle cx="354.6" cy="241.7" r="2.5" fill="#a87a1f"/>
+<circle cx="375.9" cy="239.6" r="2.5" fill="#a87a1f"/>
+<circle cx="396.8" cy="241.2" r="2.5" fill="#a87a1f"/>
+<circle cx="417.9" cy="240.5" r="2.5" fill="#a87a1f"/>
+<circle cx="438.8" cy="239.5" r="2.5" fill="#a87a1f"/>
+<circle cx="459.9" cy="241.7" r="2.5" fill="#a87a1f"/>
+<circle cx="481.6" cy="240.5" r="2.5" fill="#a87a1f"/>
+<circle cx="502.0" cy="239.4" r="2.5" fill="#a87a1f"/>
+<circle cx="523.0" cy="240.7" r="2.5" fill="#a87a1f"/>
+<circle cx="544.2" cy="239.8" r="2.5" fill="#a87a1f"/>
+<circle cx="565.3" cy="239.6" r="2.5" fill="#a87a1f"/>
+<circle cx="586.3" cy="240.7" r="2.5" fill="#a87a1f"/>
+<circle cx="608.5" cy="239.2" r="2.5" fill="#a87a1f"/>
+<circle cx="628.2" cy="240.8" r="2.5" fill="#a87a1f"/>
+<polyline points="102.9,259.7 123.0,253.0 144.0,254.6 165.0,254.2 186.1,255.5" fill="none" stroke="#1d4f91" stroke-width="1.5"/>
+<polyline points="281.9,155.1 292.2,166.8 313.5,210.7 333.6,255.8 354.6,253.6 375.9,253.3 396.8,253.0 417.9,252.2 438.8,254.7 459.9,254.1 481.6,252.9 502.0,254.2 523.0,252.9 544.2,252.2 565.3,254.6 586.3,254.3 608.5,255.1 628.2,245.4" fill="none" stroke="#1d4f91" stroke-width="1.5"/>
+<circle cx="102.9" cy="259.7" r="2.5" fill="#1d4f91"/>
+<circle cx="123.0" cy="253.0" r="2.5" fill="#1d4f91"/>
+<circle cx="144.0" cy="254.6" r="2.5" fill="#1d4f91"/>
+<circle cx="165.0" cy="254.2" r="2.5" fill="#1d4f91"/>
+<circle cx="186.1" cy="255.5" r="2.5" fill="#1d4f91"/>
+<circle cx="281.9" cy="155.1" r="2.5" fill="#1d4f91"/>
+<circle cx="292.2" cy="166.8" r="2.5" fill="#1d4f91"/>
+<circle cx="313.5" cy="210.7" r="2.5" fill="#1d4f91"/>
+<circle cx="333.6" cy="255.8" r="2.5" fill="#1d4f91"/>
+<circle cx="354.6" cy="253.6" r="2.5" fill="#1d4f91"/>
+<circle cx="375.9" cy="253.3" r="2.5" fill="#1d4f91"/>
+<circle cx="396.8" cy="253.0" r="2.5" fill="#1d4f91"/>
+<circle cx="417.9" cy="252.2" r="2.5" fill="#1d4f91"/>
+<circle cx="438.8" cy="254.7" r="2.5" fill="#1d4f91"/>
+<circle cx="459.9" cy="254.1" r="2.5" fill="#1d4f91"/>
+<circle cx="481.6" cy="252.9" r="2.5" fill="#1d4f91"/>
+<circle cx="502.0" cy="254.2" r="2.5" fill="#1d4f91"/>
+<circle cx="523.0" cy="252.9" r="2.5" fill="#1d4f91"/>
+<circle cx="544.2" cy="252.2" r="2.5" fill="#1d4f91"/>
+<circle cx="565.3" cy="254.6" r="2.5" fill="#1d4f91"/>
+<circle cx="586.3" cy="254.3" r="2.5" fill="#1d4f91"/>
+<circle cx="608.5" cy="255.1" r="2.5" fill="#1d4f91"/>
+<circle cx="628.2" cy="245.4" r="2.5" fill="#1d4f91"/>
+<text x="380.0" y="346" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#7a7f87">seconds since the simulator started producing (SYNTHETIC)</text>
+<text x="18" y="190.0" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#7a7f87" transform="rotate(-90 18 190.0)">latency (s)</text>
+</svg>

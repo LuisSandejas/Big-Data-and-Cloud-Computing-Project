@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="380" viewBox="0 0 620 380" font-family="Geist, ui-sans-serif, system-ui, sans-serif">
+<rect width="620" height="380" fill="#fafaf7"/>
+<text x="16" y="26" font-size="14" font-weight="600" fill="#0d1520">Live surge latency vs load (trigger 10 s)</text>
+<line x1="16" y1="36" x2="604" y2="36" stroke="#0d1520" stroke-width="1"/>
+<circle cx="21" cy="55" r="4.5" fill="#1d4f91" stroke="#1d4f91" stroke-width="1.5"/>
+<text x="31" y="59" font-size="11" fill="#4a4f57">measured median (range over repeats)</text>
+<circle cx="281" cy="55" r="4.5" fill="#fafaf7" stroke="#a87a1f" stroke-width="1.5"/>
+<text x="291" y="59" font-size="11" fill="#4a4f57">model</text>
+<line x1="64" y1="306.0" x2="596" y2="306.0" stroke="#d9d8d2"/>
+<text x="56" y="309.0" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">0</text>
+<line x1="64" y1="229.3" x2="596" y2="229.3" stroke="#d9d8d2"/>
+<text x="56" y="232.3" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">10</text>
+<line x1="64" y1="152.7" x2="596" y2="152.7" stroke="#d9d8d2"/>
+<text x="56" y="155.7" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">20</text>
+<line x1="64" y1="76.0" x2="596" y2="76.0" stroke="#d9d8d2"/>
+<text x="56" y="79.0" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">30</text>
+<line x1="64" y1="306" x2="596" y2="306" stroke="#0d1520"/>
+<polyline points="152.7,133.5 330.0,176.6 507.3,187.4" fill="none" stroke="#a87a1f" stroke-width="1"/>
+<line x1="152.7" y1="127.3" x2="152.7" y2="121.9" stroke="#1d4f91" stroke-width="1.5"/>
+<circle cx="152.7" cy="133.5" r="4.5" fill="#fafaf7" stroke="#a87a1f" stroke-width="1.5"/>
+<circle cx="152.7" cy="123.8" r="4.5" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<text x="161.7" y="127.8" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">23.77</text>
+<text x="152.7" y="322" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">240x</text>
+<text x="152.7" y="335" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">317 ev/s</text>
+<line x1="330.0" y1="172.0" x2="330.0" y2="170.1" stroke="#1d4f91" stroke-width="1.5"/>
+<circle cx="330.0" cy="176.6" r="4.5" fill="#fafaf7" stroke="#a87a1f" stroke-width="1.5"/>
+<circle cx="330.0" cy="171.0" r="4.5" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<text x="339.0" y="175.0" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">17.61</text>
+<text x="330.0" y="322" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">960x</text>
+<text x="330.0" y="335" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1,210 ev/s</text>
+<line x1="507.3" y1="183.4" x2="507.3" y2="182.7" stroke="#1d4f91" stroke-width="1.5"/>
+<circle cx="507.3" cy="187.4" r="4.5" fill="#fafaf7" stroke="#a87a1f" stroke-width="1.5"/>
+<circle cx="507.3" cy="183.0" r="4.5" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<text x="516.3" y="187.0" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">16.04</text>
+<text x="507.3" y="322" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">3840x</text>
+<text x="507.3" y="335" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">4,323 ev/s</text>
+<text x="18" y="191.0" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#7a7f87" transform="rotate(-90 18 191.0)">p50 latency (s)</text>
+<text x="16" y="370" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#7a7f87">SYNTHETIC; one laptop; 3+ run(s) per setting; model = watermark/speed + 1.5 x trigger</text>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "run_id": "8ebf1d9f",
+  "timestamp_utc": "2026-11-12T04:28:16.357428+00:00",
+  "git_commit": "733bc6f",
+  "workers": null,
+  "instance_type": "local-arm64",
+  "batch_size": null,
+  "graph_nodes": null,
+  "graph_edges": null,
+  "seed": 4651,
+  "label": "SYNTHETIC",
+  "config": "config_phase0_day.yaml",
+  "kill_t_s": 67.6586,
+  "restart_t_s": 97.683371,
+  "downtime_s": 30,
+  "note": "per-batch latency of the latest crash trial; t_s from the start of event production"
+}
