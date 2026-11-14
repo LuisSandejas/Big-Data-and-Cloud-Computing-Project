@@ -167,3 +167,24 @@ More detail per experiment: [`cloudproj/docs/EXPERIMENTS.md`](cloudproj/docs/EXP
 
 See [CONTRIBUTING.md](CONTRIBUTING.md): one branch per task, pull requests with
 one approval, every number reproducible from a script, synthetic data labelled.
+
+## Spark core and batch-size benchmark (full HK graph)
+
+Setup: AWS t3.large (2 vCPU, 7.6 GiB), Spark local mode, 96,243 nodes, 176,150 edges, commit 1c0d759. One run per cell.
+
+| Cores | Batch | Rounds | Total (s) | Per source (s) |
+|---|---|---|---|---|
+| 1 | 1  | 375 | 399.9  | 399.9 |
+| 2 | 1  | 375 | 327.9  | 327.9 |
+| 1 | 10 | 460 | 1253.2 | 125.3 |
+| 2 | 10 | 460 | 1022.7 | 102.3 |
+
+![Per-source time](cloudproj/results/figures/spark_cores_batch_benchmark.svg)
+
+Findings:
+- A second core gives only about 1.2x, so the job is not purely CPU-bound.
+- Batching 10 sources cuts per-source time about 3.2x by sharing Spark overhead.
+- Best setting (2 cores, batch 10) is about 3.9x faster per source than 1 core, batch 1.
+- Single-machine NetworkX is still about 270x faster per source here (0.37 s), so Spark pays off only for larger graphs or more sources.
+
+Caveats: single runs, no repeats; the 2-core batch-10 run used a 3 GB driver heap (a 4 GB heap was OOM-killed on this 7.6 GiB machine); "2 cores" means 2 local threads, not a multi-node cluster.
