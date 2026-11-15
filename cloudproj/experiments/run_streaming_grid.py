@@ -177,8 +177,19 @@ def summarise_latency(outputs: pd.DataFrame) -> dict[str, Any]:
 class LoggedProcess:
     """Child process whose output is copied to a log file and watched for markers."""
 
-    def __init__(self, cmd: list[str], *, cwd: Path, log: Path, markers: list[str]) -> None:
+    def __init__(
+        self,
+        cmd: list[str],
+        *,
+        cwd: Path,
+        log: Path,
+        markers: list[str],
+        own_group: bool = False,
+    ) -> None:
         env = {**os.environ, "PYTHONPATH": str(CLOUDPROJ), "SPARK_LOCAL_IP": "127.0.0.1"}
+        # own_group: the process and everything it starts (e.g. the Spark JVM)
+        # form one process group, so kill() can take them all down at once.
+        self.own_group = own_group
         self.proc = subprocess.Popen(
             cmd,
             cwd=cwd,
@@ -187,6 +198,7 @@ class LoggedProcess:
             stderr=subprocess.STDOUT,
             text=True,
             bufsize=1,
+            start_new_session=own_group,
         )
         self.log = log
         self.seen: dict[str, float] = {}
@@ -223,6 +235,16 @@ class LoggedProcess:
             return self.stop()
         self._reader.join(timeout=5)
         return self.proc.returncode
+
+    def kill(self) -> int:
+        """Crash the process (SIGKILL, no clean-up); with own_group, its children too."""
+        if self.proc.poll() is None:
+            if self.own_group:
+                os.killpg(self.proc.pid, signal.SIGKILL)
+            else:
+                self.proc.kill()
+        self._reader.join(timeout=5)
+        return self.proc.wait()
 
     def stop(self, timeout: float = 60.0) -> int:
         """Ask the process to stop (Ctrl+C), then terminate it if it does not."""

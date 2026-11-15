@@ -18,20 +18,28 @@ Run only after the Spark hub matrix (`make hub-matrix-spark`) works on this mach
 
 ## 5b Streaming checkpoint restart
 
-1. Run `python -m pipelines.surge_stream --checkpoint data/streaming/surge_ckpt_ft --parquet-dir data/streaming/surge_out_ft`
-2. After ≥3 batches, kill the driver (`kill -9`)
-3. Restart with the **same** checkpoint dir
-4. Verify:
-   - no missing `window_start` gaps for districts that had traffic
-   - no duplicated `(district, window_start)` after consolidate (dedupe check)
-5. Timeline → `results/fault_tolerance_log.csv`
+Automated by `experiments.streaming_recovery` (Kafka running, Java 17):
+
+```
+.venv/bin/python -m experiments.streaming_recovery --downtime 0 30 60
+```
+
+Each trial runs the simulator live, kills the stream and its Spark JVM with
+SIGKILL after `--kill-after` seconds (default 60) while the simulator keeps
+producing, waits the downtime, and restarts on the **same** checkpoint. A
+control trial runs without a crash, and a mid-batch trial waits until a batch is
+in flight before the kill, so Spark has to replay it. It records restart time, outage, backlog,
+time back to normal latency, duplicate surge messages, and checks the output
+against the offline scorer (no missing or extra `(district, window_start)`,
+identical counts and surge). Rows → `results/streaming_recovery.csv`, summary
+→ `results/fault_tolerance_log.csv`, timeline → `results/fault_recovery.csv`.
 
 ## Status
 
 | Experiment | Status |
 |------------|--------|
 | Executor kill during hub BF | **PENDING** — not run yet |
-| Streaming checkpoint restart | Correctness **verified** (`experiments.streaming_e2e_check --mode restart`, `results/streaming_e2e_check.csv`); recovery timing not measured yet |
+| Streaming checkpoint restart | Correctness **verified** (`experiments.streaming_e2e_check --mode restart`, `results/streaming_e2e_check.csv`); recovery timing: `experiments.streaming_recovery`, not run yet |
 
 Template CSV header:
 
