@@ -364,6 +364,178 @@ def plot_fleet_demand_sensitivity() -> None:
     _write(parts, FIG / "surge_sensitivity_heatmap.svg")
 
 
+def _svg_categories(
+    cats: list[str],
+    measured: list[tuple[float, float, float]],
+    model: list[float] | None,
+    title: str,
+    path: Path,
+    ylabel: str,
+    note: str,
+) -> None:
+    """Measured value per category (dot, with a min-max whisker over repeats) and a
+    model value per category (hollow marker joined by a hairline)."""
+    w, h = 620, 380
+    left, right, top, bottom = 64, 24, 76, 74
+    hi_v = max([m[2] for m in measured] + (model or [])) * 1.08
+    ticks = _nice_ticks(hi_v)
+    top_v = ticks[-1]
+    step = (w - left - right) / max(len(cats), 1)
+
+    def sx(i: int) -> float:
+        return left + step * (i + 0.5)
+
+    def sy(v: float) -> float:
+        return h - bottom - (h - top - bottom) * (v / top_v if top_v else 0)
+
+    parts = _svg_open(w, h, title)
+    legend = [("measured median (range over repeats)", NAVY, True)]
+    if model:
+        legend.append(("model", GOLD, False))
+    for k, (name, col, filled) in enumerate(legend):
+        lx = 16 + k * 260
+        fill = col if filled else PAPER
+        parts.append(
+            f'<circle cx="{lx + 5}" cy="55" r="4.5" fill="{fill}" stroke="{col}" stroke-width="1.5"/>'
+        )
+        parts.append(
+            f'<text x="{lx + 15}" y="59" font-size="11" fill="{INK_2}">{escape(name)}</text>'
+        )
+    for t in ticks:
+        parts.append(
+            f'<line x1="{left}" y1="{sy(t):.1f}" x2="{w - right}" y2="{sy(t):.1f}" stroke="{RULE}"/>'
+        )
+        parts.append(
+            f'<text x="{left - 8}" y="{sy(t) + 3:.1f}" text-anchor="end" font-family="{MONO}" '
+            f'font-size="10" fill="{INK_2}">{_tick(t)}</text>'
+        )
+    parts.append(
+        f'<line x1="{left}" y1="{h - bottom}" x2="{w - right}" y2="{h - bottom}" stroke="{INK}"/>'
+    )
+    if model and len(model) > 1:
+        pts = " ".join(f"{sx(i):.1f},{sy(v):.1f}" for i, v in enumerate(model))
+        parts.append(f'<polyline points="{pts}" fill="none" stroke="{GOLD}" stroke-width="1"/>')
+    for i, cat in enumerate(cats):
+        mean, lo, hi = measured[i]
+        x = sx(i)
+        parts.append(
+            f'<line x1="{x:.1f}" y1="{sy(lo):.1f}" x2="{x:.1f}" y2="{sy(hi):.1f}" '
+            f'stroke="{NAVY}" stroke-width="1.5"/>'
+        )
+        if model:
+            parts.append(
+                f'<circle cx="{x:.1f}" cy="{sy(model[i]):.1f}" r="4.5" fill="{PAPER}" '
+                f'stroke="{GOLD}" stroke-width="1.5"/>'
+            )
+        parts.append(
+            f'<circle cx="{x:.1f}" cy="{sy(mean):.1f}" r="4.5" fill="{NAVY}" stroke="{PAPER}" '
+            f'stroke-width="1.5"/>'
+        )
+        parts.append(
+            f'<text x="{x + 9:.1f}" y="{sy(mean) + 4:.1f}" font-family="{MONO}" font-size="10" '
+            f'fill="{INK_2}">{_fmt(mean)}</text>'
+        )
+        for j, line in enumerate(cat.split("\n")):
+            parts.append(
+                f'<text x="{x:.1f}" y="{h - bottom + 16 + 13 * j}" text-anchor="middle" '
+                f'font-family="{MONO}" font-size="10" fill="{INK_2}">{escape(line)}</text>'
+            )
+    yc = (top + h - bottom) / 2
+    parts.append(
+        f'<text x="18" y="{yc}" text-anchor="middle" font-family="{MONO}" font-size="10" '
+        f'fill="{MUTED}" transform="rotate(-90 18 {yc})">{escape(ylabel)}</text>'
+    )
+    parts.append(
+        f'<text x="16" y="{h - 10}" font-family="{MONO}" font-size="10" fill="{MUTED}">'
+        f"{escape(note)}</text>"
+    )
+    _write(parts, path)
+
+
+def _grid_summary() -> pd.DataFrame:
+    """``streaming_grid.csv`` per setting: latency p50 (mean/min/max over repeats),
+    p95 batch time, and the model ``watermark / acceleration + 1.5 x trigger``."""
+    p = RESULTS / "streaming_grid.csv"
+    if not p.exists():
+        return pd.DataFrame()
+    df = pd.read_csv(p)
+    df = df[(df.get("status") == "ok") & df["latency_p50_s"].notna()]
+    if df.empty:
+        return df
+    keys = ["acceleration", "trigger_seconds", "partitions", "spark_master"]
+    g = (
+        df.groupby(keys)
+        .agg(
+            latency=("latency_p50_s", "mean"),
+            latency_lo=("latency_p50_s", "min"),
+            latency_hi=("latency_p50_s", "max"),
+            batch_ms_p95=("batch_ms_p95", "mean"),
+            events_per_s=("actual_events_per_s", "mean"),
+            watermark_s=("watermark_seconds", "first"),
+            n=("latency_p50_s", "size"),
+        )
+        .reset_index()
+    )
+    g["model"] = g["watermark_s"] / g["acceleration"] + 1.5 * g["trigger_seconds"]
+    return g
+
+
+def _baseline(g: pd.DataFrame) -> pd.DataFrame:
+    """Rows with the most common partitions / Spark master (the controlled setting)."""
+    p = g["partitions"].mode().iloc[0]
+    m = g["spark_master"].mode().iloc[0]
+    return g[(g["partitions"] == p) & (g["spark_master"] == m)]
+
+
+def plot_streaming_latency() -> None:
+    """Live Kafka + Spark latency against the trigger and against the load."""
+    g = _grid_summary()
+    if g.empty:
+        return
+    base = _baseline(g)
+    n = int(g["n"].min())
+    note = (
+        f"SYNTHETIC; one laptop; {n}+ run(s) per setting; model = watermark/speed + 1.5 x trigger"
+    )
+    accel = base.groupby("acceleration")["trigger_seconds"].nunique().idxmax()
+    by_trigger = base[base["acceleration"] == accel].sort_values("trigger_seconds")
+    if len(by_trigger) > 1:
+        _svg_categories(
+            [f"{t:g} s" for t in by_trigger["trigger_seconds"]],
+            list(zip(by_trigger["latency"], by_trigger["latency_lo"], by_trigger["latency_hi"])),
+            by_trigger["model"].tolist(),
+            f"Live surge latency vs trigger interval ({accel:g}x)",
+            FIG / "streaming_latency_vs_trigger.svg",
+            "p50 latency (s)",
+            note,
+        )
+    trig = base.groupby("trigger_seconds")["acceleration"].nunique().idxmax()
+    by_load = base[base["trigger_seconds"] == trig].sort_values("acceleration")
+    if len(by_load) > 1:
+        _svg_categories(
+            [
+                f"{a:g}x\n{e:,.0f} ev/s"
+                for a, e in zip(by_load["acceleration"], by_load["events_per_s"])
+            ],
+            list(zip(by_load["latency"], by_load["latency_lo"], by_load["latency_hi"])),
+            by_load["model"].tolist(),
+            f"Live surge latency vs load (trigger {trig:g} s)",
+            FIG / "streaming_latency_vs_load.svg",
+            "p50 latency (s)",
+            note,
+        )
+    _svg_bars(
+        [
+            f"{r.acceleration:g}x, {r.trigger_seconds:g} s, {r.partitions:g}p {r.spark_master}"
+            for r in g.itertuples()
+        ],
+        (g["batch_ms_p95"] / 1000).tolist(),
+        "Spark p95 batch time per setting (keeps up while below the trigger)",
+        FIG / "streaming_batch_time.svg",
+        "p95 batch time (s) by acceleration, trigger, partitions and Spark master",
+    )
+
+
 def main() -> None:
     """CLI entry point: ``python -m experiments.make_plots`` (see module docstring)."""
     plot_surge_districts()
@@ -372,6 +544,7 @@ def main() -> None:
     plot_jti()
     plot_refresh()
     plot_streaming()
+    plot_streaming_latency()
     plot_surge_curves_csv()
     plot_fleet_demand_sensitivity()
     print(f"figures in {FIG}", flush=True)
