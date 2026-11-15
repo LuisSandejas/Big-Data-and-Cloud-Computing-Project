@@ -39,7 +39,7 @@ identical counts and surge). Rows → `results/streaming_recovery.csv`, summary
 | Experiment | Status |
 |------------|--------|
 | Executor kill during hub BF | **PENDING** — not run yet |
-| Streaming checkpoint restart | Correctness **verified** (`experiments.streaming_e2e_check --mode restart`, `results/streaming_e2e_check.csv`); recovery timing: `experiments.streaming_recovery`, not run yet |
+| Streaming checkpoint restart | Correctness **verified** (`experiments.streaming_e2e_check --mode restart`, `results/streaming_e2e_check.csv`); recovery timing **measured** (`experiments.streaming_recovery`, `results/streaming_recovery.csv`): restart 3.6-4.9 s, outage about downtime + 4 s + up to one trigger, output identical to offline in every trial, including a crash mid-batch |
 
 Template CSV header:
 

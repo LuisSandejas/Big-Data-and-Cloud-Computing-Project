@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="280" viewBox="0 0 760 280" font-family="Geist, ui-sans-serif, system-ui, sans-serif">
+<rect width="760" height="280" fill="#fafaf7"/>
+<text x="16" y="26" font-size="14" font-weight="600" fill="#0d1520">Spark p95 batch time per setting (keeps up while below the trigger)</text>
+<line x1="16" y1="36" x2="744" y2="36" stroke="#0d1520" stroke-width="1"/>
+<line x1="210.0" y1="46" x2="210.0" y2="240" stroke="#d9d8d2"/>
+<text x="210.0" y="254" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">0</text>
+<line x1="330.0" y1="46" x2="330.0" y2="240" stroke="#d9d8d2"/>
+<text x="330.0" y="254" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">0.5</text>
+<line x1="450.0" y1="46" x2="450.0" y2="240" stroke="#d9d8d2"/>
+<text x="450.0" y="254" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1</text>
+<line x1="570.0" y1="46" x2="570.0" y2="240" stroke="#d9d8d2"/>
+<text x="570.0" y="254" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.5</text>
+<line x1="690.0" y1="46" x2="690.0" y2="240" stroke="#d9d8d2"/>
+<text x="690.0" y="254" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">2</text>
+<text x="200" y="65" text-anchor="end" font-size="11" fill="#0d1520">240x, 10 s, 1p local[2]</text>
+<rect x="210" y="55" width="214.9" height="14" fill="#1d4f91"/>
+<text x="430.9" y="66" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">0.895</text>
+<text x="200" y="91" text-anchor="end" font-size="11" fill="#0d1520">960x, 2 s, 1p local[2]</text>
+<rect x="210" y="81" width="190.3" height="14" fill="#1d4f91"/>
+<text x="406.3" y="92" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">0.793</text>
+<text x="200" y="117" text-anchor="end" font-size="11" fill="#0d1520">960x, 10 s, 1p local[2]</text>
+<rect x="210" y="107" width="212.9" height="14" fill="#1d4f91"/>
+<text x="428.9" y="118" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">0.887</text>
+<text x="200" y="143" text-anchor="end" font-size="11" fill="#0d1520">960x, 10 s, 4p local[2]</text>
+<rect x="210" y="133" width="473.9" height="14" fill="#1d4f91"/>
+<text x="689.9" y="144" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.97</text>
+<text x="200" y="169" text-anchor="end" font-size="11" fill="#0d1520">960x, 10 s, 4p local[4]</text>
+<rect x="210" y="159" width="280.7" height="14" fill="#1d4f91"/>
+<text x="496.7" y="170" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">1.17</text>
+<text x="200" y="195" text-anchor="end" font-size="11" fill="#0d1520">960x, 30 s, 1p local[2]</text>
+<rect x="210" y="185" width="226.7" height="14" fill="#1d4f91"/>
+<text x="442.7" y="196" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">0.944</text>
+<text x="200" y="221" text-anchor="end" font-size="11" fill="#0d1520">3840x, 10 s, 1p local[2]</text>
+<rect x="210" y="211" width="215.1" height="14" fill="#1d4f91"/>
+<text x="431.1" y="222" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">0.896</text>
+<line x1="210" y1="46" x2="210" y2="240" stroke="#0d1520"/>
+<text x="210" y="272" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#7a7f87">p95 batch time (s) by acceleration, trigger, partitions and Spark master</text>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="380" viewBox="0 0 620 380" font-family="Geist, ui-sans-serif, system-ui, sans-serif">
+<rect width="620" height="380" fill="#fafaf7"/>
+<text x="16" y="26" font-size="14" font-weight="600" fill="#0d1520">Live surge latency vs trigger interval (960x)</text>
+<line x1="16" y1="36" x2="604" y2="36" stroke="#0d1520" stroke-width="1"/>
+<circle cx="21" cy="55" r="4.5" fill="#1d4f91" stroke="#1d4f91" stroke-width="1.5"/>
+<text x="31" y="59" font-size="11" fill="#4a4f57">measured median (range over repeats)</text>
+<circle cx="281" cy="55" r="4.5" fill="#fafaf7" stroke="#a87a1f" stroke-width="1.5"/>
+<text x="291" y="59" font-size="11" fill="#4a4f57">model</text>
+<line x1="64" y1="306.0" x2="596" y2="306.0" stroke="#d9d8d2"/>
+<text x="56" y="309.0" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">0</text>
+<line x1="64" y1="229.3" x2="596" y2="229.3" stroke="#d9d8d2"/>
+<text x="56" y="232.3" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">20</text>
+<line x1="64" y1="152.7" x2="596" y2="152.7" stroke="#d9d8d2"/>
+<text x="56" y="155.7" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">40</text>
+<line x1="64" y1="76.0" x2="596" y2="76.0" stroke="#d9d8d2"/>
+<text x="56" y="79.0" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">60</text>
+<line x1="64" y1="306" x2="596" y2="306" stroke="#0d1520"/>
+<polyline points="152.7,287.3 330.0,241.3 507.3,126.3" fill="none" stroke="#a87a1f" stroke-width="1"/>
+<line x1="152.7" y1="285.2" x2="152.7" y2="284.8" stroke="#1d4f91" stroke-width="1.5"/>
+<circle cx="152.7" cy="287.3" r="4.5" fill="#fafaf7" stroke="#a87a1f" stroke-width="1.5"/>
+<circle cx="152.7" cy="284.9" r="4.5" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<text x="161.7" y="288.9" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">5.50</text>
+<text x="152.7" y="322" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">2 s</text>
+<line x1="330.0" y1="239.0" x2="330.0" y2="238.0" stroke="#1d4f91" stroke-width="1.5"/>
+<circle cx="330.0" cy="241.3" r="4.5" fill="#fafaf7" stroke="#a87a1f" stroke-width="1.5"/>
+<circle cx="330.0" cy="238.5" r="4.5" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<text x="339.0" y="242.5" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">17.61</text>
+<text x="330.0" y="322" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">10 s</text>
+<line x1="507.3" y1="122.6" x2="507.3" y2="121.0" stroke="#1d4f91" stroke-width="1.5"/>
+<circle cx="507.3" cy="126.3" r="4.5" fill="#fafaf7" stroke="#a87a1f" stroke-width="1.5"/>
+<circle cx="507.3" cy="121.9" r="4.5" fill="#1d4f91" stroke="#fafaf7" stroke-width="1.5"/>
+<text x="516.3" y="125.9" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">48.02</text>
+<text x="507.3" y="322" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">30 s</text>
+<text x="18" y="191.0" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#7a7f87" transform="rotate(-90 18 191.0)">p50 latency (s)</text>
+<text x="16" y="370" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#7a7f87">SYNTHETIC; one laptop; 3+ run(s) per setting; model = watermark/speed + 1.5 x trigger</text>
+</svg>
