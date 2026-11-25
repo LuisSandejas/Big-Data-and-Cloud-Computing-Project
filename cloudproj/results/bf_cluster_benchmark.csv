@@ -1,0 +1,3 @@
+timestamp_utc,mode,platform,executors,executor_cores,batch_size,shuffle_partitions,rounds,total_seconds,seconds_per_source,networkx_seconds,spark_dist_rows,networkx_reached,hosts
+2026-11-24T16:54:25+00:00,frontier_v2,emr_yarn,2,2,1,4,375,467.006,467.006,0.392,95939,95939,ip-172-31-22-92.ec2.internal;ip-172-31-23-30.ec2.internal;ip-172-31-31-111.ec2.internal
+2026-11-24T17:11:38+00:00,frontier_v2,emr_yarn,2,2,10,4,460,831.643,83.164,3.86,959390,959390,ip-172-31-22-92.ec2.internal;ip-172-31-23-30.ec2.internal;ip-172-31-31-111.ec2.internal
