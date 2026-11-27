@@ -1,0 +1,22 @@
+{
+  "produced_at_utc": "2026-11-27T06:27:25.637341+00:00",
+  "pbf": "data/osm/hong-kong-latest.osm.pbf",
+  "pbf_bytes": 37968676,
+  "max_snap_m": 20.0,
+  "counts": {
+    "crossing": {
+      "id": 5119,
+      "none": 15,
+      "snap": 181
+    },
+    "junction": {
+      "id": 465,
+      "none": 125,
+      "snap": 4987
+    }
+  },
+  "include_crossings": false,
+  "graph_nodes_with_signal": 4972,
+  "graph_nodes_total": 96243,
+  "note": "OpenStreetMap highway=traffic_signals; coverage depends on OSM mappers."
+}

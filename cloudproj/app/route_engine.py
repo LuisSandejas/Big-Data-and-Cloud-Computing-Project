@@ -13,6 +13,8 @@ non-positive weight are dropped; parallel arcs keep the cheapest.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -22,6 +24,15 @@ from scipy.sparse.csgraph import dijkstra
 
 ROOT = Path(__file__).resolve().parents[1]
 NODES = ROOT / "data/graph/nodes.parquet"
+
+
+@dataclass(frozen=True)
+class Route:
+    """A routed path: ``[[lat, lon], ...]``, travel seconds, and graph node ids."""
+
+    coords: list[list[float]]
+    seconds: float
+    node_ids: list[int]
 
 
 class RoadGraph:
@@ -35,8 +46,18 @@ class RoadGraph:
         self._pos = pd.Index(self.osmid)
         self.n = len(self.osmid)
 
-    def weights(self, edges_path: Path | str) -> csr_matrix:
-        """Directed weight matrix (seconds) for one edge table."""
+    def weights(
+        self,
+        edges_path: Path | str,
+        *,
+        signal_nodes: Iterable[int] | None = None,
+        signal_delay_s: float = 0.0,
+    ) -> csr_matrix:
+        """Directed weight matrix (seconds) for one edge table.
+
+        With ``signal_delay_s > 0``, every arc entering one of ``signal_nodes``
+        (graph OSM ids, see ``pipelines.build_signals``) costs that much more.
+        """
         cols = pd.read_parquet(edges_path, columns=None).columns
         weight = "live_travel_time" if "live_travel_time" in cols else "travel_time"
         e = pd.read_parquet(edges_path, columns=["u", "v", weight])
@@ -51,21 +72,45 @@ class RoadGraph:
         )
         uu = cheapest.index.get_level_values(0).to_numpy()
         vv = cheapest.index.get_level_values(1).to_numpy()
-        return csr_matrix((cheapest.to_numpy(), (uu, vv)), shape=(self.n, self.n))
+        w = cheapest.to_numpy()
+        if signal_delay_s and signal_nodes is not None:
+            w = w + float(signal_delay_s) * self.signal_mask(signal_nodes)[vv]
+        return csr_matrix((w, (uu, vv)), shape=(self.n, self.n))
+
+    def signal_mask(self, signal_nodes: Iterable[int]) -> np.ndarray:
+        """Boolean array over graph positions: True where the node has a signal."""
+        idx = self._pos.get_indexer(np.fromiter((int(x) for x in signal_nodes), dtype=np.int64))
+        mask = np.zeros(self.n, dtype=bool)
+        mask[idx[idx >= 0]] = True
+        return mask
 
     def route(
         self, graph: csr_matrix, src_osmid: int, dst_osmid: int
     ) -> tuple[list[list[float]], float]:
         """Fastest path as ``([[lat, lon], ...], seconds)``; ``([], nan)`` if unreachable."""
+        r = self.route_detail(graph, src_osmid, dst_osmid)
+        return r.coords, r.seconds
+
+    def route_detail(self, graph: csr_matrix, src_osmid: int, dst_osmid: int) -> Route:
+        """Fastest path with its node ids; empty ``Route`` (seconds NaN) if unreachable."""
         s = self._pos.get_indexer([int(src_osmid)])[0]
         t = self._pos.get_indexer([int(dst_osmid)])[0]
         if s < 0 or t < 0:
-            return [], float("nan")
+            return Route([], float("nan"), [])
         dist, pred = dijkstra(graph, directed=True, indices=s, return_predecessors=True)
         if not np.isfinite(dist[t]):
-            return [], float("nan")
+            return Route([], float("nan"), [])
         path = [t]
         while path[-1] != s:
             path.append(pred[path[-1]])
         path.reverse()
-        return [[float(self.lat[i]), float(self.lon[i])] for i in path], float(dist[t])
+        return Route(
+            [[float(self.lat[i]), float(self.lon[i])] for i in path],
+            float(dist[t]),
+            [int(self.osmid[i]) for i in path],
+        )
+
+
+def signals_on_route(route: Route, signal_nodes: set[int]) -> int:
+    """Signal nodes the route enters (the origin node itself is not counted)."""
+    return sum(1 for n in route.node_ids[1:] if n in signal_nodes)
