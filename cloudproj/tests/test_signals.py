@@ -129,3 +129,16 @@ def test_script_end_to_end_with_stand_in_tdas(
     pairs, summary = pd.read_csv(tmp_path / "pairs.csv"), pd.read_csv(tmp_path / "summary.csv")
     assert len(pairs) == 4 and set(summary["delay_s"]) == {0, 20}
     assert (pairs["ours_min_d20"] >= pairs["ours_min_d0"]).all()
+
+
+def test_summarize_skips_pairs_without_a_route() -> None:
+    df = pd.DataFrame(
+        {
+            "tdas_min": [10.0, 12.0, 14.0],
+            "ours_min_d0": [9.0, None, 13.0],
+            "ours_min_d10": [10.0, None, 14.0],
+        }
+    )
+    s = summarize(df, [0, 10])
+    assert s["n"].tolist() == [2, 2]
+    assert s.loc[s["delay_s"] == 10, "mae_min"].item() == 0

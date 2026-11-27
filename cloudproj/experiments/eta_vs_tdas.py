@@ -90,7 +90,9 @@ def _metrics(err: pd.Series, ours: pd.Series, ref: pd.Series) -> dict[str, float
 
 def summarize(pairs: pd.DataFrame, delays: list[float]) -> pd.DataFrame:
     """Per-delay error metrics vs TDAS, plus a 2-fold held-out choice of delay."""
-    ok = pairs.dropna(subset=["tdas_min"]).reset_index(drop=True)
+    cols = [f"ours_min_d{d:g}" for d in delays]
+    # Pairs with a TDAS answer and a route at every delay.
+    ok = pairs.dropna(subset=["tdas_min", *cols]).reset_index(drop=True)
     rows = []
     for d in delays:
         col = f"ours_min_d{d:g}"
@@ -126,8 +128,8 @@ def main() -> None:
     ap.add_argument("--max-km", type=float, default=15.0)
     ap.add_argument("--sleep", type=float, default=1.0, help="pause between TDAS requests (s)")
     args = ap.parse_args()
-    if args.delays[0] != 0:
-        args.delays = [0.0, *args.delays]
+    # 0 s first: it is the no-delay baseline in the summary.
+    args.delays = [0.0, *dict.fromkeys(d for d in args.delays if d != 0)]
 
     if not SIGNALS.exists():
         raise SystemExit(f"missing {SIGNALS}: run `make signals` first")
@@ -175,8 +177,10 @@ def main() -> None:
             row[f"ours_min_d{dly:g}"] = r.seconds / 60.0 if r.node_ids else None
             row[f"signals_d{dly:g}"] = signals_on_route(r, sig) if r.node_ids else None
         rows.append(row)
+        ours0 = row["ours_min_d0"]
         print(
-            f"[{k + 1}/{len(pairs)}] TDAS {tdas.eta_minutes} min, ours(d=0) {row['ours_min_d0']:.1f}",
+            f"[{k + 1}/{len(pairs)}] TDAS {tdas.eta_minutes} min, "
+            f"ours(d=0) {'no route' if ours0 is None else f'{ours0:.1f} min'}",
             flush=True,
         )
         time.sleep(args.sleep)

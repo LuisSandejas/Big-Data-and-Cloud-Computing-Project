@@ -14,6 +14,7 @@ non-positive weight are dropped; parallel arcs keep the cheapest.
 from __future__ import annotations
 
 from collections.abc import Iterable
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -111,6 +112,6 @@ class RoadGraph:
         )
 
 
-def signals_on_route(route: Route, signal_nodes: set[int]) -> int:
+def signals_on_route(route: Route, signal_nodes: AbstractSet[int]) -> int:
     """Signal nodes the route enters (the origin node itself is not counted)."""
     return sum(1 for n in route.node_ids[1:] if n in signal_nodes)
