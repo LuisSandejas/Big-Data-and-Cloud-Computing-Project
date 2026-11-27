@@ -262,6 +262,16 @@ committed it after the restart, and the output still matched offline. No
 trial produced a duplicate surge message (in the mid-batch trial the kill
 came before the batch published).
 
+`stream_exit_code` is 1 in every row of `results/streaming_recovery.csv` and
+`results/streaming_grid.csv`, including the control trial. It is the exit
+code of the final Ctrl+C stop, not of the crash: PySpark's own SIGINT handler
+called into the JVM while the main thread was blocked in `awaitTermination`
+on the same py4j connection, so `awaitTermination` raised `Py4JError` and the
+process exited 1 after the output had been written. Runs stopped by
+`--duration-seconds` instead exit 0 (`results/streaming_e2e_check.csv`).
+`pipelines.surge_stream` now handles SIGINT / SIGTERM itself and stops the
+query cleanly (exit 0); the existing rows were recorded before that change.
+
 Hub-matrix executor kill (`results/fault_tolerance_log.csv`; details in
 `docs/FAULT_TOLERANCE.md`): the clean run on `local-cluster[4,1,1024]` finished
 in 2,780.680 s and matched NetworkX. In the fault run one executor was killed

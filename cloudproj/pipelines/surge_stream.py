@@ -397,10 +397,37 @@ def run_stream(
         print("Surge stream stopped (duration elapsed).", flush=True)
     else:
         try:
-            query.awaitTermination()
+            if wait_for_stop_signal(query):
+                query.stop()
+                print("Surge stream stopped (signal).", flush=True)
         finally:
             monitor_stop.set()
             monitor_thread.join(timeout=2)
+
+
+def wait_for_stop_signal(query: Any, poll_s: float = 1.0) -> bool:
+    """Block until the query ends or the process gets SIGINT / SIGTERM.
+
+    Returns True if a signal arrived (the caller then stops the query cleanly
+    and the process exits 0), False if the query ended by itself. A query
+    that fails still raises from ``awaitTermination``.
+
+    Without this, Ctrl+C reaches PySpark's own SIGINT handler, which calls
+    into the JVM while the main thread is blocked in ``awaitTermination`` on
+    the same py4j connection; that call fails, ``awaitTermination`` raises
+    ``Py4JError`` and the process exits 1 even though every emitted window
+    is correct.
+    """
+    import signal
+
+    stop = threading.Event()
+    if threading.current_thread() is threading.main_thread():
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            signal.signal(sig, lambda *_: stop.set())
+    while not stop.is_set():
+        if query.awaitTermination(poll_s):
+            return False
+    return True
 
 
 def run_offline_demo(cfg: dict, out_csv: str) -> None:
