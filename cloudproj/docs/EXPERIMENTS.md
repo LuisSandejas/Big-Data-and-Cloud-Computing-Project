@@ -8,8 +8,8 @@ can be trusted. Demand, drivers and surge counts are simulated (seed 4651).
 
 Produced with the offline path (`make sim-offline`, which runs
 `pipelines.run_sim_surge_offline --config config_phase0_day.yaml`). It uses the
-same surge math as the Kafka + Spark path in `run_phase0_sim_day.sh`, which has
-not been run end to end yet (needs Docker Kafka).
+same surge math as the Kafka + Spark path in `run_phase0_sim_day.sh`; that path
+has also been run for the full day and matches (see *Streaming correctness*).
 
 - `results/surge_history.parquet` and `results/surge_history.meta.json`
 - `results/surge_district_peaks.csv`
@@ -22,15 +22,56 @@ the refresh engine; NetworkX Dijkstra is the validation baseline.
 
 - Free-flow: 3,805 rounds, 2,030.859 s, 2,916 rows.
 - Corrected live snapshot: 4,000 rounds, 2,070.483 s, 2,916 rows.
-- Maximum absolute difference from NetworkX: 0.0 s for both runs.
-- Log: `results/hub_matrix_refresh_log.csv`.
+- Live rerun through `refresh_hub_matrix` (`live_default_rerun`, after the
+  import fix): 4,000 rounds, 3,001.869 s, 2,916 rows.
+- Maximum absolute difference from NetworkX: 0.0 s for all three runs.
+- Log: `results/hub_matrix_refresh_log.csv`. A clean free-flow run on a
+  4-executor `local-cluster` (the baseline for the executor-kill test) matched
+  NetworkX on all 2,916 pairs (`results/hub_matrix_spark_vs_nx.csv`) in
+  2,780.680 s (`results/hub_matrix_spark_runs.csv`).
 
-## Bellman–Ford benchmarks (needs rerun)
+## Bellman–Ford benchmarks (full Hong Kong graph)
 
-`results/bf_benchmark.csv` and `results/bf_batch_benchmark.csv` come from the
-legacy naive/frontier modes on the older Island + Kowloon graph (BF reached
-21,176 nodes). The current graph is full Hong Kong, so rerun
-`experiments.run_bf_eval` / `experiments.run_bf_batch_eval` before quoting them.
+All rows below are on the full graph (96,243 nodes, 176,150 edges); every
+source reached 95,939 nodes. The older Island + Kowloon rows (BF reached
+21,176 nodes) are kept in `results/archive/bf_benchmark_island_kowloon.csv` and
+`results/archive/bf_batch_benchmark_island_kowloon.csv`.
+
+Single source (`results/bf_benchmark.csv`, `experiments.run_bf_eval`, 5 sources
+per cell, `instance_type=local-arm64`), mean seconds:
+
+| Mode | 1 core | 2 cores | 4 cores |
+|---|---|---|---|
+| naive | 154.7 | 140.5 | 141.2 |
+| frontier | 156.3 | 147.7 | 149.0 |
+
+Batch `frontier_v2` (`results/bf_batch_benchmark.csv`,
+`experiments.run_bf_batch_eval`; one run per cell; each row records its
+`instance_type`, cores and workers):
+
+| Machine | Cores | Batch | Total (s) | Per source (s) | NetworkX total (s) |
+|---|---|---|---|---|---|
+| local-arm64 | 1 | 1 | 148.2 | 148.2 | 0.089 |
+| local-arm64 | 1 | 10 | 529.3 | 52.9 | 0.854 |
+| local-arm64 | 1 | 100 | 3,671.1 | 36.7 | 8.644 |
+| local-arm64 | 4 | 1 | 115.9 | 115.9 | 0.089 |
+| local-arm64 | 4 | 10 | 300.8 | 30.1 | 0.854 |
+| local-arm64 | 4 | 100 | 1,714.5 | 17.1 | 8.644 |
+| t3.large | 1 | 1 | 399.9 | 399.9 | 0.408 |
+| t3.large | 2 | 1 | 327.9 | 327.9 | 0.408 |
+| t3.large | 1 | 10 | 1,253.2 | 125.3 | 3.741 |
+| t3.large | 2 | 10 | 1,022.7 | 102.3 | 3.741 |
+
+EMR (`results/bf_cluster_benchmark.csv`, 2 executors x 2 cores, YARN):
+batch 1 in 467.0 s, batch 10 in 831.6 s (83.2 s per source); NetworkX on the
+same sources 0.392 s and 3.86 s. See *Cloud deployment*.
+
+Reading: batching shares Spark's per-round overhead (per-source time falls
+from 148.2 s to 36.7 s at 1 core, batch 1 to 100), and more local cores help
+only modestly. NetworkX on one machine stays two to three orders of magnitude
+faster per source on this graph size; Spark's value here is that the same job
+can scale out, not single-machine speed. Earlier attempts that hit the 10-min
+cap are in `results/archive/*_before_full_hk_filter.csv`.
 
 ## Demand calibration and surge calibration
 
@@ -74,6 +115,11 @@ Coverage limits are noted per result.
 - Hub approximation: `results/hub_approx_error.csv` (n=200; MAE 163.6 s). The earlier
   152.4 s was computed against an older hub matrix (`hub_matrix_nx.parquet`, up to
   1,190 s different per pair); the current number uses the matrix the simulator uses.
+- Hub error by trip distance: `results/hub_eta_distance_bins.csv` (500 pairs,
+  seed 4651, `experiments.run_hub_eta_eval`, regenerated against the current
+  matrix; run log `results/hub_eta_runs.csv`): MAE 151.4 s overall, 113.8 s for
+  2-5 km trips up to 377.1 s for 20-50 km trips. The previous version of this
+  file (against the older matrix) gave 143.0 s.
 - Fleet/demand sensitivity: `results/surge_sensitivity.csv`
 - Window/k/EMA grid: `results/surge_ema_param_grid.csv`
 - EMA ablation: `results/surge_ema_ablation.csv`
@@ -94,8 +140,9 @@ scorer. Results: `results/streaming_e2e_check.csv`.
   smoothed values wrong.
 - Idle drivers are counted exactly in both paths (`collect_set` in the
   stream; it used `approx_count_distinct` before).
-- Append mode only emits a window once the watermark (10 min) passes it, so
-  the last windows of a replay need later events to be emitted.
+- Append mode only emits a window once the watermark passes it (1,800 s with
+  the current config), so the last windows of a replay need later events to
+  be emitted.
 
 Full simulated day: after `run_phase0_sim_day.sh` has taken the Kafka path,
 `experiments.compare_stream_vs_offline` reruns the offline scorer with the same
@@ -105,9 +152,13 @@ Request and idle counts must be identical and smoothed surge
 equal up to floating-point noise (`--tolerance`, default 1e-9). Windows after the stream's last emitted window (the final
 watermark span of the day) are reported separately, not as mismatches.
 
-Result (SYNTHETIC, seed 4651, one MacBook): all 1605 district-windows of the
-day identical (request and idle counts, surge, smoothed surge); 0 missing,
-0 extra.
+Result (SYNTHETIC, seed 4651, one MacBook, `results/stream_vs_offline.csv`):
+the offline scorer produced 1,658 district-windows; the stream emitted 1,605,
+and all 1,605 are identical (request and idle counts, surge, smoothed surge;
+max difference 0.0); 0 missing, 0 extra, 0 duplicates. The other 53 offline
+windows fall after the stream's last emitted window (the final watermark span
+of the day) and are reported as `only_offline_after_stream_end`, not as
+mismatches.
 
 ## Streaming performance
 
@@ -149,17 +200,28 @@ up: p95 batch time 0.8-0.9 s with 1 partition, 1.97 s with 4 partitions on
 about 0.8-0.9 GB. At 3840x the simulator reached only 84% of its target rate
 (4.3k of 5.1k events/s), so it, not Spark, was the limit.
 
+Latency here is measured on accelerated replay. At 960x the 1,800 s
+watermark is about 1.9 s of wall time, which is why latencies are seconds. In
+real time a window (900 s) is emitted only once the watermark has passed its
+end, i.e. about 30 min after the window closes, so real-time surge latency
+would be dominated by window + watermark, not by Spark processing.
+
 Spark stores `last_produced_at` as a naive local time; it is read with
 `surge_io.as_utc` (`report_streaming_latency` read it as UTC before, which put
 every latency 8 hours off on a Hong Kong machine).
 
 ## Cloud deployment
 
-Runbook only; no cloud resources have been created:
-
-- `docs/AWS_RUNBOOK.md`
-- `scripts/aws_emr_create.sh`
-- `scripts/aws_emr_terminate.sh`
+- **EC2 `t3.large`**: Spark local-mode batch Bellman-Ford benchmarks, 4 runs
+  (`results/bf_batch_benchmark.csv`, `instance_type=t3.large`; table above). The
+  team also served the Streamlit dashboard from an EC2 instance. **TODO:** the
+  dashboard host's instance type is not recorded in a results file.
+- **EMR**: one cluster, 2 executors x 2 cores on YARN, `frontier_v2` batch 1
+  and 10 (`results/bf_cluster_benchmark.csv`). One cluster size only, so it is
+  a data point, not a scaling curve. **TODO (Lexie):** EMR release, instance
+  types, the exact `spark-submit` command, input location and cost are not in
+  the repo; the list is in `docs/AWS_RUNBOOK.md`.
+- `scripts/aws_emr_create.sh` / `aws_emr_terminate.sh` are still templates.
 
 Do not report cloud costs until they are measured. Setting `HOURLY_COST_USD`
 enables measured wall-time cost rows.
@@ -200,7 +262,13 @@ committed it after the restart, and the output still matched offline. No
 trial produced a duplicate surge message (in the mid-batch trial the kill
 came before the batch published).
 
-The hub-matrix executor-kill experiment is not run yet.
+Hub-matrix executor kill (`results/fault_tolerance_log.csv`; details in
+`docs/FAULT_TOLERANCE.md`): the clean run on `local-cluster[4,1,1024]` finished
+in 2,780.680 s and matched NetworkX. In the fault run one executor was killed
+(`kill -9`) about 9 s after chunk 2 of 9 started; Spark lost the
+`localCheckpoint` blocks that executor held (`CHECKPOINT_RDD_BLOCK_ID_NOT_FOUND`)
+and the driver exited at 473.5 s without a matrix, so no recovery penalty
+could be measured.
 
 ## Closed-loop pricing (optional)
 

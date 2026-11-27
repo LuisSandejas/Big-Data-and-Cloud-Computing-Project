@@ -1,9 +1,10 @@
 """Per-round overhead (v2) + multi-source batch benchmark vs NetworkX.
 
 Compares the LEGACY naive/frontier modes with frontier_v2 and appends each row
-to ``results/bf_batch_benchmark.csv`` as it finishes. The rows in git date from
-the older Island+Kowloon graph; rerun on the current full-HK graph before
-quoting them.
+to ``results/bf_batch_benchmark.csv`` as it finishes. The rows in git are on the
+full Hong Kong graph and record their machine (``instance_type``, cores,
+workers); the older Island+Kowloon rows are in
+``results/archive/bf_batch_benchmark_island_kowloon.csv``.
 """
 
 from __future__ import annotations

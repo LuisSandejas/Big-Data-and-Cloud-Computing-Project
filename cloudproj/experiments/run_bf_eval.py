@@ -1,9 +1,9 @@
 """Correctness, benchmark, and nearest-k demo for the LEGACY bf_spark modes.
 
 Benchmarks ``bellman_ford(mode="naive" | "frontier")`` and writes
-``results/bf_benchmark.csv``. The rows in git were measured on the older
-Island+Kowloon graph (``reached=21176`` nodes), not the current full-HK graph;
-rerun before quoting them.
+``results/bf_benchmark.csv``. The rows in git are on the full Hong Kong graph
+(96,243 nodes); the older Island+Kowloon rows are in
+``results/archive/bf_benchmark_island_kowloon.csv``.
 """
 
 from __future__ import annotations
