@@ -205,6 +205,10 @@ def test_fault_log_rows_from_csv_match_a_live_run(tmp_path) -> None:
     assert out["clean_wall_s"] == 10.5 and out["penalty_s"] == 42.0 and out["result_ok"] is True
     assert "backlog 52000 rows" in out["notes"] and "run k" in out["notes"]
 
+    log = tmp_path / "fault_tolerance_log.csv"
+    pd.DataFrame([out]).to_csv(log, index=False)
+    assert rec.fault_log_rows_from_csv(tmp_path / "streaming_recovery.csv", log) == []
+
 
 FAKE_PYTHON = '''#!{python}
 """Stands in for the stream (first start, then a restart) and the simulator."""
