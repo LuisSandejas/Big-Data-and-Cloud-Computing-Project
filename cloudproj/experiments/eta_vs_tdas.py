@@ -18,7 +18,7 @@ Outputs (appended, one ``run_id`` per run):
                                    2-fold check: delay chosen on even pairs,
                                    error reported on odd pairs (and vice versa)
 
-Caveat: TDAS is today's live traffic; our speeds are the 7-day median for the
+Caveat: TDAS is today's live traffic; our speeds are the median over the archived days for the
 same time of day. Run at several times of day for a fuller picture.
 
   .venv/bin/python -m experiments.eta_vs_tdas --n-pairs 40

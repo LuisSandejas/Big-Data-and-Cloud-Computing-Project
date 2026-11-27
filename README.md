@@ -22,6 +22,7 @@ and timestamp recorded in the matching `.meta.json` or CSV columns).
 | District boundaries, population, employment | DCD boundaries, 2021 census `DC_21C`, TPEDM 2021 | Real |
 | Live and historical road speeds | data.gov.hk TD `rawSpeedVol` detector feed and archive | Real |
 | Journey-time validation | TD Journey Time Indicators | Real |
+| Traffic signals | OSM `highway=traffic_signals` nodes (same extract as the graph) | Real (coverage depends on OSM mappers); the delay per signal is a parameter, not measured |
 | Ride requests and driver movement | `pipelines/simulator.py` (gravity model + hourly profile) | **Simulated** |
 | District surge | Formula applied to simulated request/idle counts | **Simulated inputs**, real math |
 | Point / H3 / grid surge layers | Interpolated from district surge | Visual only |
@@ -106,7 +107,8 @@ them one of two ways:
 
 - **Rebuild** (needs internet; downloads OSM and TD data): `make data`.
   Steps run in dependency order: graph, hubs + hub matrix, detector mapping,
-  live speeds, historical speeds, speed slots, gazetteer, fine grid, map layers.
+  live speeds, historical speeds, speed slots, demand profile, gazetteer,
+  traffic signals, fine grid, map layers.
   Some steps also rewrite summaries in `cloudproj/results/`, so check
   `git status` afterwards. After a new simulated day, `make viz` refreshes
   only the map layers.
@@ -142,6 +144,8 @@ Other entry points (run from `cloudproj/` with `.venv/bin/python -m ...`):
 | Streaming crash recovery | `experiments.streaming_recovery` |
 | Streaming performance (offline proxy) | `experiments.run_streaming_perf` |
 | Bellman–Ford benchmarks | `experiments.run_bf_eval`, `experiments.run_bf_batch_eval` |
+| Traffic signals matched to the graph | `make signals` |
+| Our ETA (with / without signal delay) vs the official TD ETA | `make eta-vs-tdas` (needs a network where TDAS answers, e.g. EC2) |
 | Figures | `experiments.make_plots` |
 
 ## Status: works today / not yet
@@ -160,6 +164,7 @@ Other entry points (run from `cloudproj/` with `.venv/bin/python -m ...`):
 | Kafka → Spark Structured Streaming surge | Works, full simulated day | Simulator → Kafka → Spark for the whole day: all 1,605 district-windows the stream emitted are identical to the offline scorer (counts, surge, smoothed surge; 0 missing, 0 extra). 53 more offline windows fall after the stream's last emitted window (the final watermark span), so they are reported separately, not as misses (`results/stream_vs_offline.csv`). Fixed-log check incl. restart: 120/120 (`results/streaming_e2e_check.csv`) |
 | Streaming throughput / latency | Measured (live load test) | 21 runs (7 settings x 3 repeats, 2 min each), all kept up. p50 latency at 960x: 5.5 / 17.6 / 48.0 s for a 2 / 10 / 30 s trigger; 23.8 / 17.6 / 16.0 s at 240x / 960x / 3840x (10 s trigger); means over the 3 repeats. Stream CPU 8-24% of one core (mean), peak memory 0.72-1.0 GB (`results/streaming_grid.csv`). Latency is measured on accelerated replay: at 960x the 1,800 s watermark costs about 1.9 s of wall time. In real time a window is emitted only after the watermark passes its end (window 900 s, watermark 1,800 s), so real-time latency would be dominated by window + watermark. At 3840x the simulator reached 78-87% of its target rate, so the generator, not Spark, was the limit there |
 | Bellman–Ford benchmarks (`results/bf_benchmark.csv`, `bf_batch_benchmark.csv`) | Rerun on full HK | 96,243 nodes, 176,150 edges; each source reached 95,939 nodes. Single-source mean seconds at 1 / 2 / 4 local cores (5 sources each): naive 154.7 / 140.5 / 141.2, frontier 156.3 / 147.7 / 149.0 (`bf_benchmark.csv`). `frontier_v2` batch: 1 / 10 / 100 sources at 1 and 4 cores on `local-arm64` (batch 100: 3,671.1 s and 1,714.5 s), and 1 / 10 sources at 1 and 2 cores on `t3.large` (`bf_batch_benchmark.csv`). Island + Kowloon rows are in `results/archive/` |
+| Traffic-signal delays | Works; delay not calibrated yet | 5,577 OSM junction signals, 5,452 matched to a graph node (465 by OSM id, 4,987 within 20 m), 4,972 of 96,243 graph nodes carry a signal (`results/signals.meta.json`). Optional delay per signal node in the dashboard route engine and as an edge-table copy for Spark / NetworkX; default 0 s, so all other results are unchanged. **TODO:** calibrate the delay against the official TD ETA with `make eta-vs-tdas` on EC2 (`results/eta_vs_tdas_summary.csv` does not exist yet) |
 | JTI journey-time validation | Weak | Correlation near zero on 27 pairs: anchors are hand-placed and routed hub-to-hub (see EXPERIMENTS) |
 | Hub approximation | Coarse | MAE 163.6 s on 200 random pairs (`results/hub_approx_error_summary.csv`); 151.4 s on 500 pairs, by distance bin (`results/hub_eta_distance_bins.csv`, `results/hub_eta_runs.csv`); both against the hub matrix the simulator uses |
 | AWS (EC2, EMR) | One cluster size, not a scaling curve | EMR, 2 executors x 2 cores: `frontier_v2` batch 1 in 467.0 s, batch 10 in 831.6 s (83.2 s per source) (`results/bf_cluster_benchmark.csv`). EC2 `t3.large`, Spark local mode: 4 runs (`results/bf_batch_benchmark.csv`). EMR setup (instance types, submit command, cost) not recorded yet: see `cloudproj/docs/AWS_RUNBOOK.md` |
