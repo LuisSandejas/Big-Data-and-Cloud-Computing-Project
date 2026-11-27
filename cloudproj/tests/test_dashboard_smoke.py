@@ -55,3 +55,19 @@ def test_model_eta_fallback_when_tdas_unavailable(monkeypatch: pytest.MonkeyPatc
     assert not at.exception, [e.value for e in at.exception]
     text = " ".join(m.value for m in at.markdown)
     assert "Model ETA" in text and "Official TDAS unavailable (HTTP 403)" in text
+
+
+@pytest.mark.needs_data("data/graph/signals.parquet")
+def test_traffic_light_delay_adds_time(monkeypatch: pytest.MonkeyPatch) -> None:
+    import re
+
+    from app.tdas_eta import TDASEta
+
+    at = _run_with_tdas(monkeypatch, TDASEta(available=False, error="HTTP 403"))
+    at.number_input(key="signal_delay_s").set_value(20).run()
+    assert not at.exception, [e.value for e in at.exception]
+    text = " ".join(m.value for m in at.markdown)
+    assert "plus 20 s per traffic light" in text
+    m = re.search(r"Traffic lights on route</span><span>(\d+) &middot; \+([\d.]+) min", text)
+    assert m, "traffic-light row missing"
+    assert abs(int(m.group(1)) * 20 / 60 - float(m.group(2))) < 0.051
