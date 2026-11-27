@@ -176,6 +176,36 @@ def test_fault_log_row_follows_the_team_template() -> None:
     assert rec.fault_log_row({**row, "match_offline": False}, None)["result_ok"] is False
 
 
+def test_fault_log_rows_from_csv_match_a_live_run(tmp_path) -> None:
+    base = {"timestamp_utc": "2026-11-12T04:00:00+00:00", "kill_after_s": 60.0}
+    pd.DataFrame(
+        [
+            {**base, "run_id": "c", "trial": "control", "max_publish_gap_s": 10.5},
+            {
+                **base,
+                "run_id": "k",
+                "trial": "crash",
+                "downtime_s": 30.0,
+                "batch_in_flight_at_kill": 7,
+                "outage_s": 52.5,
+                "restart_s": 4.2,
+                "backlog_rows": 52000,
+                "time_to_normal_s": 70.0,
+                "duplicate_messages": 0,
+                "match_offline": True,
+                "status": "ok",
+            },
+        ]
+    ).to_csv(tmp_path / "streaming_recovery.csv", index=False)
+
+    (out,) = rec.fault_log_rows_from_csv(tmp_path / "streaming_recovery.csv")
+
+    assert out["timestamp_utc"] == "2026-11-12T04:00:00+00:00"
+    assert out["fault_action"] == "SIGKILL stream after 60s (batch 7 in flight), restart after 30s"
+    assert out["clean_wall_s"] == 10.5 and out["penalty_s"] == 42.0 and out["result_ok"] is True
+    assert "backlog 52000 rows" in out["notes"] and "run k" in out["notes"]
+
+
 FAKE_PYTHON = '''#!{python}
 """Stands in for the stream (first start, then a restart) and the simulator."""
 import json

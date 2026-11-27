@@ -33,6 +33,11 @@ time back to normal latency, duplicate surge messages, and checks the output
 against the offline scorer (no missing or extra `(district, window_start)`,
 identical counts and surge). Rows → `results/streaming_recovery.csv`, summary
 → `results/fault_tolerance_log.csv`, timeline → `results/fault_recovery.csv`.
+The four crash trials recorded on 2026-11-12 were added to the summary later,
+from the rows already in `streaming_recovery.csv` (no rerun):
+`experiments.streaming_recovery --fault-log-from-csv`. Their `penalty_s` is
+the outage minus the control trial's normal gap between publishes (10.52 s);
+the 0 s downtime trial comes out at -0.51 s, i.e. no measurable penalty.
 
 ## Status
 
