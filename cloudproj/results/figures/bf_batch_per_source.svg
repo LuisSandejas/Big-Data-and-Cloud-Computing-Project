@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="358" viewBox="0 0 760 358" font-family="Geist, ui-sans-serif, system-ui, sans-serif">
+<rect width="760" height="358" fill="#fafaf7"/>
+<text x="16" y="26" font-size="14" font-weight="600" fill="#0d1520">Spark Bellman-Ford (frontier_v2): seconds per source</text>
+<line x1="16" y1="36" x2="744" y2="36" stroke="#0d1520" stroke-width="1"/>
+<line x1="210.0" y1="46" x2="210.0" y2="318" stroke="#d9d8d2"/>
+<text x="210.0" y="332" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">0</text>
+<line x1="330.0" y1="46" x2="330.0" y2="318" stroke="#d9d8d2"/>
+<text x="330.0" y="332" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">100</text>
+<line x1="450.0" y1="46" x2="450.0" y2="318" stroke="#d9d8d2"/>
+<text x="450.0" y="332" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">200</text>
+<line x1="570.0" y1="46" x2="570.0" y2="318" stroke="#d9d8d2"/>
+<text x="570.0" y="332" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">300</text>
+<line x1="690.0" y1="46" x2="690.0" y2="318" stroke="#d9d8d2"/>
+<text x="690.0" y="332" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">400</text>
+<text x="200" y="65" text-anchor="end" font-size="11" fill="#0d1520">local-arm64, 1 core, batch 1</text>
+<rect x="210" y="55" width="177.9" height="14" fill="#1d4f91"/>
+<text x="393.9" y="66" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">148</text>
+<text x="200" y="91" text-anchor="end" font-size="11" fill="#0d1520">local-arm64, 1 core, batch 10</text>
+<rect x="210" y="81" width="63.5" height="14" fill="#1d4f91"/>
+<text x="279.5" y="92" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">52.93</text>
+<text x="200" y="117" text-anchor="end" font-size="11" fill="#0d1520">local-arm64, 1 core, batch 100</text>
+<rect x="210" y="107" width="44.1" height="14" fill="#1d4f91"/>
+<text x="260.1" y="118" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">36.71</text>
+<text x="200" y="143" text-anchor="end" font-size="11" fill="#0d1520">local-arm64, 4 cores, batch 1</text>
+<rect x="210" y="133" width="139.1" height="14" fill="#1d4f91"/>
+<text x="355.1" y="144" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">116</text>
+<text x="200" y="169" text-anchor="end" font-size="11" fill="#0d1520">local-arm64, 4 cores, batch 10</text>
+<rect x="210" y="159" width="36.1" height="14" fill="#1d4f91"/>
+<text x="252.1" y="170" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">30.08</text>
+<text x="200" y="195" text-anchor="end" font-size="11" fill="#0d1520">local-arm64, 4 cores, batch 100</text>
+<rect x="210" y="185" width="20.6" height="14" fill="#1d4f91"/>
+<text x="236.6" y="196" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">17.14</text>
+<text x="200" y="221" text-anchor="end" font-size="11" fill="#0d1520">t3.large, 1 core, batch 1</text>
+<rect x="210" y="211" width="479.9" height="14" fill="#1d4f91"/>
+<text x="695.9" y="222" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">400</text>
+<text x="200" y="247" text-anchor="end" font-size="11" fill="#0d1520">t3.large, 1 core, batch 10</text>
+<rect x="210" y="237" width="150.4" height="14" fill="#1d4f91"/>
+<text x="366.4" y="248" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">125</text>
+<text x="200" y="273" text-anchor="end" font-size="11" fill="#0d1520">t3.large, 2 cores, batch 1</text>
+<rect x="210" y="263" width="393.4" height="14" fill="#1d4f91"/>
+<text x="609.4" y="274" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">328</text>
+<text x="200" y="299" text-anchor="end" font-size="11" fill="#0d1520">t3.large, 2 cores, batch 10</text>
+<rect x="210" y="289" width="122.7" height="14" fill="#1d4f91"/>
+<text x="338.7" y="300" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#4a4f57">102</text>
+<line x1="210" y1="46" x2="210" y2="318" stroke="#0d1520"/>
+<text x="210" y="350" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" fill="#7a7f87">seconds per source; Spark local mode; graph nodes 96,243; one run per row</text>
+</svg>

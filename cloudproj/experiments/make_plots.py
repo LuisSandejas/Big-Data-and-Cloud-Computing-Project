@@ -290,6 +290,30 @@ def plot_streaming() -> None:
     )
 
 
+def plot_bf_batch() -> None:
+    """Spark ``frontier_v2`` seconds per source by machine, local cores and batch size
+    (``bf_batch_benchmark.csv``; one run per cell)."""
+    p = RESULTS / "bf_batch_benchmark.csv"
+    if not p.exists():
+        return
+    df = pd.read_csv(p)
+    df = df[df["seconds_per_source"].notna()].sort_values(["instance_type", "cores", "batch_size"])
+    if df.empty:
+        return
+    labels = [
+        f"{r.instance_type}, {r.cores:g} core{'s' if r.cores != 1 else ''}, batch {r.batch_size:g}"
+        for r in df.itertuples()
+    ]
+    nodes = ", ".join(f"{n:,.0f}" for n in sorted(df["graph_nodes"].dropna().unique()))
+    _svg_bars(
+        labels,
+        df["seconds_per_source"].tolist(),
+        "Spark Bellman-Ford (frontier_v2): seconds per source",
+        FIG / "bf_batch_per_source.svg",
+        f"seconds per source; Spark local mode; graph nodes {nodes}; one run per row",
+    )
+
+
 def plot_surge_curves_csv() -> None:
     """Also dump a tidy CSV for external plotting of curves."""
     p = RESULTS / "surge_history.parquet"
@@ -634,6 +658,7 @@ def main() -> None:
     plot_streaming()
     plot_streaming_latency()
     plot_streaming_recovery()
+    plot_bf_batch()
     plot_surge_curves_csv()
     plot_fleet_demand_sensitivity()
     print(f"figures in {FIG}", flush=True)

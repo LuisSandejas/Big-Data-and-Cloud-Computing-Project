@@ -426,6 +426,38 @@ def fault_log_row(row: dict[str, Any], control_gap_s: float | None) -> dict[str,
     }
 
 
+def fault_log_rows_from_csv(path: Path, already_logged: Path | None = None) -> list[dict[str, Any]]:
+    """``fault_tolerance_log.csv`` rows for the crash trials already in ``path``
+    (a ``streaming_recovery.csv``), without rerunning them.
+
+    Same rows as a live run writes, except that ``timestamp_utc`` is the
+    trial's own timestamp. The control gap is the latest control trial
+    recorded before each crash trial. Trials whose run id is already in
+    ``already_logged`` (a ``fault_tolerance_log.csv``) are skipped, so running
+    this twice does not duplicate rows.
+    """
+    logged = ""
+    if already_logged is not None and already_logged.exists():
+        logged = " ".join(pd.read_csv(already_logged)["notes"].dropna().astype(str))
+    df = pd.read_csv(path)
+    df = df.astype(object).where(df.notna(), None)
+    out, control_gap = [], None
+    for rec in df.to_dict(orient="records"):
+        if rec.get("trial") == "control":
+            control_gap = rec.get("max_publish_gap_s")
+            continue
+        for key in ("batch_in_flight_at_kill", "backlog_rows", "duplicate_messages"):
+            if rec.get(key) is not None:  # read back from CSV as floats
+                rec[key] = int(rec[key])
+        if f"run {rec['run_id']};" in logged:
+            continue
+        row = fault_log_row(rec, control_gap)
+        row["timestamp_utc"] = rec["timestamp_utc"]
+        row["notes"] += f"; derived from {path.name}"
+        out.append(row)
+    return out
+
+
 def main() -> None:
     """CLI entry point: ``python -m experiments.streaming_recovery`` (see module docstring)."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -452,8 +484,18 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=RESULTS / "streaming_recovery.csv")
     ap.add_argument("--fault-log", type=Path, default=RESULTS / "fault_tolerance_log.csv")
     ap.add_argument("--timeline", type=Path, default=RESULTS / "fault_recovery.csv")
+    ap.add_argument(
+        "--fault-log-from-csv",
+        action="store_true",
+        help="Only append fault-log rows for the trials already in --out (no new trials)",
+    )
     args = ap.parse_args()
 
+    if args.fault_log_from_csv:
+        for row in fault_log_rows_from_csv(args.out, already_logged=args.fault_log):
+            append_csv_row(args.fault_log, row)
+            print(row["fault_action"], "->", args.fault_log, flush=True)
+        return
     if args.kill_after + max(args.downtime + args.mid_batch_downtime) >= args.wall_minutes * 60:
         ap.error("--kill-after plus the longest --downtime must be shorter than --wall-minutes")
     base = load_config(args.config)

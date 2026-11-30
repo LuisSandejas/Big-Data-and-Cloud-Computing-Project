@@ -2,11 +2,21 @@
 
 from __future__ import annotations
 
+import os
 import random
+import signal
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from pipelines.surge_stream import EmaState, ema, ema_state_path, smooth_rows
+import pytest
+
+from pipelines.surge_stream import (
+    EmaState,
+    ema,
+    ema_state_path,
+    smooth_rows,
+    wait_for_stop_signal,
+)
 
 ALPHA = 0.4
 START = datetime(2026, 11, 3, 0, 0)
@@ -87,3 +97,35 @@ def test_state_path_local_and_uri() -> None:
     )
     uri = ema_state_path("s3://bucket/ckpt/surge")
     assert uri.parent == Path("data/streaming") and "://" not in str(uri)
+
+
+class _FakeQuery:
+    """Stands in for a StreamingQuery: ends after ``ends_after`` polls, or never."""
+
+    def __init__(self, ends_after: int | None = None, on_poll=None) -> None:
+        self.polls, self.ends_after, self.on_poll = 0, ends_after, on_poll
+
+    def awaitTermination(self, timeout: float) -> bool:  # noqa: N802 (Spark's name)
+        self.polls += 1
+        if self.on_poll:
+            self.on_poll(self.polls)
+        return self.ends_after is not None and self.polls >= self.ends_after
+
+
+@pytest.fixture
+def keep_signal_handlers():
+    saved = {s: signal.getsignal(s) for s in (signal.SIGINT, signal.SIGTERM)}
+    yield
+    for s, h in saved.items():
+        signal.signal(s, h)
+
+
+def test_wait_for_stop_signal_returns_false_when_query_ends(keep_signal_handlers) -> None:
+    q = _FakeQuery(ends_after=3)
+    assert wait_for_stop_signal(q, poll_s=0) is False and q.polls == 3
+
+
+@pytest.mark.parametrize("sig", [signal.SIGINT, signal.SIGTERM])
+def test_wait_for_stop_signal_stops_on_signal(keep_signal_handlers, sig) -> None:
+    q = _FakeQuery(on_poll=lambda n: os.kill(os.getpid(), sig) if n == 2 else None)
+    assert wait_for_stop_signal(q, poll_s=0) is True and q.polls == 2
