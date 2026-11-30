@@ -1,0 +1,2 @@
+n_pairs,max_abs_diff_seconds,mean_abs_diff_seconds,median_abs_diff_seconds,p95_abs_diff_seconds,n_exact_zero,nx_rows,spark_rows
+2916,0.0,0.0,0.0,0.0,2916,2916,2916

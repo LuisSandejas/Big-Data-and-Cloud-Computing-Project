@@ -1,0 +1,93 @@
+{
+  "produced_at_utc": "2026-11-10T19:50:13.178042+00:00",
+  "engine": "spark_bf_frontier_v2_chunked",
+  "edges": "data/graph/edges.parquet",
+  "snapshot_id": "fault_clean",
+  "chunk_size": 6,
+  "n_hubs": 54,
+  "n_chunks": 9,
+  "matrix_rows": 2916,
+  "wall_seconds": 2780.67984225,
+  "driver_memory": "8g",
+  "chunks": [
+    {
+      "chunk": 0,
+      "n_sources": 6,
+      "rounds": 475,
+      "algo_seconds": 435.751795792,
+      "wall_seconds": 437.308383959,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 1,
+      "n_sources": 6,
+      "rounds": 415,
+      "algo_seconds": 304.690088041,
+      "wall_seconds": 305.25939308299996,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 2,
+      "n_sources": 6,
+      "rounds": 405,
+      "algo_seconds": 278.64387158299996,
+      "wall_seconds": 279.14490412500015,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 3,
+      "n_sources": 6,
+      "rounds": 435,
+      "algo_seconds": 289.0388025,
+      "wall_seconds": 289.50664195900004,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 4,
+      "n_sources": 6,
+      "rounds": 400,
+      "algo_seconds": 273.97457120900003,
+      "wall_seconds": 274.41760999999997,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 5,
+      "n_sources": 6,
+      "rounds": 475,
+      "algo_seconds": 336.35863529100016,
+      "wall_seconds": 336.8213706249999,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 6,
+      "n_sources": 6,
+      "rounds": 355,
+      "algo_seconds": 230.48252404200002,
+      "wall_seconds": 231.057413,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 7,
+      "n_sources": 6,
+      "rounds": 440,
+      "algo_seconds": 317.3686526669999,
+      "wall_seconds": 317.9752947500001,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 8,
+      "n_sources": 6,
+      "rounds": 405,
+      "algo_seconds": 295.7688927920003,
+      "wall_seconds": 296.220060958,
+      "matrix_rows": 324
+    }
+  ],
+  "total_rounds": 3805,
+  "mean_chunk_wall_s": 307.5234524954445,
+  "spark_application_id": null,
+  "stage_shuffle_read_bytes": null,
+  "stage_shuffle_write_bytes": null,
+  "peak_executor_memory_bytes": null,
+  "active_executors": null
+}

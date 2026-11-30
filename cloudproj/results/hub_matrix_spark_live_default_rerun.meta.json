@@ -1,0 +1,93 @@
+{
+  "produced_at_utc": "2026-11-10T19:02:56.878062+00:00",
+  "engine": "spark_bf_frontier_v2_chunked",
+  "edges": "data/graph/edges_live.parquet",
+  "snapshot_id": "live_default_rerun",
+  "chunk_size": 6,
+  "n_hubs": 54,
+  "n_chunks": 9,
+  "matrix_rows": 2916,
+  "wall_seconds": 2988.4977586249997,
+  "driver_memory": "12g",
+  "chunks": [
+    {
+      "chunk": 0,
+      "n_sources": 6,
+      "rounds": 450,
+      "algo_seconds": 249.30937125000003,
+      "wall_seconds": 250.272768667,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 1,
+      "n_sources": 6,
+      "rounds": 440,
+      "algo_seconds": 265.40934837500004,
+      "wall_seconds": 265.933090291,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 2,
+      "n_sources": 6,
+      "rounds": 435,
+      "algo_seconds": 262.22269733400003,
+      "wall_seconds": 262.6656860410001,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 3,
+      "n_sources": 6,
+      "rounds": 475,
+      "algo_seconds": 501.948383167,
+      "wall_seconds": 502.93087245900006,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 4,
+      "n_sources": 6,
+      "rounds": 445,
+      "algo_seconds": 514.997546541,
+      "wall_seconds": 515.7034738329999,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 5,
+      "n_sources": 6,
+      "rounds": 475,
+      "algo_seconds": 345.4897694589997,
+      "wall_seconds": 345.9445095829999,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 6,
+      "n_sources": 6,
+      "rounds": 435,
+      "algo_seconds": 341.373766875,
+      "wall_seconds": 341.9588569579996,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 7,
+      "n_sources": 6,
+      "rounds": 440,
+      "algo_seconds": 274.0336134590002,
+      "wall_seconds": 274.6499866250001,
+      "matrix_rows": 324
+    },
+    {
+      "chunk": 8,
+      "n_sources": 6,
+      "rounds": 405,
+      "algo_seconds": 222.8097868330001,
+      "wall_seconds": 223.30365579199997,
+      "matrix_rows": 324
+    }
+  ],
+  "total_rounds": 4000,
+  "mean_chunk_wall_s": 331.48476669433325,
+  "spark_application_id": null,
+  "stage_shuffle_read_bytes": null,
+  "stage_shuffle_write_bytes": null,
+  "peak_executor_memory_bytes": null,
+  "active_executors": null
+}

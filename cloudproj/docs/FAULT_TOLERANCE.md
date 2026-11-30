@@ -38,8 +38,23 @@ identical counts and surge). Rows → `results/streaming_recovery.csv`, summary
 
 | Experiment | Status |
 |------------|--------|
-| Executor kill during hub BF | **PENDING** — not run yet |
+| Executor kill during hub BF | **Run; job aborted, penalty not measurable** (`results/fault_tolerance_log.csv`): clean run on `local-cluster[4,1,1024]` 2,780.680 s, 3,805 rounds, 2,916 pairs, max difference vs NetworkX 0.0 s. Fault run: `kill -9` of executor 2 about 9 s after chunk 2/9 started; Spark logged the lost executor (exit 137), then `CHECKPOINT_RDD_BLOCK_ID_NOT_FOUND` on `localCheckpoint`; the driver exited 1 at 473.5 s and wrote no matrix |
 | Streaming checkpoint restart | Correctness **verified** (`experiments.streaming_e2e_check --mode restart`, `results/streaming_e2e_check.csv`); recovery timing **measured** (`experiments.streaming_recovery`, `results/streaming_recovery.csv`): restart 3.6-4.9 s, outage about downtime + 4 s + up to one trigger, output identical to offline in every trial, including a crash mid-batch |
+
+### Why the executor kill aborted instead of recovering
+
+The hub matrix runs `bellman_ford_batch` in chunks of 6 sources. For batches
+under 100 sources, `pipelines/bf_spark.py` cuts the lineage with
+`localCheckpoint(eager=True)`: once for the edge table and the start labels
+(`_init_cut`) and on most rounds (`_lineage_cut`), with a Parquet reload only
+on convergence-check rounds. A local checkpoint stores a single copy of each
+block on the executor that computed it, not on reliable storage, and the
+lineage behind it is discarded. When that executor dies, those blocks are gone
+and Spark cannot recompute them, so the job fails instead of retrying the lost
+tasks. Measuring a recovery penalty would need reliable cuts (the code already
+uses `checkpoint(eager=True)` to the checkpoint directory for batches of 100+
+sources; on EMR that directory would be on HDFS or S3), at the cost of slower
+rounds. That was not run.
 
 Template CSV header:
 

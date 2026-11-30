@@ -1,0 +1,12 @@
+mode,cores,batch_size,rounds,total_seconds,seconds_per_source,networkx_seconds
+naive,1,1,155,51.121,51.121,0.018862
+naive,1,10,305,181.272,18.1272,0.172048
+naive,1,100,320,834.541,8.34541,1.705687
+naive,1,1000,,skipped (est. > 1 hour),,16.329068
+frontier_v2,1,1,260,83.135671,83.135671,0.018862
+frontier_v2,1,10,310,153.726533,15.372653,0.172048
+frontier_v2,1,100,,timeout,,1.705687
+frontier_v2,4,1,260,58.112971,58.112971,0.018862
+frontier_v2,4,10,310,97.686013,9.768601,0.172048
+frontier_v2,4,100,325,345.684846,3.456848,1.705687
+frontier_v2,4,1000,,timeout,,16.329068

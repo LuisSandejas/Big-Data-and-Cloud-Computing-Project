@@ -130,11 +130,19 @@ Other entry points (run from `cloudproj/` with `.venv/bin/python -m ...`):
 | Task | Command |
 |------|---------|
 | Hub-matrix refresh on a speed snapshot | `pipelines.refresh_hub_matrix --edges data/graph/edges_live.parquet --snapshot-id live_default` |
-| Surge calibration | `experiments.calibrate_surge --duration-hours 12 --try-prior-if-noisy` |
+| Hourly demand curve from detector volumes | `make demand-profile` |
+| Surge calibration (as used for the current results) | `experiments.calibrate_surge --duration-hours 24 --fresh --fleet-scales 0.3 0.4 0.5 0.6 0.7 0.8 --demand-scales 0.25 0.3 0.35 0.4 0.45 0.5 0.6` |
+| Fleet x demand sensitivity | `experiments.run_surge_sensitivity --fresh` |
 | Validation metrics | `experiments.run_validation_metrics` |
-| Streaming performance | `experiments.run_streaming_perf` |
+| Hub ETA error by distance | `experiments.run_hub_eta_eval --n-pairs 500 --seed 4651` |
+| Simulator throughput | `experiments.sim_workload_bench --fresh` |
+| Streaming check on a fixed log (incl. restart) | `experiments.streaming_e2e_check --mode single` / `--mode restart` |
+| Full-day Kafka stream vs offline scorer | `experiments.compare_stream_vs_offline` |
+| Live Kafka + Spark load grid | `experiments.run_streaming_grid` |
+| Streaming crash recovery | `experiments.streaming_recovery` |
+| Streaming performance (offline proxy) | `experiments.run_streaming_perf` |
+| Bellman–Ford benchmarks | `experiments.run_bf_eval`, `experiments.run_bf_batch_eval` |
 | Figures | `experiments.make_plots` |
-| Legacy Bellman–Ford benchmarks | `experiments.run_bf_eval`, `experiments.run_bf_batch_eval` |
 
 ## Status: works today / not yet
 
@@ -143,19 +151,19 @@ Other entry points (run from `cloudproj/` with `.venv/bin/python -m ...`):
 | Full-HK OSM graph, districts, 54 hubs | Works | `make graph`, `make hubs` |
 | Live speeds from TD detectors | Works | `edges_live.parquet`; leave-one-out in `results/live_speed_loo_summary.csv` |
 | Speeds by time of day | Works | 363 archived snapshots (2026-10-28 to 11-03), 95 of 96 15-minute slots; a missing slot is reported, never substituted |
-| Hub matrix, Spark Bellman–Ford `frontier_v2` (chunked) | Works | `results/hub_matrix_refresh_log.csv`: free-flow 3,805 rounds / 2,031 s; live 4,000 rounds / 2,070 s; max difference vs NetworkX 0.0 s |
-| `refresh_hub_matrix` default Spark engine | Fixed, **not rerun** | Import bug fixed; needs a rerun on the graph data to confirm |
+| Hub matrix, Spark Bellman–Ford `frontier_v2` (chunked) | Works | Free-flow 3,805 rounds / 2,030.9 s; latest live rerun `live_default_rerun` 4,000 rounds / 3,001.9 s; 2,916 hub pairs, max difference vs NetworkX 0.0 s (`results/hub_matrix_refresh_log.csv`) |
+| `refresh_hub_matrix` default Spark engine | Rerun, works | `live_default_rerun` on `edges_live.parquet` (96,243 nodes, 176,150 edges), max and mean difference vs NetworkX 0.0 s (`results/hub_matrix_refresh_log.csv`) |
 | Offline simulated day + district surge | Works | `make sim-offline` → `results/surge_history.parquet` (1,658 windows, 18 districts); reproduces bit-for-bit |
 | Surge calibration and sensitivity | Works | Full-day grid: fleet 0.4, demand 0.3, 15-min windows hit all targets (`results/surge_calibration_best.json`); `results/surge_sensitivity.csv` |
 | Simulator as workload generator | Works | 0.4–1.0 M events/s offline up to 4,000 taxis (`results/sim_workload_bench.csv`) |
 | Streamlit dashboard | Works | `make demo` |
-| Kafka → Spark Structured Streaming surge | Works (synthetic event log) | `experiments.streaming_e2e_check`: all 120 district-windows equal the offline scorer, including after a restart from checkpoint (`results/streaming_e2e_check.csv`). Full simulator → Kafka → Spark day not run yet (needs graph data) |
-| Streaming throughput / latency | **Proxy only** | `results/streaming_perf.csv` rows are offline scoring, not Kafka end-to-end |
-| Bellman–Ford benchmarks (`results/bf_benchmark.csv`, `bf_batch_benchmark.csv`) | **Needs rerun** | Measured on the older Island + Kowloon graph (reached 21,176 nodes), not the current full-HK graph |
+| Kafka → Spark Structured Streaming surge | Works, full simulated day | Simulator → Kafka → Spark for the whole day: all 1,605 district-windows the stream emitted are identical to the offline scorer (counts, surge, smoothed surge; 0 missing, 0 extra). 53 more offline windows fall after the stream's last emitted window (the final watermark span), so they are reported separately, not as misses (`results/stream_vs_offline.csv`). Fixed-log check incl. restart: 120/120 (`results/streaming_e2e_check.csv`) |
+| Streaming throughput / latency | Measured (live load test) | 21 runs (7 settings x 3 repeats, 2 min each), all kept up. p50 latency at 960x: 5.5 / 17.6 / 48.0 s for a 2 / 10 / 30 s trigger; 23.8 / 17.6 / 16.0 s at 240x / 960x / 3840x (10 s trigger); means over the 3 repeats. Stream CPU 8-24% of one core (mean), peak memory 0.72-1.0 GB (`results/streaming_grid.csv`). Latency is measured on accelerated replay: at 960x the 1,800 s watermark costs about 1.9 s of wall time. In real time a window is emitted only after the watermark passes its end (window 900 s, watermark 1,800 s), so real-time latency would be dominated by window + watermark. At 3840x the simulator reached 78-87% of its target rate, so the generator, not Spark, was the limit there |
+| Bellman–Ford benchmarks (`results/bf_benchmark.csv`, `bf_batch_benchmark.csv`) | Rerun on full HK | 96,243 nodes, 176,150 edges; each source reached 95,939 nodes. Single-source mean seconds at 1 / 2 / 4 local cores (5 sources each): naive 154.7 / 140.5 / 141.2, frontier 156.3 / 147.7 / 149.0 (`bf_benchmark.csv`). `frontier_v2` batch: 1 / 10 / 100 sources at 1 and 4 cores on `local-arm64` (batch 100: 3,671.1 s and 1,714.5 s), and 1 / 10 sources at 1 and 2 cores on `t3.large` (`bf_batch_benchmark.csv`). Island + Kowloon rows are in `results/archive/` |
 | JTI journey-time validation | Weak | Correlation near zero on 27 pairs: anchors are hand-placed and routed hub-to-hub (see EXPERIMENTS) |
-| Hub approximation | Coarse | MAE 164 s on 200 random pairs, against the hub matrix the simulator uses (`results/hub_approx_error_summary.csv`) |
-| AWS EMR scaling | **Not yet** | Runbook and scripts only (`cloudproj/docs/AWS_RUNBOOK.md`); no resources created |
-| Fault-tolerance experiments | Partly | Streaming restart from checkpoint verified by `streaming_e2e_check --mode restart`; executor-kill and timing experiments in `cloudproj/docs/FAULT_TOLERANCE.md` not run yet |
+| Hub approximation | Coarse | MAE 163.6 s on 200 random pairs (`results/hub_approx_error_summary.csv`); 151.4 s on 500 pairs, by distance bin (`results/hub_eta_distance_bins.csv`, `results/hub_eta_runs.csv`); both against the hub matrix the simulator uses |
+| AWS (EC2, EMR) | One cluster size, not a scaling curve | EMR, 2 executors x 2 cores: `frontier_v2` batch 1 in 467.0 s, batch 10 in 831.6 s (83.2 s per source) (`results/bf_cluster_benchmark.csv`). EC2 `t3.large`, Spark local mode: 4 runs (`results/bf_batch_benchmark.csv`). EMR setup (instance types, submit command, cost) not recorded yet: see `cloudproj/docs/AWS_RUNBOOK.md` |
+| Fault-tolerance experiments | Streaming: measured. Batch: job aborted | Streaming crash recovery (SIGKILL, restart on the same checkpoint, 0 / 30 / 60 s down, plus mid-batch): restart 3.6-4.9 s, output identical to offline and no duplicate surge messages in every trial (`results/streaming_recovery.csv`). Executor kill during the hub-matrix BF: the job aborted with `CHECKPOINT_RDD_BLOCK_ID_NOT_FOUND` and wrote no matrix, so no recovery penalty could be measured; clean run 2,780.7 s (`results/fault_tolerance_log.csv`, `cloudproj/docs/FAULT_TOLERANCE.md`) |
 
 Rejected approach, kept for the report: adding node→hub access and hub→node
 egress on top of the hub matrix raised MAE from 143 s to about 447 s against
@@ -167,3 +175,24 @@ More detail per experiment: [`cloudproj/docs/EXPERIMENTS.md`](cloudproj/docs/EXP
 
 See [CONTRIBUTING.md](CONTRIBUTING.md): one branch per task, pull requests with
 one approval, every number reproducible from a script, synthetic data labelled.
+
+## Spark core and batch-size benchmark (full HK graph)
+
+Setup: AWS t3.large (2 vCPU, 7.6 GiB), Spark local mode, 96,243 nodes, 176,150 edges, commit 1c0d759. One run per cell. Rows: `cloudproj/results/bf_batch_benchmark.csv` (`instance_type=t3.large`).
+
+| Cores | Batch | Rounds | Total (s) | Per source (s) |
+|---|---|---|---|---|
+| 1 | 1  | 375 | 399.9  | 399.9 |
+| 2 | 1  | 375 | 327.9  | 327.9 |
+| 1 | 10 | 460 | 1253.2 | 125.3 |
+| 2 | 10 | 460 | 1022.7 | 102.3 |
+
+![Per-source time](cloudproj/results/figures/spark_cores_batch_benchmark.svg)
+
+Findings:
+- A second core gives only about 1.2x, so the job is not purely CPU-bound.
+- Batching 10 sources cuts per-source time about 3.2x by sharing Spark overhead.
+- Best setting (2 cores, batch 10) is about 3.9x faster per source than 1 core, batch 1.
+- Single-machine NetworkX is still about 270x faster per source here (0.37 s), so Spark pays off only for larger graphs or more sources.
+
+Caveats: single runs, no repeats; "2 cores" means 2 local threads, not a multi-node cluster. Reported by the person who ran it but not yet in a results file: the instance size (2 vCPU, 7.6 GiB) and that the 2-core batch-10 run used a 3 GB driver heap because a 4 GB heap was OOM-killed (see `cloudproj/docs/AWS_RUNBOOK.md`).
