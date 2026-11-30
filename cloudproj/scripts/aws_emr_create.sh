@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# TEMPLATE — creates nothing unless --confirm YES
+# TEMPLATE, not used for the reported runs. The reported EMR benchmark ran
+# experiments/run_bf_cluster.py; its cluster settings, spark-submit command,
+# cost and termination record are in aws_setup_notes.md.
+# Creates nothing: it only prints the command it would run, and only with --confirm YES.
 set -euo pipefail
 WORKERS=2
 CONFIRM=""

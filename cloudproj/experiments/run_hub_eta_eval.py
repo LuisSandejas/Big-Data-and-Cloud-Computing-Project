@@ -1,7 +1,7 @@
 """Hub ETA error vs trip distance (no last-mile correction).
 
-Last-mile access/egress was evaluated and **rejected**: MAE rose from ~143 s
-to ~447 s vs exact Dijkstra (hub detour ≠ shortest path). See README.
+A last-mile access/egress correction was tried and removed: it made the error
+vs exact Dijkstra larger, because the hub detour is not the shortest path.
 This script only reports hub-matrix error by distance bin on 500 random pairs.
 """
 
