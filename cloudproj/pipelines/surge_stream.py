@@ -155,6 +155,70 @@ def build_spark(app_name: str = "hk-surge", master: str = DEFAULT_SPARK_MASTER) 
     )
 
 
+def surge_windows(
+    events: DataFrame,
+    *,
+    window_s: int,
+    watermark_s: int,
+    k: float,
+    cap: float,
+) -> DataFrame:
+    """Raw surge per district and event-time window, for a streaming ``events`` frame.
+
+    ``events`` has one row per request or idle-driver ping, with columns
+    ``district``, ``et`` (event time), ``produced_at``, ``driver_id`` (null
+    for requests), ``is_req`` and ``is_idle``. Rows are grouped by the time
+    they happened, not the time they arrived, so out-of-order events land in
+    the right window. In append mode a window is emitted once, after the
+    watermark (the latest event time seen minus ``watermark_s``) passes its
+    end; an event that arrives after that is dropped by Spark and counted in
+    the query progress as ``numRowsDroppedByWatermark``.
+
+    The surge expression matches :func:`compute_surge`.
+    """
+    from pyspark.sql import functions as F
+
+    return (
+        events.withWatermark("et", f"{watermark_s} seconds")
+        .groupBy(F.window("et", f"{window_s} seconds"), "district")
+        .agg(
+            F.sum("is_req").alias("n_requests"),
+            # Exact distinct idle drivers per window, as the offline scorer counts
+            # them. countDistinct is not allowed in streaming aggregations, but
+            # collect_set is; nulls (request rows) are ignored.
+            F.size(F.collect_set(F.when(F.col("is_idle") == 1, F.col("driver_id")))).alias(
+                "n_idle"
+            ),
+            F.max("produced_at").alias("last_produced_at"),
+        )
+        .na.fill({"n_requests": 0, "n_idle": 0})
+        .withColumn(
+            "raw_ratio",
+            F.col("n_requests") / F.greatest(F.col("n_idle"), F.lit(1.0)),
+        )
+        .withColumn(
+            "surge_raw",
+            F.least(
+                F.lit(cap),
+                F.greatest(
+                    F.lit(1.0),
+                    F.lit(1.0) + F.lit(k) * F.greatest(F.lit(0.0), F.col("raw_ratio") - F.lit(1.0)),
+                ),
+            ),
+        )
+        .select(
+            F.col("district"),
+            F.col("window.start").alias("window_start"),
+            F.col("window.end").alias("window_end"),
+            F.col("n_requests").cast("long"),
+            F.col("n_idle").cast("long"),
+            F.col("raw_ratio"),
+            F.col("surge_raw").alias("surge"),
+            F.col("last_produced_at"),
+        )
+    )
+
+
 def run_stream(
     cfg: dict,
     *,
@@ -253,45 +317,12 @@ def run_stream(
             F.lit(1).alias("is_idle"),
         )
     )
-    events = req_events.unionByName(idle_events).withWatermark("et", f"{watermark_s} seconds")
-
-    joined = (
-        events.groupBy(F.window("et", f"{window_s} seconds"), "district")
-        .agg(
-            F.sum("is_req").alias("n_requests"),
-            # Exact distinct idle drivers per window, as the offline scorer counts
-            # them. countDistinct is not allowed in streaming aggregations, but
-            # collect_set is; nulls (request rows) are ignored.
-            F.size(F.collect_set(F.when(F.col("is_idle") == 1, F.col("driver_id")))).alias(
-                "n_idle"
-            ),
-            F.max("produced_at").alias("last_produced_at"),
-        )
-        .na.fill({"n_requests": 0, "n_idle": 0})
-        .withColumn(
-            "raw_ratio",
-            F.col("n_requests") / F.greatest(F.col("n_idle"), F.lit(1.0)),
-        )
-        .withColumn(
-            "surge_raw",
-            F.least(
-                F.lit(cap),
-                F.greatest(
-                    F.lit(1.0),
-                    F.lit(1.0) + F.lit(k) * F.greatest(F.lit(0.0), F.col("raw_ratio") - F.lit(1.0)),
-                ),
-            ),
-        )
-        .select(
-            F.col("district"),
-            F.col("window.start").alias("window_start"),
-            F.col("window.end").alias("window_end"),
-            F.col("n_requests").cast("long"),
-            F.col("n_idle").cast("long"),
-            F.col("raw_ratio"),
-            F.col("surge_raw").alias("surge"),
-            F.col("last_produced_at"),
-        )
+    joined = surge_windows(
+        req_events.unionByName(idle_events),
+        window_s=window_s,
+        watermark_s=watermark_s,
+        k=k,
+        cap=cap,
     )
 
     # Stateful EMA per district across micro-batches, persisted next to the
