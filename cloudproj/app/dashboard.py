@@ -30,9 +30,11 @@ from app.dashboard_viz import (
 from app.geo_snap import NodeIndex
 from app.location_search import fuzzy_search, in_hk, load_gazetteer, nominatim_search
 from app.presets import PRESETS, apply_preset_coords
-from app.route_engine import RoadGraph
+from app.route_engine import RoadGraph, signals_on_route
 from app.speed_snapshots import choose_edges_for_clock, freeflow_edges_path
 from app.tdas_eta import TDASEta, fetch_tdas_eta
+from pipelines.build_signals import OUT as SIGNALS
+from pipelines.build_signals import signal_nodes
 
 if TYPE_CHECKING:
     from scipy.sparse import csr_matrix
@@ -123,10 +125,20 @@ def get_road_graph() -> RoadGraph:
     return RoadGraph()
 
 
+@st.cache_resource
+def get_signal_nodes() -> frozenset[int]:
+    """Graph junctions with a traffic signal (empty until ``make signals`` has run)."""
+    if not SIGNALS.exists():
+        return frozenset()
+    return frozenset(signal_nodes(pd.read_parquet(SIGNALS)))
+
+
 @st.cache_resource(max_entries=128)
-def get_weights(edges_path: str) -> csr_matrix:
-    """Weight matrix for one edge table (~2.5 MB; one per speed slot visited)."""
-    return get_road_graph().weights(edges_path)
+def get_weights(edges_path: str, signal_delay_s: float = 0.0) -> csr_matrix:
+    """Weight matrix for one edge table (~2.5 MB; one per speed slot and delay used)."""
+    return get_road_graph().weights(
+        edges_path, signal_nodes=get_signal_nodes(), signal_delay_s=signal_delay_s
+    )
 
 
 @st.cache_data(ttl=300, show_spinner=False)
@@ -362,6 +374,13 @@ def _readout_html(rows: list[tuple[str, str, bool]]) -> str:
     )
 
 
+def _lights_text(n: int | None, delay_s: float) -> str:
+    """Readout text for the traffic lights the route passes."""
+    if n is None:
+        return "&mdash;"
+    return f"{n} &middot; +{n * delay_s / 60:.1f} min" if delay_s else f"{n}"
+
+
 def _fmt(value: float | None, fmt: str, unit: str = "") -> str:
     return "&mdash;" if value is None else f"{value:{fmt}}{unit}"
 
@@ -481,6 +500,27 @@ def main() -> None:
         basemap = st.selectbox("Basemap", list(TILES.keys()), index=0)
         zoom_mode = st.radio("Zoom", ["Fit route", "Urban harbour", "Full HK"], index=0)
 
+        st.markdown('<p class="sb-h">Traffic lights</p>', unsafe_allow_html=True)
+        has_signals = bool(get_signal_nodes())
+        signal_delay_s = float(
+            st.number_input(
+                "Delay per traffic light (s)",
+                min_value=0,
+                max_value=90,
+                value=0,
+                step=5,
+                key="signal_delay_s",
+                disabled=not has_signals,
+                help=(
+                    "Effective extra seconds for each signalised junction the route enters "
+                    "(OpenStreetMap signals). 0 = speeds only. Calibrate with "
+                    "`make eta-vs-tdas`."
+                ),
+            )
+        )
+        if not has_signals:
+            st.caption("No signal data: run `make signals`.")
+
     district_surge = district_at_clock(history, clock)
     clock_txt = clock_t.strftime("%H:%M")
     speed_choice = choose_edges_for_clock(clock_t)
@@ -510,17 +550,19 @@ def main() -> None:
     if d_snap.snap_m > SNAP_WARN_M:
         st.warning(f"Destination snap {d_snap.snap_m:.0f} m (> {SNAP_WARN_M:.0f} m).")
 
-    ff_weights = get_weights(str(freeflow_edges_path().resolve()))
-    ff_coords, ff_seconds = road.route(ff_weights, o_snap.node_id, d_snap.node_id)
-    ff_min = ff_seconds / 60.0 if ff_coords else None
+    ff_weights = get_weights(str(freeflow_edges_path().resolve()), signal_delay_s)
+    ff_route = road.route_detail(ff_weights, o_snap.node_id, d_snap.node_id)
+    ff_min = ff_route.seconds / 60.0 if ff_route.coords else None
     if speed_choice.has_matching_slot and speed_choice.path is not None:
-        slot_weights = get_weights(str(Path(speed_choice.path).resolve()))
-        path_coords, path_seconds = road.route(slot_weights, o_snap.node_id, d_snap.node_id)
-        eta_min = path_seconds / 60.0 if path_coords else None
+        slot_weights = get_weights(str(Path(speed_choice.path).resolve()), signal_delay_s)
+        trip = road.route_detail(slot_weights, o_snap.node_id, d_snap.node_id)
+        eta_min = trip.seconds / 60.0 if trip.coords else None
         slower = (eta_min / ff_min - 1.0) * 100.0 if eta_min and ff_min and ff_min > 0.2 else None
     else:
         # No matching-time speeds: free-flow path only; hide the vs-free-flow delta.
-        path_coords, eta_min, slower = ff_coords, ff_min, None
+        trip, eta_min, slower = ff_route, ff_min, None
+    path_coords = trip.coords
+    n_lights = signals_on_route(trip, get_signal_nodes()) if trip.coords else None
 
     km = path_length_km(path_coords) if path_coords else None
     official_eta = get_official_eta(o_lat, o_lon, d_lat, d_lon)
@@ -536,8 +578,9 @@ def main() -> None:
     else:
         hero_min = eta_min
         hero_src = (
-            f"Model ETA: shortest path on {speed_choice.label}. "
-            f"Official TDAS unavailable ({official_eta.error})."
+            f"Model ETA: shortest path on {speed_choice.label}"
+            + (f", plus {signal_delay_s:g} s per traffic light" if signal_delay_s else "")
+            + f". Official TDAS unavailable ({official_eta.error})."
         )
         hero_slower = slower
 
@@ -560,6 +603,7 @@ def main() -> None:
             ("vs free-flow", _fmt(hero_slower, "+.0f", "%"), False),
             ("Free-flow ETA", _fmt(ff_min, ".1f", " min"), False),
             ("Distance", _fmt(km, ".2f", " km"), False),
+            ("Traffic lights on route", _lights_text(n_lights, signal_delay_s), False),
             ("Hub-matrix ETA", _fmt(hub_eta_min, ".1f", " min"), False),
             (f"Surge &middot; {o_snap.district}", _fmt(dist_s, ".2f", "&times;"), True),
             ("Requests / idle", _fmt(raw_ratio, ".2f"), False),

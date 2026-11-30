@@ -126,6 +126,52 @@ Coverage limits are noted per result.
 
 JTI coverage is sparse and detector interpolation is not navigation-grade.
 
+## Traffic-signal delays
+
+Free-flow and detector speeds describe moving traffic and do not include time
+spent waiting at lights. `pipelines.build_signals` (`make signals`)
+reads the OSM `highway=traffic_signals` nodes from the same extract as the
+graph and matches each one to a graph node: same OSM id, else the nearest node
+within 20 m (the signal node was dropped when the graph was simplified), else
+unmatched. From `results/signals.meta.json`:
+
+| Signal type | By OSM id | Snapped (<= 20 m) | Unmatched |
+|---|---|---|---|
+| Junction (`highway=traffic_signals`) | 465 | 4,987 | 125 |
+| Signal-controlled pedestrian crossing | 5,119 | 181 | 15 |
+
+Only junction signals are used by default; 4,972 of the 96,243 graph nodes
+carry one (several OSM signals often map to the same junction node).
+Crossings are counted but used only with `--include-crossings`.
+
+The delay model adds a fixed number of seconds to every arc that enters a
+signal node. Because OSM often tags each approach of a large junction, this is
+an *effective* delay per signal node, not a signal cycle length. It is
+available in three places, all defaulting to 0 s so that existing results do
+not change:
+
+- the dashboard route engine (sidebar "Traffic lights"; the readout shows the
+  number of lights on the route and the added time)
+- `app.route_engine.RoadGraph.weights(..., signal_nodes=, signal_delay_s=)`
+- `pipelines.build_signals --delay-s D --write-edges OUT`, an edge-table copy
+  that the Spark Bellman-Ford, NetworkX and hub-matrix builders read unchanged
+
+With a delay, the shortest path can change, not just its cost
+(`tests/test_signals.py` checks a toy graph where a 15 s delay moves the route
+onto a detour without the light).
+
+**Calibration against real ETAs (TODO, needs EC2).** `experiments.eta_vs_tdas`
+(`make eta-vs-tdas`) samples origin/destination pairs (seed 4651, 2-15 km
+apart), asks the official TD TDAS point-to-point ETA for each, and routes the
+same pair on the speed slot for the current Hong Kong time with delays of 0, 5,
+10, 15, 20, 30 and 45 s. It reports MAE, bias, MAPE and Pearson r per delay,
+plus a 2-fold check (delay chosen on half the pairs, error reported on the
+other half) so the chosen delay is not scored on the pairs that picked it.
+TDAS refuses requests from our development machine (HTTP 403) and answers
+from AWS EC2, so this has not been run yet and `results/eta_vs_tdas_summary.csv` does
+not exist. Run it on EC2 at a few times of day, then quote the summary file.
+Caveat: TDAS uses today's traffic and our slot speeds are the median over the archived days for that slot.
+
 ## Streaming correctness (Kafka + Spark)
 
 `experiments.streaming_e2e_check` replays a fixed SYNTHETIC event log
