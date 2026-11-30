@@ -14,7 +14,7 @@ lists the common tasks.
 | `experiments/` | Benchmarks, calibration, validation, plots |
 | `experiments/smoke/` | Tiny Kafka / Bellman–Ford connectivity checks |
 | `tests/` | pytest suite (`make test` from the repo root) |
-| `scripts/` | Java 17 check, AWS EMR helper scripts |
+| `scripts/` | Java 17 check; AWS EMR templates (not used for the reported runs, see `aws_setup_notes.md`) |
 | `docs/` | Experiment notes, AWS runbook, fault-tolerance procedure |
 | `data/`, `results/` | Inputs and measured outputs |
 

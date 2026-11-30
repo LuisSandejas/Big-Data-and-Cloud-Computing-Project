@@ -1,9 +1,15 @@
 # AWS runbook (EMR / EC2)
 
+> **Plan vs what ran.** The budget, cluster shapes, scripts and workload list
+> below are the original plan, kept for reference. What actually ran on AWS
+> (instances, EMR release, `spark-submit` command, cost, termination) is in
+> [`../aws_setup_notes.md`](../aws_setup_notes.md); results are summarised
+> under *Runs done so far* at the end of this file.
+
 **Do not create cloud resources without explicit confirmation.**  
 Always tag resources and terminate clusters after each run. Log cost per run.
 
-## Budget
+## Budget (plan)
 
 | Item | Cap (suggest) | Notes |
 |------|---------------|-------|
@@ -14,7 +20,7 @@ Always tag resources and terminate clusters after each run. Log cost per run.
 
 Tag every resource: `Project=COMP4651`, `Owner=<your_login>`, `Experiment=<name>`.
 
-## Cluster shapes (scaling)
+## Cluster shapes (plan; only the 2-worker `m4.large` cluster below was run)
 
 | Workers | Instance | Role |
 |---------|----------|------|
@@ -23,7 +29,7 @@ Tag every resource: `Project=COMP4651`, `Owner=<your_login>`, `Experiment=<name>
 
 HDFS for `edges.parquet`, `hub_matrix*.parquet`. Kafka on a separate EC2 (not EMR master).
 
-## Scripts (local stubs — fill account IDs after confirm)
+## Scripts (templates, not used for the reported runs)
 
 ```bash
 # After confirmation only:
@@ -34,14 +40,14 @@ HDFS for `edges.parquet`, `hub_matrix*.parquet`. Kafka on a separate EC2 (not EM
 
 See `scripts/aws_*.sh` for templates. They refuse to run unless `--confirm YES`.
 
-## Workloads to record
+## Workloads to record (plan)
 
 1. Batch BF `frontier_v2` batch sizes 10 / 100 / 1000 (if feasible)
 2. Hub-matrix refresh on `edges_live` (chunked Spark)
 3. Streaming surge job (Kafka → Structured Streaming)
 4. Small S3 vs HDFS read-time comparison for edges parquet
 
-## Metrics → `results/aws_runs.csv`
+## Metrics (plan; recorded instead in the per-experiment CSVs below)
 
 Columns: `timestamp_utc, workers, batch_size, runtime_s, speedup, efficiency, shuffle_bytes, cost_usd, notes`
 
@@ -57,25 +63,24 @@ batch 10; rounds, total and per-source seconds, the NetworkX time for the same
 sources, and `spark_dist_rows == networkx_reached` (95,939 nodes reached per
 source). `hosts` lists three EC2 internal hostnames.
 
-**TODO (Lexie): missing, needed before this run can be reproduced or quoted
-with its setup.** No script in the repo produced the CSV, and
-`scripts/aws_emr_create.sh` / `aws_emr_terminate.sh` are still templates.
+Setup, from `../aws_setup_notes.md`: `emr-spark-8.0.0` (Spark 4.0.2), us-east-1,
+1 primary + 2 core `m4.large`; `experiments/run_bf_cluster.py` submitted with
+`--num-executors 2 --executor-cores 2 --executor-memory 3g --driver-memory 1g`
+(full command in the notes); graph from `data/graph/` put on HDFS; sources are
+the first N of `results/bf_batch_source_pool.txt`, the seeded pool that
+`experiments.run_bf_batch_eval` writes (seed 4651; the file is generated, not
+in git), so the batch matches the local runs. Both clusters are recorded as
+terminated; Learner Lab spend for the EMR work was about USD 4.2 (upper bound).
 
-- [ ] EMR release label and region
-- [ ] Instance types and counts (primary node, core/task nodes); which of the
-      three `hosts` is the primary
-- [ ] Exact `spark-submit` command (or EMR step definition), including
-      `--num-executors`, `--executor-cores`, `--executor-memory`,
-      `--driver-memory` and any `--conf`
-- [ ] The script or notebook that wrote `bf_cluster_benchmark.csv` (commit it
-      under `experiments/` or `scripts/`)
-- [ ] Where the input came from (S3 path or HDFS) and which `edges.parquet`
-      (graph size, ideally the repo commit used)
-- [ ] Source node ids or the seed used to pick them, so the batch matches the
-      local runs
-- [ ] Cluster wall time (start to terminate) and the cost from the billing
-      console, if available; otherwise state that cost was not recorded
-- [ ] Confirmation that the cluster was terminated
+- [x] EMR release label and region
+- [x] Instance types and counts
+- [x] Exact `spark-submit` command
+- [x] The script that wrote `bf_cluster_benchmark.csv` (`experiments/run_bf_cluster.py`)
+- [x] Input location and graph size
+- [x] Source nodes / seed
+- [x] Cost
+- [x] Termination
+- [ ] Which of the three `hosts` is the primary (not recorded)
 
 This is one cluster size, so it is a single data point, not a scaling curve.
 
@@ -84,9 +89,9 @@ This is one cluster size, so it is a single data point, not a scaling curve.
 Four `frontier_v2` rows with `instance_type=t3.large` (1 and 2 local cores,
 batch 1 and 10), recorded with run id, timestamp, commit and graph size.
 
-**TODO (Lexie):** the README notes for these runs (2 vCPU / 7.6 GiB, a 3 GB
-driver heap because a 4 GB heap was OOM-killed) are not in a results file;
-add them to the run metadata or a `.meta.json`.
+Instance details (2 vCPU, about 7.6 GiB visible; 4 GB driver heap, 3 GB for
+the 2-core batch-10 cell because the 4 GB run was OOM-killed) are recorded in
+`../aws_setup_notes.md`.
 
 ## Tear-down checklist
 

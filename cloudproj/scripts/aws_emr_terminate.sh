@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# TEMPLATE, not used for the reported runs. The termination record of both
+# reported EMR clusters is in aws_setup_notes.md.
+# Terminates nothing: it only prints the command it would run.
 set -euo pipefail
 CONFIRM=""
 CLUSTER_ID=""

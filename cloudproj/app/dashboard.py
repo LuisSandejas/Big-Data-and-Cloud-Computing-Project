@@ -817,7 +817,8 @@ def main() -> None:
             )
             st.dataframe(pd.read_csv(HUB_ETA_BINS), use_container_width=True, hide_index=True)
             st.caption(
-                "A last-mile hub correction was tested and removed: it raised MAE 143 s → ~447 s."
+                "A last-mile hub correction (node to hub access plus hub to node egress) was tried "
+                "and removed because it made the error larger than routing hub to hub."
             )
         if JTI_CSV.exists():
             jti = pd.read_csv(JTI_CSV)

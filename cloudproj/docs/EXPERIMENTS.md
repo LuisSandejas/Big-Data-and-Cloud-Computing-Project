@@ -133,14 +133,14 @@ spent waiting at lights. `pipelines.build_signals` (`make signals`)
 reads the OSM `highway=traffic_signals` nodes from the same extract as the
 graph and matches each one to a graph node: same OSM id, else the nearest node
 within 20 m (the signal node was dropped when the graph was simplified), else
-unmatched. From `results/signals.meta.json`:
+unmatched. From `results/signals.meta.json` (regenerated on EC2, 2026-11-27):
 
 | Signal type | By OSM id | Snapped (<= 20 m) | Unmatched |
 |---|---|---|---|
-| Junction (`highway=traffic_signals`) | 465 | 4,987 | 125 |
-| Signal-controlled pedestrian crossing | 5,119 | 181 | 15 |
+| Junction (`highway=traffic_signals`) | 465 | 4,984 | 125 |
+| Signal-controlled pedestrian crossing | 5,119 | 180 | 15 |
 
-Only junction signals are used by default; 4,972 of the 96,243 graph nodes
+Only junction signals are used by default; 4,970 of the 96,243 graph nodes
 carry one (several OSM signals often map to the same junction node).
 Crossings are counted but used only with `--include-crossings`.
 
@@ -160,17 +160,43 @@ With a delay, the shortest path can change, not just its cost
 (`tests/test_signals.py` checks a toy graph where a 15 s delay moves the route
 onto a detour without the light).
 
-**Calibration against real ETAs (TODO, needs EC2).** `experiments.eta_vs_tdas`
-(`make eta-vs-tdas`) samples origin/destination pairs (seed 4651, 2-15 km
+**Calibration against real ETAs.** `experiments.eta_vs_tdas`
+(`make eta-vs-tdas`) samples 40 origin/destination pairs (seed 4651, 2-15 km
 apart), asks the official TD TDAS point-to-point ETA for each, and routes the
-same pair on the speed slot for the current Hong Kong time with delays of 0, 5,
-10, 15, 20, 30 and 45 s. It reports MAE, bias, MAPE and Pearson r per delay,
-plus a 2-fold check (delay chosen on half the pairs, error reported on the
-other half) so the chosen delay is not scored on the pairs that picked it.
-TDAS refuses requests from our development machine (HTTP 403) and answers
-from AWS EC2, so this has not been run yet and `results/eta_vs_tdas_summary.csv` does
-not exist. Run it on EC2 at a few times of day, then quote the summary file.
-Caveat: TDAS uses today's traffic and our slot speeds are the median over the archived days for that slot.
+same pair on the 15-minute speed slot for the current Hong Kong time at each
+delay. It reports MAE, bias (ours minus TDAS), MAPE and Pearson r per delay,
+plus a 2-fold check: the delay is chosen on half the pairs and scored on the
+other half, so the chosen delay is never scored on the pairs that picked it.
+TDAS refuses requests from our development machine (HTTP 403), so Lexie ran it
+on EC2 `t3.large` at three times of day (`results/eta_vs_tdas.csv`, one row per
+pair; `results/eta_vs_tdas_summary.csv`, one row per delay):
+
+| Run (HKT) | Speed slot | TDAS answered | Delays tried (s) | MAE at 0 s | Bias at 0 s | Best delay | MAE at best | Bias at best | Held-out (chosen delay, MAE vs no delay) |
+|---|---|---|---|---|---|---|---|---|---|
+| 00:10 | 00:00 | 16/40 | 0-45 | 6.81 min | -6.81 min | 45 s | 3.10 min | -2.44 min | 45 s, 3.28 vs 6.12 min; 45 s, 2.91 vs 7.49 min |
+| 08:58 | 08:45 | 14/40 | 0-45 | 6.14 min | -6.14 min | 45 s | 2.79 min | -1.67 min | 45 s, 2.50 vs 5.07 min; 45 s, 3.08 vs 7.21 min |
+| 22:48 | 22:45 | 37/40 | 0-90 | 6.13 min | -6.13 min | 45 s | 2.52 min | -0.83 min | 45 s, 2.75 vs 5.68 min; 45 s, 2.30 vs 6.55 min |
+
+- Without signal delays our ETAs are 6.1-6.8 min faster than TDAS on every
+  run: moving-traffic speeds alone miss the time spent at junctions.
+- An effective 45 s per signal node gave the lowest MAE in all three runs and
+  was chosen in all six held-out halves, cutting the held-out error by about
+  half or more.
+- The 22:48 run extends the grid to 90 s (37 of 40 pairs answered). MAE falls
+  from 6.13 min at 0 s to 2.52 min at 45 s and rises again after (2.81, 3.44,
+  4.13 min at 60, 75, 90 s), so 45 s is a minimum, not the edge of the grid.
+- MAPE drops from 38-42% to 16-18% at 45 s; Pearson r is 0.83-0.87 at 0 s and
+  0.78-0.86 at 45 s, so the delay mainly removes a systematic bias rather than
+  reordering trips.
+
+Caveats: TDAS uses live traffic and our slot speeds are the median over the
+archived days for that slot; the 00:10 and 08:58 runs got TDAS answers for only
+16 and 14 of 40 pairs (HTTP 400/403), and their `instance_type` column says
+`local-x86_64` although they ran on the same EC2 `t3.large` (PR #15). The 45 s
+is an *effective* value that also absorbs turns and other junction time not in
+the detector speeds; it is not a measured signal cycle. The dashboard keeps 0 s
+as its default so earlier results stay unchanged; set 45 s in the sidebar to
+use the calibrated value.
 
 ## Streaming correctness (Kafka + Spark)
 
@@ -206,16 +232,32 @@ windows fall after the stream's last emitted window (the final watermark span
 of the day) and are reported as `only_offline_after_stream_end`, not as
 mismatches.
 
+Late and out-of-order events (Danika, `tests/test_surge_watermark.py`, marked
+`spark`, no Kafka): `pipelines.surge_stream.surge_windows()` holds the
+watermark, window aggregation and surge formula used by the live job, and the
+tests run it as a real streaming query over one JSON file per micro-batch
+(5-minute window, 10-minute watermark):
+
+| Case | Result |
+|---|---|
+| Events shuffled up to 15 min out of order, all inside the watermark | every window counted exactly; surge equals the offline `compute_surge` |
+| Event later than the watermark | dropped (`numRowsDroppedByWatermark` = 1), window unchanged |
+| Event 8 min late, inside the watermark | counted |
+| One idle taxi pinging 8 times in a window | counted once |
+
+The parity check also keeps the Spark expression and the offline surge formula
+from drifting apart.
+
 ## Streaming performance
 
-Instrumentation is implemented. The rows in `streaming_perf.csv` are offline
-scoring proxy measurements, not Kafka end-to-end throughput. Live runs will write:
-
-- `results/streaming_progress.csv`
-- `results/streaming_latency.csv`
-- `results/latency_timeseries.csv`
-
-The dashboard shows missing live-run files as `not run yet`.
+The rows in `streaming_perf.csv` are offline scoring proxy measurements, not
+Kafka end-to-end throughput; the live measurements are the load test below
+(`results/streaming_grid.csv`). Per-batch telemetry from a live stream goes to
+`results/streaming_progress.csv` (`pipelines.streaming_telemetry`) and
+`experiments.report_streaming_latency` turns it into
+`results/latency_timeseries.csv`. These files are not committed: the load test
+and the recovery experiment keep them in their own work directories and record
+the summary rows instead. The dashboard shows a missing file as `not run yet`.
 
 Live load test: `experiments.run_streaming_grid` runs the simulator and the
 stream concurrently for each combination of acceleration, trigger interval,
@@ -258,19 +300,31 @@ every latency 8 hours off on a Hong Kong machine).
 
 ## Cloud deployment
 
-- **EC2 `t3.large`**: Spark local-mode batch Bellman-Ford benchmarks, 4 runs
-  (`results/bf_batch_benchmark.csv`, `instance_type=t3.large`; table above). The
-  team also served the Streamlit dashboard from an EC2 instance. **TODO:** the
-  dashboard host's instance type is not recorded in a results file.
-- **EMR**: one cluster, 2 executors x 2 cores on YARN, `frontier_v2` batch 1
-  and 10 (`results/bf_cluster_benchmark.csv`). One cluster size only, so it is
-  a data point, not a scaling curve. **TODO (Lexie):** EMR release, instance
-  types, the exact `spark-submit` command, input location and cost are not in
-  the repo; the list is in `docs/AWS_RUNBOOK.md`.
-- `scripts/aws_emr_create.sh` / `aws_emr_terminate.sh` are still templates.
+All AWS work ran in the AWS Academy Learner Lab, region us-east-1. Settings,
+commands, termination record and cost: `aws_setup_notes.md`.
 
-Do not report cloud costs until they are measured. Setting `HOURLY_COST_USD`
-enables measured wall-time cost rows.
+- **EC2 `t3.large`** (2 vCPU, about 7.6 GiB visible, Ubuntu 24.04): served the
+  Streamlit dashboard, ran the Spark local-mode batch Bellman-Ford benchmark
+  (`results/bf_batch_benchmark.csv`, `instance_type=t3.large`; table above) and
+  the ETA calibration against TDAS (`results/eta_vs_tdas_summary.csv`; see
+  Traffic-signal delays), since TDAS does not answer our development machine.
+- **EMR** (`emr-spark-8.0.0`, Spark 4.0.2, 1 primary + 2 core `m4.large`):
+  `experiments/run_bf_cluster.py` runs the same `frontier_v2` batch job on YARN,
+  2 executors x 2 cores, input on HDFS, sources from the same seeded pool as the
+  local runs. `results/bf_cluster_benchmark.csv`: batch 1 in 467.0 s, batch 10 in
+  831.6 s (83.2 s per source), with Spark's distance rows equal to NetworkX's
+  reachable count in both runs. One cluster size, so it is a data point, not a
+  scaling curve.
+- **Cost**: about USD 4.2 of Learner Lab budget for both EMR clusters (an upper
+  bound, since the lab meter also counts EC2 in the same period); both clusters
+  are recorded as terminated.
+- `scripts/aws_emr_create.sh` / `aws_emr_terminate.sh` are unused templates; the
+  original plan in `docs/AWS_RUNBOOK.md` (larger `m5.xlarge` clusters, 2/4/8
+  workers) was not run; the cluster above is the only EMR run.
+
+Setting `HOURLY_COST_USD` makes the experiment logger write wall-time cost rows
+(`results/run_costs.csv`). It was not set for these runs, so the Learner Lab
+figure above is the only cost recorded.
 
 ## Fault tolerance
 
